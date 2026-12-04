@@ -1,0 +1,33 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "servicios": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN' || (!data.exists() && newData.exists())",
+        ".validate": "!newData.exists() || newData.child('nombre').isString() && newData.child('nombre').val().length <= 120",
+        "vistas":         { ".write": true, ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
+        "util_count":     { ".write": true, ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
+        "reportes_count": { ".write": true, ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
+        "bloqueado":      { ".write": "newData.val() === true && data.parent().child('reportes_count').val() >= 3" },
+        "estado":         { ".write": "newData.val() === 'Cerrado'" },
+        "ratings": {
+          "$dispositivo": { ".write": true, ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5" }
+        }
+      }
+    },
+
+    "puntos_aventura": { ".read": true, ".write": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'" },
+    "puntos_gastro":   { ".read": true, ".write": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'" },
+    "tip_del_dia":     { ".read": true, ".write": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'" },
+    "estado_volcan":   { ".read": true, ".write": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'" },
+
+    "admin_notifs": {
+      ".read": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'",
+      ".indexOn": ["ts"],
+      "$id": { ".write": "!data.exists() && newData.exists() || auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'" }
+    }
+  }
+}

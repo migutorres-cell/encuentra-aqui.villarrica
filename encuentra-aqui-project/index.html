@@ -1340,7 +1340,8 @@
     border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 600;
     color: var(--gris-texto); cursor: pointer;
   }
-  .nuevo-punto-pin-wrap { display: flex; gap: 8px; margin-bottom: 10px; }
+  .nuevo-punto-pin-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .nuevo-punto-pin-wrap input { flex: 1 1 100%; }
   .nuevo-punto-pin-btn {
     flex: 1; background: var(--verde); color: white; border: none;
     border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 800;
@@ -2120,8 +2121,9 @@
 <div id="modal-admin-pin" class="admin-overlay">
   <div class="admin-box">
     <div class="admin-titulo">🔐 Modo Admin</div>
-    <div class="admin-sub">Ingresa tu PIN para editar servicios</div>
-    <input type="password" class="admin-input" id="admin-pin-input" maxlength="6" placeholder="••••" />
+    <div class="admin-sub">Ingresa tu correo y contraseña de administrador</div>
+    <input type="email" class="admin-input" id="admin-email-input" placeholder="correo@ejemplo.cl" autocomplete="username" style="margin-bottom:8px" />
+    <input type="password" class="admin-input" id="admin-pin-input" placeholder="Contraseña" autocomplete="current-password" />
     <button class="favz-btn-aplicar" style="width:100%;padding:12px;border-radius:10px" onclick="verificarPinAdmin()">Entrar</button>
     <div style="margin-top:10px">
       <button class="favz-btn-limpiar" style="width:100%;padding:10px;border-radius:10px" onclick="cerrarModalAdmin()">Cancelar</button>
@@ -2139,7 +2141,8 @@
     <!-- PASO 1: PIN -->
     <div class="nuevo-punto-paso activo" id="nuevo-punto-paso1">
       <div class="nuevo-punto-pin-wrap">
-        <input type="password" class="nuevo-punto-campo" id="nuevo-punto-pin" placeholder="PIN de administrador" maxlength="6" style="margin-bottom:0" />
+        <input type="email" class="nuevo-punto-campo" id="nuevo-punto-email" placeholder="Correo admin" autocomplete="username" style="margin-bottom:0" />
+        <input type="password" class="nuevo-punto-campo" id="nuevo-punto-pin" placeholder="Contraseña" autocomplete="current-password" style="margin-bottom:0" />
         <button class="nuevo-punto-pin-btn" onclick="verificarPinNuevoPunto()">Entrar</button>
       </div>
       <button class="nuevo-punto-cancelar" style="margin-top:6px" onclick="cerrarFormNuevoPunto()">Cancelar</button>
@@ -2648,6 +2651,7 @@
 
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script>
 // ── CIUDAD ACTIVA ──────────────────────────────────────────
 // Para lanzar en otra ciudad: cambia solo este objeto
@@ -2800,7 +2804,7 @@ function renderRanking() {
       <div class="ranking-pos">${esYo ? '👤' : pos}</div>
       ${avatarHTML}
       <div class="ranking-info">
-        <div class="ranking-nombre">${u.nombre}${esYo ? ' <span style="font-size:10px;background:var(--verde);color:white;padding:2px 6px;border-radius:10px;font-weight:700">Tú</span>' : ''}</div>
+        <div class="ranking-nombre">${esc(u.nombre)}${esYo ? ' <span style="font-size:10px;background:var(--verde);color:white;padding:2px 6px;border-radius:10px;font-weight:700">Tú</span>' : ''}</div>
         <div class="ranking-nivel">${nv.ico} ${nv.nombre} · ${u.agregados} lugares</div>
       </div>
       <div>
@@ -3133,11 +3137,11 @@ function verificarNotifAdmin() {
         if (!snap.exists()) return;
         Object.values(snap.val()).forEach(item => {
           if (item.tipo === 'nuevo_pin') {
-            agregarNotif('admin', item.emoji || '📍', `Nuevo servicio agregado: <b>${item.nombre}</b>`);
+            agregarNotif('admin', item.emoji || '📍', `Nuevo servicio agregado: <b>${esc(item.nombre)}</b>`);
           } else if (item.tipo === 'reporte') {
-            agregarNotif('admin', '⚠️', `Punto reportado: <b>${item.pinNombre}</b> — ${item.razon}`);
+            agregarNotif('admin', '⚠️', `Punto reportado: <b>${esc(item.pinNombre)}</b> — ${esc(item.razon)}`);
           } else if (item.tipo === 'util') {
-            agregarNotif('admin', '👍', `El punto <b>${item.pinNombre}</b> fue marcado como útil`);
+            agregarNotif('admin', '👍', `El punto <b>${esc(item.pinNombre)}</b> fue marcado como útil`);
           }
         });
         localStorage.setItem('admin_notif_last', Date.now());
@@ -3171,7 +3175,7 @@ function confirmarReporte(razon) {
         if (!err && committed && snap.val() >= 3 && !pin.bloqueado) {
           dbRef.child(safeId).child('bloqueado').set(true);
           _escribirNotifAdmin({ tipo: 'bloqueado', pinNombre: pin.nombre, pinId: currentDetalleId });
-          agregarNotif('admin', '🚫', `Punto bloqueado automáticamente: <b>${pin.nombre}</b> — acumuló 3 reportes. Revísalo.`);
+          agregarNotif('admin', '🚫', `Punto bloqueado automáticamente: <b>${esc(pin.nombre)}</b> — acumuló 3 reportes. Revísalo.`);
           mostrarToast('🚫 Este punto fue bloqueado por múltiples reportes');
           irPantalla(pantallaAnterior || 'inicio');
         }
@@ -4164,6 +4168,11 @@ function cerrarGaleriaAv(e) {
 }
 // ── FIN AVATARES 3D ────────────────────────────────────────
 
+// Escapa texto ingresado por usuarios antes de insertarlo como HTML
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
 // ── FIREBASE ──────────────────────────────────────────────
 const firebaseConfig = {
   apiKey: "AIzaSyCTK1FYa7MSfUAISR_2_2Ie2-BYnwaXUbA",
@@ -4197,7 +4206,7 @@ try {
 } catch(e) { console.warn('Firebase no disponible:', e); }
 
 // ── MAPA LEAFLET ──────────────────────────────────────────
-const ADMIN_PIN = '4321';
+// El acceso admin se valida con Firebase Authentication (ver verificarPinAdmin)
 let mapaLeaflet = null;
 let adminActivo = false;
 let pinTempLat = null, pinTempLng = null;
@@ -4533,11 +4542,11 @@ function _renderCercaSlice() {
     const fotoStyle = s.foto ? 'padding:0;overflow:hidden;position:relative' : '';
     return `<div class="servicio-card" onclick="verDetalle('${s.id}')">
       <div class="servicio-foto" style="${fotoStyle}">${fotoHTML}</div>
-      <div class="servicio-nombre">${s.nombre}</div>
-      <div class="servicio-dir"><i class="pin"></i> ${distTxt ? distTxt + ' · ' : ''}${s.dir || ''}</div>
+      <div class="servicio-nombre">${esc(s.nombre)}</div>
+      <div class="servicio-dir"><i class="pin"></i> ${distTxt ? distTxt + ' · ' : ''}${esc(s.dir)}</div>
       <div class="servicio-badges">
-        <span class="badge ${s.precio === 'Gratis' || !s.precio ? 'badge-gratis' : ''}">${s.precio === 'Gratis' || !s.precio ? 'Gratis' : s.precio}</span>
-        <span class="badge badge-abierto">${s.estado || 'Abierto'}</span>
+        <span class="badge ${s.precio === 'Gratis' || !s.precio ? 'badge-gratis' : ''}">${s.precio === 'Gratis' || !s.precio ? 'Gratis' : esc(s.precio)}</span>
+        <span class="badge badge-abierto">${esc(s.estado || 'Abierto')}</span>
       </div>
     </div>`;
   }).join('');
@@ -4774,6 +4783,7 @@ function confirmarNuevoPin() {
 function pedirPinAdmin() {
   if (adminActivo) {
     adminActivo = false;
+    try { firebase.auth().signOut(); } catch(e) {}
     document.getElementById('btn-admin-mapa').classList.remove('activo');
     document.getElementById('btn-admin-mapa').textContent = '🔒 Admin';
     document.getElementById('btn-sembrar-datos').style.display = 'none';
@@ -4787,9 +4797,15 @@ function pedirPinAdmin() {
   setTimeout(() => document.getElementById('admin-pin-input').focus(), 300);
 }
 
-function verificarPinAdmin() {
-  const pin = document.getElementById('admin-pin-input').value;
-  if (pin === ADMIN_PIN) {
+async function verificarPinAdmin() {
+  const email = (document.getElementById('admin-email-input').value || '').trim();
+  const clave = document.getElementById('admin-pin-input').value;
+  let ok = false;
+  try {
+    await firebase.auth().signInWithEmailAndPassword(email, clave);
+    ok = true;
+  } catch(e) { console.warn('Login admin falló:', e && e.code); }
+  if (ok) {
     adminActivo = true;
     const btn = document.getElementById('btn-admin-mapa');
     if (btn) { btn.classList.add('activo'); btn.innerHTML = '🔓 Admin ON'; }
@@ -4814,7 +4830,7 @@ function verificarPinAdmin() {
       setTimeout(editarDesdeDetalle, 300);
     }
   } else {
-    mostrarToast('❌ PIN incorrecto');
+    mostrarToast('❌ Correo o contraseña incorrectos');
     document.getElementById('admin-pin-input').value = '';
     pendienteEditarDesdeDetalle = false;
   }
@@ -6064,14 +6080,23 @@ function abrirFormNuevoPunto(tipo) {
   setTimeout(() => document.getElementById('nuevo-punto-pin').focus(), 300);
 }
 
-function verificarPinNuevoPunto() {
-  const pin = document.getElementById('nuevo-punto-pin').value;
-  if (pin === ADMIN_PIN) {
+async function verificarPinNuevoPunto() {
+  let ok = false;
+  try {
+    if (firebase.auth().currentUser) ok = true;
+    else {
+      const email = (document.getElementById('nuevo-punto-email').value || '').trim();
+      const clave = document.getElementById('nuevo-punto-pin').value;
+      await firebase.auth().signInWithEmailAndPassword(email, clave);
+      ok = true;
+    }
+  } catch(e) { console.warn('Login admin falló:', e && e.code); }
+  if (ok) {
     document.getElementById('nuevo-punto-paso1').classList.remove('activo');
     document.getElementById('nuevo-punto-paso2').classList.add('activo');
-    mostrarToast('🔓 PIN correcto — completa el formulario');
+    mostrarToast('🔓 Acceso correcto — completa el formulario');
   } else {
-    mostrarToast('❌ PIN incorrecto');
+    mostrarToast('❌ Correo o contraseña incorrectos');
     document.getElementById('nuevo-punto-pin').value = '';
   }
 }
