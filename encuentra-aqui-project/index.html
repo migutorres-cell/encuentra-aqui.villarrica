@@ -273,6 +273,7 @@
   /* MAPA */
   .mapa-container { flex: 1; position: relative; overflow: hidden; }
   #mapa-real { width: 100%; height: calc(100vh - 145px); }
+  .leaflet-container { background: #e8eef0; }
   .fab-admin-mapa { position: absolute; bottom: 20px; right: 14px; z-index: 999; background: white; border: none; border-radius: 20px; padding: 9px 14px; font-size: 13px; font-weight: 700; box-shadow: var(--shadow-md); cursor: pointer; display: flex; align-items: center; gap: 5px; }
   .fab-admin-mapa.activo { background: var(--verde); color: white; }
   .fab-sembrar { position: absolute; bottom: 60px; right: 14px; z-index: 999; background: #F59E0B; color: white; border: none; border-radius: 20px; padding: 8px 12px; font-size: 12px; font-weight: 700; box-shadow: var(--shadow-md); cursor: pointer; display: none; align-items: center; gap: 4px; }
@@ -3784,7 +3785,7 @@ function pedirUbicacion() {
       const lng = pos.coords.longitude;
       localStorage.setItem('userLat', lat);
       localStorage.setItem('userLng', lng);
-      if (mapaLeaflet) mapaLeaflet.setView([lat, lng], 15);
+      if (mapaLeaflet && dentroDeZona(lat, lng)) mapaLeaflet.setView([lat, lng], 15);
       actualizarCiudadUsuario(lat, lng);
     },
     () => mostrarToast('📍 Activa el GPS para ver servicios cerca tuyo'),
@@ -4621,23 +4622,89 @@ function toggleSemanaClima() {
   if (btn) btn.textContent = abierto ? 'Ver semana completa ▾' : 'Ocultar semana ▴';
 }
 
+// ── CONFIGURACIÓN DEL MAPA (zona de cobertura) ───────────────────────────
+// Para escalar a toda la región basta con cambiar ZONA_ACTIVA a 'araucania'.
+const ZONAS_MAPA = {
+  villarrica: {
+    nombre: 'Villarrica y alrededores',
+    centro: [-39.2833, -72.2275],      // Villarrica
+    zoom: 12,
+    minZoom: 10,
+    // Cubre Villarrica, Pucón, Caburgua, Curarrehue, Lican Ray y Coñaripe
+    limites: [[-39.65, -72.45], [-39.05, -71.35]]
+  },
+  araucania: {
+    nombre: 'Región de La Araucanía',
+    centro: [-38.95, -72.30],
+    zoom: 9,
+    minZoom: 8,
+    limites: [[-39.70, -73.60], [-37.55, -70.80]]
+  }
+};
+const ZONA_ACTIVA = 'villarrica';
+const ZONA_MAPA = ZONAS_MAPA[ZONA_ACTIVA];
+
+function dentroDeZona(lat, lng) {
+  const [[s, w], [n, e]] = ZONA_MAPA.limites;
+  return !isNaN(lat) && !isNaN(lng) && lat >= s && lat <= n && lng >= w && lng <= e;
+}
+
+// Crea un mapa Leaflet acotado a la zona activa, con fondo garantizado
+function crearMapaBase(idContenedor, zoomInicial) {
+  const cont = document.getElementById(idContenedor);
+  if (typeof L === 'undefined') {
+    if (cont) cont.innerHTML = '<div style="padding:24px;text-align:center;color:#666">No se pudo cargar el mapa. Revisa tu conexión a internet.</div>';
+    return null;
+  }
+  const limites = L.latLngBounds(ZONA_MAPA.limites);
+  const mapa = L.map(idContenedor, {
+    zoomControl: false,
+    minZoom: ZONA_MAPA.minZoom,
+    maxZoom: 19,
+    maxBounds: limites.pad(0.05),
+    maxBoundsViscosity: 1.0
+  }).setView(ZONA_MAPA.centro, zoomInicial || ZONA_MAPA.zoom);
+
+  // Fondo principal (CARTO Voyager) con respaldo automático a OpenStreetMap
+  const capaCarto = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    attribution: '© OpenStreetMap © CARTO', subdomains: 'abcd', maxZoom: 19
+  });
+  const capaOSM = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap', maxZoom: 19
+  });
+  let erroresTiles = 0, tilesOk = 0;
+  capaCarto.on('tileload', () => { tilesOk++; });
+  capaCarto.on('tileerror', () => {
+    erroresTiles++;
+    if (erroresTiles >= 3 && tilesOk === 0 && mapa.hasLayer(capaCarto)) {
+      mapa.removeLayer(capaCarto);
+      capaOSM.addTo(mapa);
+    }
+  });
+  capaCarto.addTo(mapa);
+
+  L.control.zoom({ position: 'topright' }).addTo(mapa);
+
+  // Recalcular tamaño cuando el contenedor cambia o se hace visible
+  // (si Leaflet se inicia con el contenedor oculto, el mapa queda en blanco)
+  if (cont && 'ResizeObserver' in window) {
+    new ResizeObserver(() => mapa.invalidateSize()).observe(cont);
+  }
+  setTimeout(() => mapa.invalidateSize(), 200);
+  return mapa;
+}
+
 function iniciarMapa() {
   if (mapaLeaflet) { setTimeout(() => mapaLeaflet.invalidateSize(), 100); return; }
 
   // Usar coords guardadas por pedirUbicacion() para centrar inmediatamente
   const initLat = parseFloat(localStorage.getItem('userLat'));
   const initLng = parseFloat(localStorage.getItem('userLng'));
-  const centroInicial = (initLat && initLng) ? [initLat, initLng] : [-35.6751, -71.5430];
-  const zoomInicial   = (initLat && initLng) ? 14 : 5;
 
-  mapaLeaflet = L.map('mapa-real', { zoomControl: false }).setView(centroInicial, zoomInicial);
-
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    attribution: '© OpenStreetMap © CARTO',
-    subdomains: 'abcd', maxZoom: 19
-  }).addTo(mapaLeaflet);
-
-  L.control.zoom({ position: 'topright' }).addTo(mapaLeaflet);
+  mapaLeaflet = crearMapaBase('mapa-real');
+  if (!mapaLeaflet) return;
+  // Solo centrar en el usuario si está dentro de la zona de cobertura
+  if (dentroDeZona(initLat, initLng)) mapaLeaflet.setView([initLat, initLng], 14);
   serviciosPins.forEach(s => agregarPinMapa(s));
 
   if (initLat && initLng) {
@@ -4653,10 +4720,9 @@ function iniciarMapa() {
     if (!marcadorUsuario) {
       marcadorUsuario = L.circleMarker([lat, lng], { radius:10, fillColor:'#FF4444', color:'white', weight:3, fillOpacity:1 })
         .addTo(mapaLeaflet).bindPopup('📍 Tú estás aquí');
-      mapaLeaflet.setView([lat, lng], 14);
+      if (dentroDeZona(lat, lng)) mapaLeaflet.setView([lat, lng], 14);
     } else {
       marcadorUsuario.setLatLng([lat, lng]);
-      if (!initLat) mapaLeaflet.setView([lat, lng], 14);
     }
     actualizarCiudadUsuario(lat, lng);
   }
@@ -4676,7 +4742,6 @@ function iniciarMapa() {
     document.getElementById('modal-agregar-pin').classList.add('show');
   });
 
-  setTimeout(() => mapaLeaflet.invalidateSize(), 200);
 }
 
 function atmPinHtml(color) {
@@ -4956,7 +5021,9 @@ function desbloquearPin() {
 
 function centrarEnMiUbicacion() {
   if (marcadorUsuario) {
-    mapaLeaflet.setView(marcadorUsuario.getLatLng(), 15);
+    const pos = marcadorUsuario.getLatLng();
+    if (!dentroDeZona(pos.lat, pos.lng)) { mostrarToast('📍 Estás fuera de ' + ZONA_MAPA.nombre); return; }
+    mapaLeaflet.setView(pos, 15);
   } else {
     mostrarToast('📍 Esperando GPS...');
   }
@@ -5469,15 +5536,8 @@ function iniciarMapaAventura() {
 
   const userLat = parseFloat(localStorage.getItem('userLat'));
   const userLng = parseFloat(localStorage.getItem('userLng'));
-  const centro  = (userLat && userLng) ? [userLat, userLng] : [-39.1500, -71.9500];
-
-  mapaAventuraObj = L.map('mapa-aventura', { zoomControl: false }).setView(centro, 9);
-
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    attribution: '© OpenStreetMap © CARTO', subdomains: 'abcd', maxZoom: 19
-  }).addTo(mapaAventuraObj);
-
-  L.control.zoom({ position: 'topright' }).addTo(mapaAventuraObj);
+  mapaAventuraObj = crearMapaBase('mapa-aventura', 11);
+  if (!mapaAventuraObj) return;
 
   // Marcador de usuario
   if (userLat && userLng) {
@@ -5517,13 +5577,12 @@ function iniciarMapaAventura() {
     }, () => {}, { enableHighAccuracy: true, maximumAge: 5000 });
   }
 
-  setTimeout(() => mapaAventuraObj.invalidateSize(), 200);
 }
 
 function centrarMapaAventura() {
   const lat = parseFloat(localStorage.getItem('userLat'));
   const lng = parseFloat(localStorage.getItem('userLng'));
-  if (lat && lng && mapaAventuraObj) {
+  if (dentroDeZona(lat, lng) && mapaAventuraObj) {
     mapaAventuraObj.setView([lat, lng], 13);
     if (marcadorUsuarioAvt) marcadorUsuarioAvt.openPopup();
   } else {
@@ -5831,15 +5890,8 @@ function iniciarMapaGastro() {
 
   const userLat = parseFloat(localStorage.getItem('userLat'));
   const userLng = parseFloat(localStorage.getItem('userLng'));
-  const centro  = (userLat && userLng) ? [userLat, userLng] : [-39.2800, -72.0000];
-
-  mapaGastroObj = L.map('mapa-gastro', { zoomControl: false }).setView(centro, 9);
-
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    attribution: '© OpenStreetMap © CARTO', subdomains: 'abcd', maxZoom: 19
-  }).addTo(mapaGastroObj);
-
-  L.control.zoom({ position: 'topright' }).addTo(mapaGastroObj);
+  mapaGastroObj = crearMapaBase('mapa-gastro', 11);
+  if (!mapaGastroObj) return;
 
   if (userLat && userLng) {
     marcadorUsuarioGastro = L.circleMarker([userLat, userLng], {
@@ -5876,13 +5928,12 @@ function iniciarMapaGastro() {
     }, () => {}, { enableHighAccuracy: true, maximumAge: 5000 });
   }
 
-  setTimeout(() => mapaGastroObj.invalidateSize(), 200);
 }
 
 function centrarMapaGastro() {
   const lat = parseFloat(localStorage.getItem('userLat'));
   const lng = parseFloat(localStorage.getItem('userLng'));
-  if (lat && lng && mapaGastroObj) {
+  if (dentroDeZona(lat, lng) && mapaGastroObj) {
     mapaGastroObj.setView([lat, lng], 13);
     if (marcadorUsuarioGastro) marcadorUsuarioGastro.openPopup();
   } else {
