@@ -13,6 +13,8 @@
         "reportes_count": { ".write": true, ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
         "bloqueado":      { ".write": "newData.val() === true && data.parent().child('reportes_count').val() >= 3" },
         "estado":         { ".write": "newData.val() === 'Cerrado'" },
+        "socio":       { ".validate": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'" },
+        "socio_hasta": { ".validate": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'" },
         "ratings": {
           "$dispositivo": { ".write": true, ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5" }
         }
@@ -23,6 +25,25 @@
     "puntos_gastro":   { ".read": true, ".write": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'" },
     "tip_del_dia":     { ".read": true, ".write": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'" },
     "estado_volcan":   { ".read": true, ".write": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'" },
+
+    "solicitudes_socios": {
+      ".read": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'",
+      "$id": {
+        ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN')",
+        ".validate": "!newData.exists() || (newData.child('nombre').isString() && newData.child('nombre').val().length >= 1 && newData.child('nombre').val().length <= 80 && newData.child('foto').isString() && newData.child('foto').val().matches(/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+\\/=]+$/) && newData.child('foto').val().length <= 1500000 && newData.child('whatsapp').isString() && newData.child('whatsapp').val().length <= 15 && newData.child('plan').isString() && newData.child('plan').val().matches(/^(basico|destacada|exclusiva)$/) && (data.exists() || newData.child('estado').val() === 'pendiente_pago'))"
+      }
+    },
+
+    "metricas_socios": {
+      ".read": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'",
+      "$id": {
+        "$mes": {
+          ".validate": "$mes.matches(/^20[0-9][0-9]-[0-9][0-9]$/)",
+          "vistas":   { ".write": true, ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
+          "whatsapp": { ".write": true, ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" }
+        }
+      }
+    },
 
     "admin_notifs": {
       ".read": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'",
