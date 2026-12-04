@@ -1471,6 +1471,16 @@
   .tv-modal-select { width: 100%; border: 1.5px solid var(--gris-borde); border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none; margin-bottom: 10px; font-family: inherit; box-sizing: border-box; background: white; }
   body.dark .tv-modal-box { background: #1E1E1E; }
   body.dark .tv-modal-campo, body.dark .tv-modal-select { background: #2A2A2A; color: white; border-color: #444; }
+
+  /* ── Socios Fundadores / Zonas Destacadas ── */
+  .sello-socio { background: linear-gradient(135deg,#FFF4D1,#FFE08A); color: #7A5300; font-weight: 700; border: 1px solid #F5B301; }
+  .fab-reporte-socios { display: none; bottom: 176px; background: #B7791F; }
+  .rs-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 9999; display: flex; align-items: flex-end; justify-content: center; }
+  .rs-sheet { background: white; width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 18px 16px 32px; }
+  .rs-item { border: 1px solid var(--gris-borde, #e5e5e5); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .rs-item-nombre { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .rs-item-datos { font-size: 12px; color: var(--gris-texto, #666); margin-bottom: 8px; }
+  .rs-btn { width: 100%; padding: 10px; border: none; border-radius: 10px; background: #25a550; color: white; font-weight: 700; cursor: pointer; }
 </style>
 
 <div id="splash">
@@ -2077,6 +2087,7 @@
     <button class="fab-sembrar" id="btn-sembrar-datos" onclick="sembrarDatosReales()">🌱 Sembrar datos</button>
     <button class="fab-sembrar" id="btn-sembrar-farcom" onclick="sembrarFarmaciaCombustible()" style="bottom:96px;background:#E53E3E">💊⛽ Sembrar Far+Com</button>
     <button class="fab-sembrar" id="btn-cargar-avatares" onclick="document.getElementById('av-carga-input').click()" style="bottom:136px;background:#7C3AED">🧗 Cargar avatares</button>
+    <button class="fab-sembrar fab-reporte-socios" id="btn-reporte-socios" onclick="abrirReporteSocios()">📊 Reporte socios</button>
     <input type="file" id="av-carga-input" accept="image/*" multiple style="display:none" onchange="cargarImagenesAvatares(this)">
     <button class="fab-mi-ubicacion" onclick="centrarEnMiUbicacion()">📍 Mi ubicación</button>
     <button class="fab-falta" onclick="abrirFaltaAlgo()"><span class="fab-falta-ico">❓</span> ¿Falta algo aquí?</button>
@@ -2253,6 +2264,18 @@
     <div class="costo-row" style="margin-bottom:16px">
       <div class="costo-btn sel" id="edit-estado-abierto" onclick="selEstadoEdit('abierto')">🟢 Abierto</div>
       <div class="costo-btn" id="edit-estado-cerrado" onclick="selEstadoEdit('cerrado')">🔴 Cerrado</div>
+    </div>
+
+    <!-- SOCIO FUNDADOR (plan pagado) -->
+    <div style="font-size:12px;font-weight:600;color:var(--gris-texto);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Plan de socio</div>
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <select class="form-input" id="edit-socio-plan" style="flex:1.3">
+        <option value="">Sin plan</option>
+        <option value="basico">Socio Fundador</option>
+        <option value="destacada">Zona Destacada</option>
+        <option value="exclusiva">Zona Destacada Exclusiva</option>
+      </select>
+      <input type="date" class="form-input" id="edit-socio-hasta" title="Vigente hasta" style="flex:1" />
     </div>
 
     <!-- WHATSAPP (opcional, para hospedajes u otros con reserva) -->
@@ -3345,6 +3368,8 @@ function verDetalle(id) {
       ? `<span class="detalle-badge badge-abierto">Abierto ahora</span>`
       : `<span class="detalle-badge" style="background:#FEECEC;color:#A32D2D">Cerrado</span>`;
     b += `<span class="detalle-badge badge-verif">✓ Verificado</span>`;
+    const planSocio = socioActivo(pinData);
+    if (planSocio) b = `<span class="detalle-badge sello-socio">⭐ ${planSocio.nombre}</span>` + b;
     badgesEl.innerHTML = b;
   }
 
@@ -3355,8 +3380,7 @@ function verDetalle(id) {
   } else if (sinReserva) {
     accionesEl.innerHTML = '';
   } else if (pinData?.whatsapp) {
-    const msg = encodeURIComponent(`Hola, me interesa "${pinData.nombre}". Los contacto desde la app Encuentra Aquí.`);
-    accionesEl.innerHTML = `<button class="btn-primario" style="background:linear-gradient(135deg,#1a7a40,#25a550);margin-bottom:10px" onclick="window.open('https://wa.me/${pinData.whatsapp}?text=${msg}','_blank')">📲 Reservar por WhatsApp</button>`;
+    accionesEl.innerHTML = `<button class="btn-primario" style="background:linear-gradient(135deg,#1a7a40,#25a550);margin-bottom:10px" onclick="abrirWhatsappServicio(currentDetalleId)">📲 Reservar por WhatsApp</button>`;
   } else {
     accionesEl.innerHTML = `<button class="btn-primario" style="margin-bottom:10px" onclick="abrirQR()">📲 Reservar con QR</button>`;
   }
@@ -3382,6 +3406,7 @@ function verDetalle(id) {
 
   // Registrar vista
   registrarVista(id);
+  registrarMetricaSocio(id, 'vistas');
 
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('activo'));
@@ -3584,7 +3609,7 @@ function renderTodosServicios(query) {
     (s.dir || '').toLowerCase().includes(q) ||
     (s.tipo || '').toLowerCase().includes(q) ||
     s.emoji.includes(q)
-  );
+  ).sort((a, b) => esDestacado(b) - esDestacado(a));
   if (resultados.length === 0) {
     lista.innerHTML = `<div class="busq-vacio">
       <div class="busq-vacio-ico">🔍</div>
@@ -3604,6 +3629,7 @@ function renderTodosServicios(query) {
             ${s.precio==='Gratis'?'Gratis':s.precio||'Gratis'}
           </span>
           <span class="badge badge-${s.estado==='Cerrado'?'cerrado':'abierto'}">${s.estado||'Abierto'}</span>
+          ${socioActivo(s) ? '<span class="badge sello-socio">⭐ Socio</span>' : ''}
         </div>
       </div>
       <span style="color:var(--gris-texto);font-size:18px">›</span>
@@ -4565,6 +4591,10 @@ function renderServiciosCercanos() {
     })).sort((a, b) => a._dist - b._dist);
   }
 
+  // Zonas Destacadas cercanas (menos de 3 km o sin ubicación) van primero
+  const _primero = s => esDestacado(s) && (s._dist == null || s._dist < 3);
+  _cercaLista = [..._cercaLista.filter(_primero), ..._cercaLista.filter(s => !_primero(s))];
+
   _cercaIdx = 0;
   _renderCercaSlice();
 
@@ -4698,15 +4728,144 @@ function atmPinHtml(color) {
   </div>`;
 }
 
+// ── SOCIOS FUNDADORES / ZONAS DESTACADAS ───────────────────
+// Campos en servicios/<id>: socio ('basico' | 'destacada' | 'exclusiva') y socio_hasta ('AAAA-MM-DD').
+// Métricas mensuales en metricas_socios/<id>/<AAAA-MM>/{vistas, whatsapp}.
+const FIN_TEMPORADA = '2027-03-31';
+const PLANES_SOCIO = {
+  basico:    { nombre: 'Socio Fundador',           destacado: false },
+  destacada: { nombre: 'Zona Destacada',           destacado: true  },
+  exclusiva: { nombre: 'Zona Destacada Exclusiva', destacado: true  },
+};
+
+function socioActivo(s) {
+  if (!s || !PLANES_SOCIO[s.socio]) return null;
+  if (s.socio_hasta) {
+    const fin = Date.parse(s.socio_hasta + 'T23:59:59');
+    if (!isNaN(fin) && Date.now() > fin) return null;
+  }
+  return PLANES_SOCIO[s.socio];
+}
+
+function esDestacado(s) {
+  const plan = socioActivo(s);
+  return !!(plan && plan.destacado && !s.bloqueado);
+}
+
+function pinSinCamposInternos(s) {
+  const limpio = {};
+  Object.keys(s).forEach(k => { if (k[0] !== '_') limpio[k] = s[k]; });
+  return limpio;
+}
+
+function _idSeguro(id) { return String(id || '').replace(/[.#$/\[\]]/g, '_'); }
+function _mesActual() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+
+function registrarMetricaSocio(pinId, campo) {
+  if (!pinId || typeof firebase === 'undefined' || !firebase.apps.length) return;
+  try {
+    firebase.database().ref(`metricas_socios/${_idSeguro(pinId)}/${_mesActual()}/${campo}`)
+      .transaction(v => (v || 0) + 1);
+  } catch (e) {}
+}
+
+function abrirWhatsappServicio(pinId) {
+  const s = serviciosPins.find(x => x.id === pinId);
+  const numero = String(s?.whatsapp || '').replace(/\D/g, '');
+  if (!numero) return;
+  registrarMetricaSocio(pinId, 'whatsapp');
+  const msg = encodeURIComponent(`Hola, me interesa "${s.nombre}". Los contacto desde la app Encuentra Aquí.`);
+  window.open(`https://wa.me/${numero}?text=${msg}`, '_blank');
+}
+
+function iconoServicio(s) {
+  const destacado = esDestacado(s);
+  const tam   = destacado ? 46 : 38;
+  const borde = s.bloqueado ? '3px solid #E53935' : (destacado ? '3px solid #F5B301' : '2.5px solid white');
+  const sombra = destacado ? '0 0 0 3px rgba(245,179,1,0.35),0 4px 10px rgba(0,0,0,0.4)' : '0 3px 8px rgba(0,0,0,0.35)';
+  const estrella = destacado
+    ? '<div style="position:absolute;top:-6px;right:-6px;background:#F5B301;color:white;width:18px;height:18px;border-radius:50%;font-size:11px;display:flex;align-items:center;justify-content:center;border:1.5px solid white">★</div>'
+    : '';
+  const html = (s.tipo === 'cajeros' && !destacado)
+    ? atmPinHtml(s.color)
+    : `<div style="position:relative;background:${s.color};width:${tam}px;height:${tam}px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:${destacado ? 24 : 20}px;border:${borde};box-shadow:${sombra};cursor:pointer;opacity:${s.bloqueado ? 0.6 : 1}">${s.bloqueado ? '🚫' : s.emoji}${estrella}</div>`;
+  return L.divIcon({ className:'', html, iconSize:[tam,tam], iconAnchor:[tam/2,tam/2] });
+}
+
+// Botón "Reporte socios": visible solo cuando el modo admin está activo
+function _sincronizarBotonReporte() {
+  const admin = document.getElementById('btn-admin-mapa');
+  const btn   = document.getElementById('btn-reporte-socios');
+  if (btn) btn.style.display = (admin && admin.classList.contains('activo')) ? 'flex' : 'none';
+}
+function _observarBotonAdmin() {
+  const admin = document.getElementById('btn-admin-mapa');
+  if (admin && window.MutationObserver) {
+    new MutationObserver(_sincronizarBotonReporte).observe(admin, { attributes: true, attributeFilter: ['class'] });
+  }
+  _sincronizarBotonReporte();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _observarBotonAdmin);
+else _observarBotonAdmin();
+
+function cerrarReporteSocios() {
+  const el = document.getElementById('rs-overlay');
+  if (el) el.remove();
+}
+
+function abrirReporteSocios() {
+  const socios = serviciosPins.filter(s => socioActivo(s));
+  const mes = _mesActual();
+  cerrarReporteSocios();
+  const overlay = document.createElement('div');
+  overlay.id = 'rs-overlay';
+  overlay.className = 'rs-overlay';
+  overlay.onclick = e => { if (e.target === overlay) cerrarReporteSocios(); };
+  overlay.innerHTML = `<div class="rs-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div style="font-weight:800;font-size:16px">📊 Reporte de socios · ${mes}</div>
+      <button onclick="cerrarReporteSocios()" style="background:var(--gris-bg);border:none;border-radius:50%;width:32px;height:32px;cursor:pointer">✕</button>
+    </div>
+    <div id="rs-lista">${socios.length ? 'Cargando métricas…' : 'Aún no hay socios activos. Asigna un plan desde "Editar servicio".'}</div>
+  </div>`;
+  document.body.appendChild(overlay);
+  if (!socios.length) return;
+
+  firebase.database().ref('metricas_socios').once('value').then(snap => {
+    const met = snap.val() || {};
+    window._reporteSocios = socios.map(s => {
+      const m = (met[_idSeguro(s.id)] || {})[mes] || {};
+      return { s, vistas: m.vistas || 0, whatsapp: m.whatsapp || 0 };
+    }).sort((a, b) => b.whatsapp - a.whatsapp || b.vistas - a.vistas);
+    document.getElementById('rs-lista').innerHTML = window._reporteSocios.map((r, i) => `
+      <div class="rs-item">
+        <div class="rs-item-nombre">${esc(r.s.emoji)} ${esc(r.s.nombre)}</div>
+        <div class="rs-item-datos">${socioActivo(r.s).nombre} · hasta ${esc(r.s.socio_hasta || FIN_TEMPORADA)}<br>👀 ${r.vistas} vistas de la ficha · 📲 ${r.whatsapp} toques en WhatsApp</div>
+        ${r.s.whatsapp ? `<button class="rs-btn" onclick="enviarReporteSocio(${i})">Enviar reporte por WhatsApp</button>` : '<div class="rs-item-datos">Sin WhatsApp registrado</div>'}
+      </div>`).join('');
+  }).catch(() => {
+    document.getElementById('rs-lista').textContent = 'No se pudieron leer las métricas. Revisa las reglas de Firebase para metricas_socios.';
+  });
+}
+
+function enviarReporteSocio(i) {
+  const r = (window._reporteSocios || [])[i];
+  if (!r) return;
+  const numero = String(r.s.whatsapp || '').replace(/\D/g, '');
+  const texto = `Hola, te comparto el reporte de ${r.s.nombre} en Encuentra Aquí (${_mesActual()}):\n` +
+    `👀 ${r.vistas} personas vieron tu ficha\n📲 ${r.whatsapp} personas tocaron tu WhatsApp desde la app\n` +
+    `¡Gracias por ser ${socioActivo(r.s).nombre}!`;
+  window.open(`https://wa.me/${numero}?text=${encodeURIComponent(texto)}`, '_blank');
+}
+
 function agregarPinMapa(s) {
   if (!mapaLeaflet) return;
   if (s.bloqueado && !adminActivo) return; // invisible para usuarios normales
-  const borde = s.bloqueado ? '3px solid #E53935' : '2.5px solid white';
-  const html = s.tipo === 'cajeros'
-    ? atmPinHtml(s.color)
-    : `<div style="background:${s.color};width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;border:${borde};box-shadow:0 3px 8px rgba(0,0,0,0.35);cursor:pointer;opacity:${s.bloqueado ? 0.6 : 1}">${s.bloqueado ? '🚫' : s.emoji}</div>`;
-  const icon = L.divIcon({ className:'', html, iconSize:[38,38], iconAnchor:[19,19] });
-  const marker = L.marker([s.lat, s.lng], { icon }).addTo(mapaLeaflet);
+  const icon = iconoServicio(s);
+  const marker = L.marker([s.lat, s.lng], { icon, zIndexOffset: esDestacado(s) ? 1000 : 0 }).addTo(mapaLeaflet);
   marker.on('click', () => {
     if (adminActivo) { abrirEditarPin(s, marker); }
     else { verDetalle(s.id); }
@@ -4847,6 +5006,8 @@ function abrirEditarPin(s, marker) {
   document.getElementById('edit-desc-input').value = s.desc || '';
   document.getElementById('edit-monto-input').value = s.monto || '';
   document.getElementById('edit-whatsapp-input').value = s.whatsapp || '';
+  document.getElementById('edit-socio-plan').value = PLANES_SOCIO[s.socio] ? s.socio : '';
+  document.getElementById('edit-socio-hasta').value = s.socio_hasta || FIN_TEMPORADA;
 
   // Foto
   const img = document.getElementById('edit-foto-img');
@@ -4930,15 +5091,14 @@ function guardarEditPin() {
     color:    pinSelColor,
     whatsapp: whatsappEdit || null,
   });
+  const planSocio = document.getElementById('edit-socio-plan').value;
+  pinEditando.s.socio = PLANES_SOCIO[planSocio] ? planSocio : null;
+  pinEditando.s.socio_hasta = pinEditando.s.socio ? (document.getElementById('edit-socio-hasta').value || FIN_TEMPORADA) : null;
 
   // Actualizar el pin en el mapa
   if (pinEditando.marker) {
-    const icon = L.divIcon({
-      className: '',
-      html: `<div style="background:${pinSelColor};width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;border:2.5px solid white;box-shadow:0 3px 8px rgba(0,0,0,0.35);cursor:pointer">${pinSelEmoji}</div>`,
-      iconSize: [38,38], iconAnchor: [19,19]
-    });
-    pinEditando.marker.setIcon(icon);
+    pinEditando.marker.setIcon(iconoServicio(pinEditando.s));
+    pinEditando.marker.setZIndexOffset(esDestacado(pinEditando.s) ? 1000 : 0);
   }
 
   // Sincronizar con datos de detalle
@@ -4948,7 +5108,7 @@ function guardarEditPin() {
     estado: pinEditando.s.estado, bgGrad: `linear-gradient(135deg,${pinSelColor}88,${pinSelColor})`
   };
 
-  if (dbRef) dbRef.child(pinEditando.s.id).set(pinEditando.s);
+  if (dbRef) dbRef.child(pinEditando.s.id).set(pinSinCamposInternos(pinEditando.s));
   cerrarEditarPin();
   mostrarToast('✅ Servicio actualizado');
 }
