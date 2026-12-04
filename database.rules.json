@@ -26,6 +26,14 @@
     "tip_del_dia":     { ".read": true, ".write": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'" },
     "estado_volcan":   { ".read": true, ".write": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'" },
 
+    "solicitudes_socios": {
+      ".read": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'",
+      "$id": {
+        ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN')",
+        ".validate": "!newData.exists() || (newData.child('nombre').isString() && newData.child('nombre').val().length >= 1 && newData.child('nombre').val().length <= 80 && newData.child('foto').isString() && newData.child('foto').val().matches(/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+\\/=]+$/) && newData.child('foto').val().length <= 1500000 && newData.child('whatsapp').isString() && newData.child('whatsapp').val().length <= 15 && newData.child('plan').isString() && newData.child('plan').val().matches(/^(basico|destacada|exclusiva)$/) && (data.exists() || newData.child('estado').val() === 'pendiente_pago'))"
+      }
+    },
+
     "metricas_socios": {
       ".read": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'",
       "$id": {
