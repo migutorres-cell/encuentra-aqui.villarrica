@@ -113,7 +113,10 @@
   @keyframes atmScreen { 0%,100%{background:#22C55E;box-shadow:0 0 4px #22C55E} 50%{background:#4ADE80;box-shadow:0 0 9px #4ADE80} }
 
   /* SELECTOR DE IDIOMA */
-  .lang-selector { display:flex; gap:8px; margin:0 16px 4px; }
+  .lang-selector { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 16px 4px; }
+  .onb-langs { display:flex; gap:6px; justify-content:center; margin-bottom:18px; }
+  .onb-lang { background:rgba(255,255,255,0.12); border:1.5px solid rgba(255,255,255,0.25); border-radius:20px; padding:5px 9px; font-size:18px; cursor:pointer; }
+  .onb-lang.activo { background:white; border-color:white; }
   .lang-btn { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; padding:10px; background:var(--gris-card); border:1.5px solid var(--gris-borde); border-radius:var(--radio-sm); cursor:pointer; font-size:13px; font-weight:600; transition:all 0.15s; color:var(--texto); }
   .lang-btn.activo { border-color:var(--verde); color:var(--verde); background:var(--verde-claro); }
   .lang-lbl { font-size:13px; font-weight:700; color:var(--gris-texto); text-transform:uppercase; letter-spacing:0.6px; margin:16px 16px 8px; }
@@ -1530,33 +1533,40 @@
 
     <!-- PASO 1: Bienvenida -->
     <div class="onb-slide onb-slide-1 activo">
+      <div class="onb-langs">
+        <button class="onb-lang" data-lang="es" onclick="cambiarIdioma('es')" aria-label="Español">🇨🇱</button>
+        <button class="onb-lang" data-lang="en" onclick="cambiarIdioma('en')" aria-label="English">🇬🇧</button>
+        <button class="onb-lang" data-lang="pt" onclick="cambiarIdioma('pt')" aria-label="Português">🇧🇷</button>
+        <button class="onb-lang" data-lang="de" onclick="cambiarIdioma('de')" aria-label="Deutsch">🇩🇪</button>
+        <button class="onb-lang" data-lang="fr" onclick="cambiarIdioma('fr')" aria-label="Français">🇫🇷</button>
+      </div>
       <div class="onb-logo"><i class="pin xl"></i></div>
       <div class="onb-titulo">Encuentra Aquí</div>
-      <div class="onb-sub" id="onb-sub-ciudad">Descubre los servicios ocultos de Villarrica que los turistas no conocen</div>
+      <div class="onb-sub" id="onb-sub-ciudad" data-i18n="onb_sub">Descubre los servicios ocultos de Villarrica que los turistas no conocen</div>
       <div class="onb-features">
-        <div class="onb-feature"><div class="onb-feature-ico">🚻</div><div class="onb-feature-txt">Baños públicos, agua gratis y más — siempre cerca de ti</div></div>
-        <div class="onb-feature"><div class="onb-feature-ico">🗺️</div><div class="onb-feature-txt">Mapa en tiempo real con tu ubicación exacta</div></div>
-        <div class="onb-feature"><div class="onb-feature-ico">📍</div><div class="onb-feature-txt">Agrega nuevos puntos y ayuda a otros visitantes</div></div>
+        <div class="onb-feature"><div class="onb-feature-ico">🚻</div><div class="onb-feature-txt" data-i18n="onb_f1">Baños públicos, agua gratis y más — siempre cerca de ti</div></div>
+        <div class="onb-feature"><div class="onb-feature-ico">🗺️</div><div class="onb-feature-txt" data-i18n="onb_f2">Mapa en tiempo real con tu ubicación exacta</div></div>
+        <div class="onb-feature"><div class="onb-feature-ico">📍</div><div class="onb-feature-txt" data-i18n="onb_f3">Agrega nuevos puntos y ayuda a otros visitantes</div></div>
       </div>
-      <button class="onb-btn" onclick="onbSiguiente()">Empezar →</button>
+      <button class="onb-btn" onclick="onbSiguiente()" data-i18n="onb_empezar">Empezar →</button>
     </div>
 
     <!-- PASO 2: Nombre -->
     <div class="onb-slide onb-slide-2">
       <div style="font-size:60px;margin-bottom:16px">👋</div>
-      <div class="onb-titulo">¿Cómo te llamas?</div>
-      <div class="onb-sub">Así aparecerás en el mapa y en el ranking de colaboradores</div>
-      <input type="text" class="onb-input" id="onb-nombre" placeholder="Tu nombre aquí..." maxlength="20" />
-      <button class="onb-btn" onclick="onbPaso2()">Continuar →</button>
-      <button class="onb-btn-sec" onclick="onbSiguiente()">Saltar por ahora</button>
+      <div class="onb-titulo" data-i18n="onb_nombre_tit">¿Cómo te llamas?</div>
+      <div class="onb-sub" data-i18n="onb_nombre_sub">Así aparecerás en el mapa y en el ranking de colaboradores</div>
+      <input type="text" class="onb-input" id="onb-nombre" data-i18n-ph="onb_nombre_ph" placeholder="Tu nombre aquí..." maxlength="20" />
+      <button class="onb-btn" onclick="onbPaso2()" data-i18n="onb_continuar">Continuar →</button>
+      <button class="onb-btn-sec" onclick="onbSiguiente()" data-i18n="onb_saltar">Saltar por ahora</button>
     </div>
 
     <!-- PASO 3: Avatar -->
     <div class="onb-slide onb-slide-3" style="justify-content:flex-start;padding-top:50px">
-      <div class="onb-titulo" style="margin-bottom:6px">Elige tu avatar</div>
-      <div class="onb-sub" style="margin-bottom:20px">El personaje que te representará en la app</div>
+      <div class="onb-titulo" style="margin-bottom:6px" data-i18n="onb_av_tit">Elige tu avatar</div>
+      <div class="onb-sub" style="margin-bottom:20px" data-i18n="onb_av_sub">El viajero que te representará en la app</div>
       <div class="onb-av-grid" id="onb-av-grid"></div>
-      <button class="onb-btn" onclick="onbFinalizar()">¡Entrar a la app! 🎉</button>
+      <button class="onb-btn" onclick="onbFinalizar()" data-i18n="onb_entrar">¡Entrar a la app! 🎉</button>
     </div>
 
   </div>
@@ -2429,10 +2439,13 @@
       </div>
     </div>
   </div>
-  <div class="lang-lbl">🌐 Idioma / Language</div>
+  <div class="lang-lbl" data-i18n="idioma_lbl">🌐 Idioma</div>
   <div class="lang-selector">
-    <button class="lang-btn activo" id="lang-es" onclick="cambiarIdioma('es')">🇨🇱 Español</button>
-    <button class="lang-btn" id="lang-en" onclick="cambiarIdioma('en')">🇺🇸 English</button>
+    <button class="lang-btn activo" id="lang-es" data-lang="es" onclick="cambiarIdioma('es')">🇨🇱 Español</button>
+    <button class="lang-btn" id="lang-en" data-lang="en" onclick="cambiarIdioma('en')">🇬🇧 English</button>
+    <button class="lang-btn" id="lang-pt" data-lang="pt" onclick="cambiarIdioma('pt')">🇧🇷 Português</button>
+    <button class="lang-btn" id="lang-de" data-lang="de" onclick="cambiarIdioma('de')">🇩🇪 Deutsch</button>
+    <button class="lang-btn" id="lang-fr" data-lang="fr" onclick="cambiarIdioma('fr')">🇫🇷 Français</button>
   </div>
 
   <div class="insignias-seccion">
@@ -3724,7 +3737,7 @@ function renderOnbAvatares() {
   grid.innerHTML = AVATARES.map(av => `
     <div class="onb-av-card ${av.id === onbAvatarSel ? 'sel' : ''}" id="onbav-${av.id}" onclick="selOnbAvatar('${av.id}')">
       <div class="onb-av-burbuja" style="padding:0;overflow:hidden;background:none">${_caraFace(av,56)}</div>
-      <div class="onb-av-nombre">${av.nombre}</div>
+      <div class="onb-av-nombre">${nombreAvatar(av)}</div>
     </div>`).join('');
 }
 
@@ -3942,20 +3955,51 @@ function leerTodasNotif() {
 // ── FIN NOTIFICACIONES ─────────────────────────────────────
 
 // ── AVATARES SVG ──────────────────────────────────────────
+// Avatares temáticos de la zona lacustre: cada uno es una escena (volcán, lago,
+// bosque) con un viajero. Los ids se mantienen para no perder la elección guardada.
 const AVATARES = [
-  { id:'av1',  nombre:'Valentina'  },
-  { id:'av2',  nombre:'Camila'     },
-  { id:'av3',  nombre:'Isidora'    },
-  { id:'av4',  nombre:'Sofía'      },
-  { id:'av5',  nombre:'Matías'     },
-  { id:'av6',  nombre:'Andrés'     },
-  { id:'av7',  nombre:'Felipe'     },
-  { id:'av8',  nombre:'Diego'      },
-  { id:'av9',  nombre:'Rocío'      },
-  { id:'av10', nombre:'Catalina'   },
-  { id:'av11', nombre:'Sebastián'  },
-  { id:'av12', nombre:'Nicolás'    },
+  { id:'av1',  nombre:'Volcanista', ico:'🧗', cielo:['#FF8A4C','#FFD29A'], tierra:'#5D4037', agua:'#3E6E8E', humo:true  },
+  { id:'av2',  nombre:'Kayakista',  ico:'🚣', cielo:['#4FC3F7','#B3E5FC'], tierra:'#2E7D32', agua:'#0277BD' },
+  { id:'av3',  nombre:'Pescador',   ico:'🎣', cielo:['#80CBC4','#E0F2F1'], tierra:'#33691E', agua:'#00796B' },
+  { id:'av4',  nombre:'Ciclista',   ico:'🚵', cielo:['#9CCC65','#F1F8E9'], tierra:'#1B5E20', agua:'#4E8F6E' },
+  { id:'av5',  nombre:'Senderista', ico:'🥾', cielo:['#AED581','#FFF9C4'], tierra:'#2E7D32', agua:'#558B2F', araucaria:true },
+  { id:'av6',  nombre:'Esquiador',  ico:'⛷️', cielo:['#90CAF9','#FFFFFF'], tierra:'#ECEFF1', agua:'#B0BEC5' },
+  { id:'av7',  nombre:'Fotógrafo',  ico:'📸', cielo:['#F48FB1','#FFE0B2'], tierra:'#4E342E', agua:'#5C6BC0' },
+  { id:'av8',  nombre:'Termas',     ico:'♨️', cielo:['#311B92','#7E57C2'], tierra:'#263238', agua:'#4527A0', noche:true },
+  { id:'av9',  nombre:'Playero',    ico:'🏖️', cielo:['#29B6F6','#FFF59D'], tierra:'#3E2723', agua:'#0288D1' },
+  { id:'av10', nombre:'Rafting',    ico:'🛶', cielo:['#26C6DA','#E0F7FA'], tierra:'#2E7D32', agua:'#00838F' },
+  { id:'av11', nombre:'Parapente',  ico:'🪂', cielo:['#42A5F5','#E3F2FD'], tierra:'#388E3C', agua:'#1E88E5' },
+  { id:'av12', nombre:'Pudú',       ico:'🦌', cielo:['#66BB6A','#DCEDC8'], tierra:'#1B5E20', agua:'#2E7D32', araucaria:true },
 ];
+
+// Nombre del avatar en el idioma activo
+function nombreAvatar(av) { return tr('av_' + av.id) || av.nombre; }
+
+// Dibuja la escena del avatar (SVG): cielo, volcán nevado, lago y el viajero
+function _escenaAvatar(av, size) {
+  const g = 'avg-' + av.id + '-' + size;
+  const estrellas = av.noche ? '<circle cx="20" cy="18" r="1.2" fill="#fff"/><circle cx="78" cy="14" r="1" fill="#fff"/><circle cx="64" cy="26" r="0.9" fill="#fff"/><circle cx="34" cy="10" r="0.8" fill="#fff"/>' : '<circle cx="80" cy="20" r="7" fill="#FFF59D" opacity=".9"/>';
+  const humo = av.humo ? '<path d="M50 30 q-4 -6 1 -11 q5 -5 0 -10" stroke="#ECEFF1" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>' : '';
+  const arau = av.araucaria ? '<g fill="#1B3D1F"><rect x="13" y="56" width="2" height="16"/><path d="M6 58 h16 l-3 -3 h-10z M8 53 h12 l-2 -3 h-8z M10 48 h8 l-2 -3 h-4z"/></g>' : '';
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" style="display:block" role="img" aria-label="${nombreAvatar(av)}">
+    <defs>
+      <linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${av.cielo[0]}"/><stop offset="1" stop-color="${av.cielo[1]}"/></linearGradient>
+      <clipPath id="${g}c"><rect width="100" height="100" rx="22"/></clipPath>
+    </defs>
+    <g clip-path="url(#${g}c)">
+      <rect width="100" height="100" fill="url(#${g})"/>
+      ${estrellas}
+      <path d="M18 70 L50 30 L82 70 Z" fill="${av.tierra}" opacity=".95"/>
+      <path d="M41 41 L50 30 L59 41 L55 44 L50 40 L45 44 Z" fill="#FFFFFF"/>
+      ${humo}
+      <path d="M0 64 Q25 58 50 64 T100 62 L100 100 L0 100 Z" fill="${av.agua}"/>
+      <path d="M8 74 h20 M60 80 h26 M30 88 h18" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".35"/>
+      ${arau}
+      <text x="50" y="86" text-anchor="middle" font-size="38">${av.ico}</text>
+    </g>
+  </svg>`;
+}
+
 
 // ── Helpers SVG ───────────────────────────────────────────
 function _sombra(hex) {
@@ -3991,7 +4035,7 @@ function _pelo(ep,pc,size){
 function _caraFace(av, size=60){
   const imgSrc = av.img || localStorage.getItem('av_img_' + av.id);
   if (imgSrc) return `<img src="${imgSrc}" style="width:${size}px;height:${size}px;object-fit:cover;object-position:top center;display:block;" />`;
-  return `<div style="width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;font-size:${Math.round(size*0.55)}px;background:linear-gradient(135deg,#1D9E75,#0F6E56);">🧗</div>`;
+  return _escenaAvatar(av, size);
 }
 
 function _cuerpoSVG(av){
@@ -3999,112 +4043,10 @@ function _cuerpoSVG(av){
   if (imgSrc) return `<div style="animation:flotarGrande 3s ease-in-out infinite;filter:drop-shadow(0 14px 32px rgba(0,0,0,0.55))">
     <img src="${imgSrc}" style="width:min(260px,72vw);height:auto;display:block;margin:0 auto;" />
   </div>`;
-  if (!av.piel) return `<div style="animation:flotarGrande 3s ease-in-out infinite;font-size:100px;text-align:center;padding:20px 0;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.3))">🧗</div>`;
-  const sk=av.piel, hr=av.pelo, sc=_sombra(sk);
-  let cabLat='';
-  if(av.ep==='largo'||av.ep==='trenzas') cabLat=`<rect x="39" y="56" width="7" height="26" rx="4" fill="${hr}" opacity=".8"/><rect x="74" y="56" width="7" height="26" rx="4" fill="${hr}" opacity=".8"/>`;
-  else if(av.ep==='rizado'||av.ep==='afro') cabLat=`<ellipse cx="38" cy="50" rx="9" ry="8" fill="${hr}" opacity=".9"/><ellipse cx="82" cy="50" rx="9" ry="8" fill="${hr}" opacity=".9"/>`;
-
-  return `<svg viewBox="0 0 120 210" xmlns="http://www.w3.org/2000/svg" style="width:150px;height:262px;overflow:visible;display:block;margin:0 auto">
-<defs>
-  <filter id="gf-body" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <filter id="gf-tel"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-</defs>
-
-<g id="avb-main">
-  <animateTransform attributeName="transform" type="translate" values="0,0;0,-2.5;0,0;0,-2.5;0,0" dur="0.85s" repeatCount="indefinite"/>
-
-  <!-- PIERNA IZQ -->
-  <g><animateTransform attributeName="transform" type="rotate" values="-17,50,130;17,50,130;-17,50,130" dur="0.85s" repeatCount="indefinite"/>
-    <rect x="40" y="130" width="18" height="42" rx="7" fill="#37474F"/>
-    <rect x="38" y="166" width="22" height="11" rx="5" fill="#263238"/>
-    <rect x="35" y="173" width="28" height="8" rx="4" fill="#1565C0"/>
-    <ellipse cx="63" cy="177" rx="5" ry="3" fill="#0D47A1" opacity=".7"/>
-  </g>
-  <!-- PIERNA DER -->
-  <g><animateTransform attributeName="transform" type="rotate" values="17,70,130;-17,70,130;17,70,130" dur="0.85s" repeatCount="indefinite"/>
-    <rect x="62" y="130" width="18" height="42" rx="7" fill="#37474F"/>
-    <rect x="60" y="166" width="22" height="11" rx="5" fill="#263238"/>
-    <rect x="57" y="173" width="28" height="8" rx="4" fill="#1565C0"/>
-    <ellipse cx="57" cy="177" rx="5" ry="3" fill="#0D47A1" opacity=".7"/>
-  </g>
-
-  <!-- MOCHILA -->
-  <rect x="69" y="80" width="28" height="42" rx="10" fill="#4E342E"/>
-  <rect x="71" y="77" width="24" height="7" rx="4" fill="#3E2723"/>
-  <rect x="73" y="88" width="20" height="16" rx="5" fill="#6D4C41"/>
-  <rect x="77" y="106" width="12" height="9" rx="3" fill="#5D4037"/>
-  <path d="M69 84 Q55 97 59 126" stroke="#3E2723" stroke-width="5" fill="none" stroke-linecap="round"/>
-
-  <!-- TORSO chaqueta trekking -->
-  <path d="M43 86 L35 96 L35 130 L85 130 L85 96 L77 86 Q71 79 60 79 Q49 79 43 86Z" fill="#2E7D32"/>
-  <path d="M50 87 L60 100 L70 87" fill="#1B5E20"/>
-  <rect x="37" y="104" width="14" height="13" rx="4" fill="#1B5E20" opacity=".9"/>
-  <rect x="69" y="104" width="14" height="13" rx="4" fill="#1B5E20" opacity=".9"/>
-  <line x1="60" y1="89" x2="60" y2="130" stroke="#43A047" stroke-width="2" stroke-dasharray="5,3" opacity=".8"/>
-  <circle cx="76" cy="93" r="6" fill="#1B5E20"/>
-  <text x="76" y="96.5" text-anchor="middle" font-size="6" font-weight="bold" fill="#66BB6A">EA</text>
-
-  <!-- BRAZO IZQ con bastón -->
-  <g><animateTransform attributeName="transform" type="rotate" values="24,43,94;-24,43,94;24,43,94" dur="0.85s" repeatCount="indefinite"/>
-    <path d="M43 94 Q27 111 25 132" stroke="#2E7D32" stroke-width="16" stroke-linecap="round" fill="none"/>
-    <ellipse cx="24" cy="136" rx="8" ry="6" fill="${sk}"/>
-    <line x1="21" y1="141" x2="12" y2="188" stroke="#90A4AE" stroke-width="3.5" stroke-linecap="round"/>
-    <line x1="12" y1="188" x2="8" y2="194" stroke="#90A4AE" stroke-width="3.5" stroke-linecap="round"/>
-    <circle cx="9" cy="195" r="4" fill="#607D8B"/>
-    <rect x="17" y="156" width="9" height="3.5" rx="1.5" fill="#78909C"/>
-  </g>
-
-  <!-- BRAZO DER con teléfono -->
-  <g>
-    <animateTransform attributeName="transform" type="rotate" values="-24,77,94;24,77,94;-24,77,94" dur="0.85s" repeatCount="indefinite"/>
-    <path d="M77 94 Q93 111 95 132" stroke="#2E7D32" stroke-width="16" stroke-linecap="round" fill="none"/>
-    <ellipse cx="96" cy="136" rx="8" ry="6" fill="${sk}"/>
-    <!-- TELÉFONO animado -->
-    <g>
-      <animate attributeName="opacity" values="0;0;0;0;0;0;0;1;1;1;1;0;0" dur="9s" repeatCount="indefinite"/>
-      <rect x="86" y="105" width="16" height="26" rx="4" fill="#1A1A2E" filter="url(#gf-tel)"/>
-      <rect x="87.5" y="107" width="13" height="22" rx="3" fill="#29B6F6"/>
-      <rect x="87.5" y="107" width="13" height="22" rx="3" fill="white" opacity=".25"/>
-      <circle cx="94" cy="131.5" r="2.2" fill="#37474F"/>
-      <rect x="89" y="109" width="9" height="7" rx="2" fill="white" opacity=".4">
-        <animate attributeName="opacity" values=".15;.6;.15;.6;.15" dur="1.4s" repeatCount="indefinite"/>
-      </rect>
-      <text x="94" y="123" text-anchor="middle" font-size="5" fill="#0D47A1" opacity=".8">📍</text>
-    </g>
-  </g>
-
-  <!-- CABEZA -->
-  <g>
-    <!-- Sombrero trekking -->
-    <ellipse cx="60" cy="44" rx="33" ry="7.5" fill="#3E2723"/>
-    <path d="M31 44 Q31 22 60 20 Q89 22 89 44Z" fill="#5D4037"/>
-    <rect x="30" y="41" width="60" height="7" rx="3.5" fill="#4E342E"/>
-    <rect x="30" y="44" width="60" height="4" fill="${av.cs}" opacity=".75"/>
-    <!-- Cara -->
-    <ellipse cx="60" cy="65" rx="24" ry="26" fill="${sk}"/>
-    <ellipse cx="36" cy="65" rx="5" ry="6" fill="${sk}"/>
-    <ellipse cx="84" cy="65" rx="5" ry="6" fill="${sk}"/>
-    ${cabLat}
-    <!-- Cejas -->
-    <path d="M49 54 Q53.5 51 58 54" stroke="${sc}" stroke-width="2.3" fill="none" stroke-linecap="round"/>
-    <path d="M62 54 Q66.5 51 71 54" stroke="${sc}" stroke-width="2.3" fill="none" stroke-linecap="round"/>
-    <!-- Ojos -->
-    <ellipse cx="53.5" cy="62" rx="5.5" ry="6" fill="white"/>
-    <ellipse cx="66.5" cy="62" rx="5.5" ry="6" fill="white"/>
-    <ellipse cx="54.5" cy="63" rx="3.6" ry="4" fill="#1A0A00"/>
-    <ellipse cx="67.5" cy="63" rx="3.6" ry="4" fill="#1A0A00"/>
-    <circle cx="53" cy="61" r="1.5" fill="white"/>
-    <circle cx="66" cy="61" r="1.5" fill="white"/>
-    <!-- Nariz -->
-    <ellipse cx="60" cy="70" rx="2.8" ry="2" fill="${sc}" opacity=".4"/>
-    <!-- Boca -->
-    <path d="M53 75 Q60 81 67 75" fill="none" stroke="${sc}" stroke-width="2.4" stroke-linecap="round"/>
-    <!-- SÍMBOLO en frente bajo gorro -->
-    ${_sim(av.sim, av.cs, 60, 49, 7.5, 'body')}
-  </g>
-</g>
-</svg>`;
+  return `<div style="animation:flotarGrande 3s ease-in-out infinite;filter:drop-shadow(0 14px 28px rgba(0,0,0,0.35));display:flex;flex-direction:column;align-items:center;gap:8px">
+    <div style="border-radius:44px;overflow:hidden;border:4px solid rgba(255,255,255,0.85)">${_escenaAvatar(av, 190)}</div>
+    <div style="font-weight:800;font-size:15px;color:white;text-shadow:0 1px 4px rgba(0,0,0,.4)">${nombreAvatar(av)}</div>
+  </div>`;
 }
 
 let avatarSelId = localStorage.getItem('avatarSelId') || 'av1';
@@ -4119,7 +4061,7 @@ function renderAvatar() {
   const av = getAvatar(avatarSelId);
   container.innerHTML = `<div class="av-cuerpo-wrap">
     ${_cuerpoSVG(av)}
-    <div class="av-cambiar-btn-wrap"><button class="av-cambiar-btn" onclick="abrirGaleriaAv()">✏️ Cambiar avatar</button></div>
+    <div class="av-cambiar-btn-wrap"><button class="av-cambiar-btn" onclick="abrirGaleriaAv()">${tr('av_cambiar')}</button></div>
   </div>`;
   miPerfil.avatar = av.nombre;
   guardarDatos();
@@ -4132,7 +4074,7 @@ function abrirGaleriaAv() {
   grid.innerHTML = AVATARES.map(av => `
     <div class="av-card ${av.id === avatarTempId ? 'sel' : ''}" id="avcard-${av.id}" onclick="selAvatar('${av.id}')">
       <div class="av-burbuja" style="padding:0;overflow:hidden;animation-delay:${(Math.random()*2).toFixed(1)}s">${_caraFace(av,64)}</div>
-      <span>${av.nombre}</span>
+      <span>${nombreAvatar(av)}</span>
     </div>`).join('');
   document.getElementById('modal-avatares').classList.add('show');
 }
@@ -5086,6 +5028,18 @@ const TRADUCCIONES = {
     ranking_titulo:'🏆 Top Colaboradores', ranking_tupos:'Tu posición',
     ranking_sigue:'Sigue agregando lugares para subir', como_ganar:'¿Cómo ganar puntos?',
     insignias_titulo:'🏅 Mis insignias', modo_oscuro:'Modo oscuro',
+    idioma_lbl:'🌐 Idioma',
+    onb_sub:'Descubre los servicios ocultos de Villarrica, Pucón, Licán Ray y Curarrehue',
+    onb_f1:'Baños públicos, agua gratis y más — siempre cerca de ti',
+    onb_f2:'Mapa en tiempo real con tu ubicación exacta',
+    onb_f3:'Agrega nuevos puntos y ayuda a otros visitantes',
+    onb_empezar:'Empezar →', onb_nombre_tit:'¿Cómo te llamas?',
+    onb_nombre_sub:'Así aparecerás en el mapa y en el ranking de colaboradores',
+    onb_nombre_ph:'Tu nombre aquí...', onb_continuar:'Continuar →', onb_saltar:'Saltar por ahora',
+    onb_av_tit:'Elige tu avatar', onb_av_sub:'El viajero que te representará en la app', onb_entrar:'¡Entrar a la app! 🎉',
+    av_cambiar:'✏️ Cambiar avatar',
+    av_av1:'Volcanista', av_av2:'Kayakista', av_av3:'Pescador', av_av4:'Ciclista', av_av5:'Senderista', av_av6:'Esquiador',
+    av_av7:'Fotógrafo', av_av8:'Termas', av_av9:'Playero', av_av10:'Rafting', av_av11:'Parapente', av_av12:'Pudú',
   },
   en: {
     nav_inicio:'Home', nav_mapa:'Map', nav_agregar:'Add', nav_ranking:'Ranking', nav_perfil:'Profile',
@@ -5100,10 +5054,118 @@ const TRADUCCIONES = {
     ranking_titulo:'🏆 Top Contributors', ranking_tupos:'Your position',
     ranking_sigue:'Keep adding places to climb the ranking', como_ganar:'How to earn points?',
     insignias_titulo:'🏅 My badges', modo_oscuro:'Dark mode',
+    idioma_lbl:'🌐 Language',
+    onb_sub:'Discover the hidden services of Villarrica, Pucón, Licán Ray and Curarrehue',
+    onb_f1:'Public restrooms, free water and more — always close to you',
+    onb_f2:'Real-time map with your exact location',
+    onb_f3:'Add new places and help other visitors',
+    onb_empezar:'Get started →', onb_nombre_tit:"What's your name?",
+    onb_nombre_sub:"This is how you'll appear on the map and in the contributors ranking",
+    onb_nombre_ph:'Your name...', onb_continuar:'Continue →', onb_saltar:'Skip for now',
+    onb_av_tit:'Choose your avatar', onb_av_sub:'The traveler who will represent you in the app', onb_entrar:'Enter the app! 🎉',
+    av_cambiar:'✏️ Change avatar',
+    av_av1:'Volcano climber', av_av2:'Kayaker', av_av3:'Angler', av_av4:'Cyclist', av_av5:'Hiker', av_av6:'Skier',
+    av_av7:'Photographer', av_av8:'Hot springs', av_av9:'Beachgoer', av_av10:'Rafting', av_av11:'Paraglider', av_av12:'Pudú',
+  },
+  pt: {
+    nav_inicio:'Início', nav_mapa:'Mapa', nav_agregar:'Adicionar', nav_ranking:'Ranking', nav_perfil:'Perfil',
+    cajeros:'Caixas eletrônicos', estacionamiento:'Estacionamento', baños:'Banheiros', miradores:'Mirantes',
+    barberia:'Barbearia', agua:'Água grátis', veterinario:'Veterinários', fotografia:'Fotografia', reciclaje:'Reciclagem',
+    como_llegar:'🗺️ Como chegar', ver_mapa:'Ver mapa →', buscar_ph:'Buscar banheiros, estacionamento, caixa...',
+    agregados_lbl:'Adicionados', resenas_lbl:'Avaliações', puntos_lbl:'Pontos',
+    agregar_titulo:'➕ Adicionar serviço', agregar_sub:'Ajude a comunidade mapeando um lugar',
+    lbl_tipo:'Tipo de serviço', lbl_nombre:'Nome do lugar', lbl_dir:'Endereço ou referência',
+    lbl_desc:'O que os usuários devem saber?', lbl_costo:'Tem custo?',
+    costo_gratis:'✅ Grátis', costo_pago:'💰 Pago',
+    ranking_titulo:'🏆 Top Colaboradores', ranking_tupos:'Sua posição',
+    ranking_sigue:'Continue adicionando lugares para subir', como_ganar:'Como ganhar pontos?',
+    insignias_titulo:'🏅 Minhas insígnias', modo_oscuro:'Modo escuro',
+    idioma_lbl:'🌐 Idioma',
+    onb_sub:'Descubra os serviços escondidos de Villarrica, Pucón, Licán Ray e Curarrehue',
+    onb_f1:'Banheiros públicos, água grátis e mais — sempre perto de você',
+    onb_f2:'Mapa em tempo real com a sua localização exata',
+    onb_f3:'Adicione novos lugares e ajude outros visitantes',
+    onb_empezar:'Começar →', onb_nombre_tit:'Qual é o seu nome?',
+    onb_nombre_sub:'É assim que você aparecerá no mapa e no ranking de colaboradores',
+    onb_nombre_ph:'Seu nome...', onb_continuar:'Continuar →', onb_saltar:'Pular por enquanto',
+    onb_av_tit:'Escolha seu avatar', onb_av_sub:'O viajante que vai representar você no app', onb_entrar:'Entrar no app! 🎉',
+    av_cambiar:'✏️ Trocar avatar',
+    av_av1:'Vulcanista', av_av2:'Caiaquista', av_av3:'Pescador', av_av4:'Ciclista', av_av5:'Trilheiro', av_av6:'Esquiador',
+    av_av7:'Fotógrafo', av_av8:'Termas', av_av9:'Praiano', av_av10:'Rafting', av_av11:'Parapente', av_av12:'Pudú',
+  },
+  de: {
+    nav_inicio:'Start', nav_mapa:'Karte', nav_agregar:'Hinzufügen', nav_ranking:'Rangliste', nav_perfil:'Profil',
+    cajeros:'Geldautomaten', estacionamiento:'Parkplätze', baños:'Toiletten', miradores:'Aussichtspunkte',
+    barberia:'Friseur', agua:'Gratis Wasser', veterinario:'Tierärzte', fotografia:'Fotografie', reciclaje:'Recycling',
+    como_llegar:'🗺️ Route', ver_mapa:'Karte ansehen →', buscar_ph:'Toiletten, Parkplatz, Geldautomat suchen...',
+    agregados_lbl:'Hinzugefügt', resenas_lbl:'Bewertungen', puntos_lbl:'Punkte',
+    agregar_titulo:'➕ Ort hinzufügen', agregar_sub:'Hilf der Community, indem du einen Ort einträgst',
+    lbl_tipo:'Art des Ortes', lbl_nombre:'Name des Ortes', lbl_dir:'Adresse oder Hinweis',
+    lbl_desc:'Was sollten andere wissen?', lbl_costo:'Kostet es etwas?',
+    costo_gratis:'✅ Kostenlos', costo_pago:'💰 Kostenpflichtig',
+    ranking_titulo:'🏆 Top-Beitragende', ranking_tupos:'Deine Position',
+    ranking_sigue:'Füge weitere Orte hinzu, um aufzusteigen', como_ganar:'Wie sammle ich Punkte?',
+    insignias_titulo:'🏅 Meine Abzeichen', modo_oscuro:'Dunkelmodus',
+    idioma_lbl:'🌐 Sprache',
+    onb_sub:'Entdecke versteckte Services in Villarrica, Pucón, Licán Ray und Curarrehue',
+    onb_f1:'Öffentliche Toiletten, gratis Wasser und mehr — immer in deiner Nähe',
+    onb_f2:'Echtzeitkarte mit deinem genauen Standort',
+    onb_f3:'Füge neue Orte hinzu und hilf anderen Reisenden',
+    onb_empezar:'Los geht’s →', onb_nombre_tit:'Wie heißt du?',
+    onb_nombre_sub:'So erscheinst du auf der Karte und in der Rangliste',
+    onb_nombre_ph:'Dein Name...', onb_continuar:'Weiter →', onb_saltar:'Jetzt überspringen',
+    onb_av_tit:'Wähle deinen Avatar', onb_av_sub:'Der Reisende, der dich in der App vertritt', onb_entrar:'Zur App! 🎉',
+    av_cambiar:'✏️ Avatar ändern',
+    av_av1:'Vulkanbesteiger', av_av2:'Kajakfahrer', av_av3:'Angler', av_av4:'Radfahrer', av_av5:'Wanderer', av_av6:'Skifahrer',
+    av_av7:'Fotograf', av_av8:'Thermalbad', av_av9:'Strandfan', av_av10:'Rafting', av_av11:'Gleitschirm', av_av12:'Pudú',
+  },
+  fr: {
+    nav_inicio:'Accueil', nav_mapa:'Carte', nav_agregar:'Ajouter', nav_ranking:'Classement', nav_perfil:'Profil',
+    cajeros:'Distributeurs', estacionamiento:'Parkings', baños:'Toilettes', miradores:'Points de vue',
+    barberia:'Barbier', agua:'Eau gratuite', veterinario:'Vétérinaires', fotografia:'Photographie', reciclaje:'Recyclage',
+    como_llegar:'🗺️ Itinéraire', ver_mapa:'Voir la carte →', buscar_ph:'Chercher toilettes, parking, distributeur...',
+    agregados_lbl:'Ajoutés', resenas_lbl:'Avis', puntos_lbl:'Points',
+    agregar_titulo:'➕ Ajouter un lieu', agregar_sub:'Aidez la communauté en ajoutant un lieu',
+    lbl_tipo:'Type de lieu', lbl_nombre:'Nom du lieu', lbl_dir:'Adresse ou repère',
+    lbl_desc:'Que doivent savoir les utilisateurs ?', lbl_costo:'Est-ce payant ?',
+    costo_gratis:'✅ Gratuit', costo_pago:'💰 Payant',
+    ranking_titulo:'🏆 Meilleurs contributeurs', ranking_tupos:'Votre position',
+    ranking_sigue:'Ajoutez des lieux pour monter au classement', como_ganar:'Comment gagner des points ?',
+    insignias_titulo:'🏅 Mes badges', modo_oscuro:'Mode sombre',
+    idioma_lbl:'🌐 Langue',
+    onb_sub:'Découvrez les services cachés de Villarrica, Pucón, Licán Ray et Curarrehue',
+    onb_f1:'Toilettes publiques, eau gratuite et plus — toujours près de vous',
+    onb_f2:'Carte en temps réel avec votre position exacte',
+    onb_f3:'Ajoutez de nouveaux lieux et aidez les autres voyageurs',
+    onb_empezar:'Commencer →', onb_nombre_tit:'Comment vous appelez-vous ?',
+    onb_nombre_sub:'Ce nom apparaîtra sur la carte et dans le classement',
+    onb_nombre_ph:'Votre prénom...', onb_continuar:'Continuer →', onb_saltar:'Passer pour l’instant',
+    onb_av_tit:'Choisissez votre avatar', onb_av_sub:'Le voyageur qui vous représentera dans l’app', onb_entrar:'Entrer dans l’app ! 🎉',
+    av_cambiar:'✏️ Changer d’avatar',
+    av_av1:'Volcaniste', av_av2:'Kayakiste', av_av3:'Pêcheur', av_av4:'Cycliste', av_av5:'Randonneur', av_av6:'Skieur',
+    av_av7:'Photographe', av_av8:'Thermes', av_av9:'Plagiste', av_av10:'Rafting', av_av11:'Parapentiste', av_av12:'Pudú',
   }
 };
 
-let idiomaActivo = localStorage.getItem('idioma') || 'es';
+// Texto traducido según el idioma activo (vuelve al español si falta la clave)
+function tr(clave) {
+  const t = TRADUCCIONES[idiomaActivo] || TRADUCCIONES.es;
+  return t[clave] || TRADUCCIONES.es[clave] || clave;
+}
+
+// Primera visita: usar el idioma del teléfono si la app lo tiene
+function detectarIdioma() {
+  const guardado = localStorage.getItem('idioma');
+  if (guardado && TRADUCCIONES[guardado]) return guardado;
+  const prefs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'es'];
+  for (const l of prefs) {
+    const c = String(l).slice(0, 2).toLowerCase();
+    if (TRADUCCIONES[c]) return c;
+  }
+  return 'es';
+}
+
+let idiomaActivo = detectarIdioma();
 
 function cambiarIdioma(lang) {
   idiomaActivo = lang;
@@ -5116,10 +5178,20 @@ function cambiarIdioma(lang) {
 
 function aplicarIdioma() {
   const t = TRADUCCIONES[idiomaActivo] || TRADUCCIONES.es;
+  document.documentElement.lang = idiomaActivo;
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     if (t[key]) el.textContent = t[key];
   });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const key = el.getAttribute('data-i18n-ph');
+    if (t[key]) el.placeholder = t[key];
+  });
+  // Botones de idioma (perfil y bienvenida)
+  document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('activo', b.getAttribute('data-lang') === idiomaActivo));
+  // Volver a dibujar avatares para traducir sus nombres
+  if (document.getElementById('onb-av-grid')?.children.length) renderOnbAvatares();
+  if (document.getElementById('rpm-avatar-container')?.children.length) renderAvatar();
   const ph = document.getElementById('busq-input-real');
   if (ph) ph.placeholder = t.buscar_ph;
   const btnLlegar = document.querySelector('#screen-detalle .btn-secundario');
