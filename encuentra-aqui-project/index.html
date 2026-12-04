@@ -4917,17 +4917,16 @@ const CONFIG_VENTAS = {
   datosTransferencia: '',     // Ej: 'Nombre · RUT · Banco · Cuenta RUT 12345678 · correo@ejemplo.cl'
 };
 const PRECIOS_SOCIO = {
-  basico:    { precio: 29900, desc: 'Ficha con foto, horario, WhatsApp, sello y QR para tu vitrina' },
-  destacada: { precio: 59900, desc: 'Todo lo anterior + pin dorado, primer lugar en tu zona y reporte mensual' },
-  exclusiva: { precio: 99900, desc: 'Todo lo anterior y eres el único destacado de tu rubro en tu zona' },
+  basico:    { precio: 29990, desc: 'Ficha con foto, horario, WhatsApp, sello y QR para tu vitrina' },
+  destacada: { precio: 59990, desc: 'Todo lo anterior + pin dorado, primer lugar en tu zona y reporte mensual' },
+  exclusiva: { precio: 99990, desc: 'Todo lo anterior y eres el único destacado de tu rubro en tu zona' },
 };
 const TIPOS_NEGOCIO = {
   turismo:     { nombre: 'Agencia de turismo',      emoji: '🧭', color: '#0F6E56' },
   hospedaje:   { nombre: 'Hospedaje o cabañas',     emoji: '🏨', color: '#c0392b' },
   gastronomia: { nombre: 'Restaurante o cafetería', emoji: '🍽️', color: '#BA7517' },
   aventura:    { nombre: 'Aventura o arriendo',     emoji: '🚣', color: '#D85A30' },
-  comercio:    { nombre: 'Tienda o comercio',       emoji: '🛍️', color: '#9333ea' },
-  servicio:    { nombre: 'Servicio (taller, salud…)', emoji: '🛠️', color: '#185FA5' },
+  vulcanizacion: { nombre: 'Vulcanización',         emoji: '🔧', color: '#185FA5' },
 };
 const ZONAS_SOCIO = {
   'Villarrica': [-39.2833, -72.2273], 'Pucón': [-39.2720, -71.9770], 'Licán Ray': [-39.4870, -72.1510],
@@ -5026,12 +5025,12 @@ function dsAvisarPorWhatsapp() {
 function aprobarSolicitudSocio(key) {
   const sol = (window._solicitudesSocios || {})[key];
   if (!sol || !dbRef) return;
-  const tipo = TIPOS_NEGOCIO[sol.tipo] || TIPOS_NEGOCIO.comercio;
+  const tipo = TIPOS_NEGOCIO[sol.tipo] || TIPOS_NEGOCIO.turismo;
   const centro = ZONAS_SOCIO[sol.zona] || ZONAS_SOCIO['Villarrica'];
   const id = 'socio-' + Date.now();
   const pin = {
     id, nombre: sol.nombre, dir: sol.dir || '', desc: [sol.desc, sol.horario ? 'Horario: ' + sol.horario : ''].filter(Boolean).join(' · '),
-    tipo: TIPOS_NEGOCIO[sol.tipo] ? sol.tipo : 'comercio', emoji: tipo.emoji, color: tipo.color,
+    tipo: TIPOS_NEGOCIO[sol.tipo] ? sol.tipo : 'turismo', emoji: tipo.emoji, color: tipo.color,
     foto: /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(sol.foto || '') ? sol.foto : null,
     whatsapp: String(sol.whatsapp || '').replace(/\D/g, '') || null,
     lat: typeof sol.lat === 'number' ? sol.lat : centro[0], lng: typeof sol.lng === 'number' ? sol.lng : centro[1],
