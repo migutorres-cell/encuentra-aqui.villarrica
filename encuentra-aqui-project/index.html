@@ -4951,6 +4951,7 @@ function pedirPinAdmin() {
     mostrarToast('Modo admin desactivado');
     return;
   }
+  try { if (firebase.auth().currentUser) { verificarPinAdmin(); return; } } catch(e) {}
   document.getElementById('admin-pin-input').value = '';
   document.getElementById('modal-admin-pin').classList.add('show');
   setTimeout(() => document.getElementById('admin-pin-input').focus(), 300);
@@ -4961,7 +4962,8 @@ async function verificarPinAdmin() {
   const clave = document.getElementById('admin-pin-input').value;
   let ok = false;
   try {
-    await firebase.auth().signInWithEmailAndPassword(email, clave);
+    // Si ya hay sesión admin abierta en este teléfono, no pide la clave de nuevo
+    if (!firebase.auth().currentUser) await firebase.auth().signInWithEmailAndPassword(email, clave);
     ok = true;
   } catch(e) { console.warn('Login admin falló:', e && e.code); }
   if (ok) {
