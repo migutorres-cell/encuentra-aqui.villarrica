@@ -3785,7 +3785,7 @@ function pedirUbicacion() {
       const lng = pos.coords.longitude;
       localStorage.setItem('userLat', lat);
       localStorage.setItem('userLng', lng);
-      if (mapaLeaflet && dentroDeZona(lat, lng)) mapaLeaflet.setView([lat, lng], 15);
+      if (mapaLeaflet) mapaLeaflet.setView([lat, lng], 15);
       actualizarCiudadUsuario(lat, lng);
     },
     () => mostrarToast('📍 Activa el GPS para ver servicios cerca tuyo'),
@@ -4656,13 +4656,10 @@ function crearMapaBase(idContenedor, zoomInicial) {
     if (cont) cont.innerHTML = '<div style="padding:24px;text-align:center;color:#666">No se pudo cargar el mapa. Revisa tu conexión a internet.</div>';
     return null;
   }
-  const limites = L.latLngBounds(ZONA_MAPA.limites);
   const mapa = L.map(idContenedor, {
     zoomControl: false,
-    minZoom: ZONA_MAPA.minZoom,
-    maxZoom: 19,
-    maxBounds: limites.pad(0.05),
-    maxBoundsViscosity: 1.0
+    minZoom: ZONA_MAPA.minZoom,   // evita alejarse a todo Chile
+    maxZoom: 19
   }).setView(ZONA_MAPA.centro, zoomInicial || ZONA_MAPA.zoom);
 
   // Fondo principal (CARTO Voyager) con respaldo automático a OpenStreetMap
@@ -4703,8 +4700,8 @@ function iniciarMapa() {
 
   mapaLeaflet = crearMapaBase('mapa-real');
   if (!mapaLeaflet) return;
-  // Solo centrar en el usuario si está dentro de la zona de cobertura
-  if (dentroDeZona(initLat, initLng)) mapaLeaflet.setView([initLat, initLng], 14);
+  // Si el usuario dio permiso de ubicación, el mapa parte centrado en él
+  if (initLat && initLng) mapaLeaflet.setView([initLat, initLng], 14);
   serviciosPins.forEach(s => agregarPinMapa(s));
 
   if (initLat && initLng) {
@@ -4720,7 +4717,7 @@ function iniciarMapa() {
     if (!marcadorUsuario) {
       marcadorUsuario = L.circleMarker([lat, lng], { radius:10, fillColor:'#FF4444', color:'white', weight:3, fillOpacity:1 })
         .addTo(mapaLeaflet).bindPopup('📍 Tú estás aquí');
-      if (dentroDeZona(lat, lng)) mapaLeaflet.setView([lat, lng], 14);
+      mapaLeaflet.setView([lat, lng], 14);
     } else {
       marcadorUsuario.setLatLng([lat, lng]);
     }
@@ -5022,7 +5019,6 @@ function desbloquearPin() {
 function centrarEnMiUbicacion() {
   if (marcadorUsuario) {
     const pos = marcadorUsuario.getLatLng();
-    if (!dentroDeZona(pos.lat, pos.lng)) { mostrarToast('📍 Estás fuera de ' + ZONA_MAPA.nombre); return; }
     mapaLeaflet.setView(pos, 15);
   } else {
     mostrarToast('📍 Esperando GPS...');
@@ -5538,6 +5534,7 @@ function iniciarMapaAventura() {
   const userLng = parseFloat(localStorage.getItem('userLng'));
   mapaAventuraObj = crearMapaBase('mapa-aventura', 11);
   if (!mapaAventuraObj) return;
+  if (userLat && userLng) mapaAventuraObj.setView([userLat, userLng], 13);
 
   // Marcador de usuario
   if (userLat && userLng) {
@@ -5582,7 +5579,7 @@ function iniciarMapaAventura() {
 function centrarMapaAventura() {
   const lat = parseFloat(localStorage.getItem('userLat'));
   const lng = parseFloat(localStorage.getItem('userLng'));
-  if (dentroDeZona(lat, lng) && mapaAventuraObj) {
+  if (lat && lng && mapaAventuraObj) {
     mapaAventuraObj.setView([lat, lng], 13);
     if (marcadorUsuarioAvt) marcadorUsuarioAvt.openPopup();
   } else {
@@ -5892,6 +5889,7 @@ function iniciarMapaGastro() {
   const userLng = parseFloat(localStorage.getItem('userLng'));
   mapaGastroObj = crearMapaBase('mapa-gastro', 11);
   if (!mapaGastroObj) return;
+  if (userLat && userLng) mapaGastroObj.setView([userLat, userLng], 13);
 
   if (userLat && userLng) {
     marcadorUsuarioGastro = L.circleMarker([userLat, userLng], {
@@ -5933,7 +5931,7 @@ function iniciarMapaGastro() {
 function centrarMapaGastro() {
   const lat = parseFloat(localStorage.getItem('userLat'));
   const lng = parseFloat(localStorage.getItem('userLng'));
-  if (dentroDeZona(lat, lng) && mapaGastroObj) {
+  if (lat && lng && mapaGastroObj) {
     mapaGastroObj.setView([lat, lng], 13);
     if (marcadorUsuarioGastro) marcadorUsuarioGastro.openPopup();
   } else {
