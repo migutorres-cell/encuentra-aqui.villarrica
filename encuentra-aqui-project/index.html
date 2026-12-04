@@ -4641,6 +4641,18 @@ const ZONAS_MAPA = {
     limites: [[-39.70, -73.60], [-37.55, -70.80]]
   }
 };
+// Proveedores de fondo del mapa, en orden de preferencia. Todos gratuitos y
+// SIN clave (API key). No usar CARTO (basemaps.cartocdn.com): desde 2026 exige
+// clave y, sin ella, muestra el aviso "API KEY REQUIRED" sobre el mapa.
+const FONDOS_MAPA = [
+  { nombre: 'OpenStreetMap',
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    opciones: { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' } },
+  { nombre: 'OpenStreetMap Humanitario',
+    url: 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+    opciones: { maxZoom: 19, subdomains: 'abc', attribution: '© OpenStreetMap · HOT · OSM France' } }
+];
+
 const ZONA_ACTIVA = 'villarrica';
 const ZONA_MAPA = ZONAS_MAPA[ZONA_ACTIVA];
 
@@ -4662,23 +4674,23 @@ function crearMapaBase(idContenedor, zoomInicial) {
     maxZoom: 19
   }).setView(ZONA_MAPA.centro, zoomInicial || ZONA_MAPA.zoom);
 
-  // Fondo principal (CARTO Voyager) con respaldo automático a OpenStreetMap
-  const capaCarto = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    attribution: '© OpenStreetMap © CARTO', subdomains: 'abcd', maxZoom: 19
-  });
-  const capaOSM = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© OpenStreetMap', maxZoom: 19
-  });
-  let erroresTiles = 0, tilesOk = 0;
-  capaCarto.on('tileload', () => { tilesOk++; });
-  capaCarto.on('tileerror', () => {
-    erroresTiles++;
-    if (erroresTiles >= 3 && tilesOk === 0 && mapa.hasLayer(capaCarto)) {
-      mapa.removeLayer(capaCarto);
-      capaOSM.addTo(mapa);
-    }
-  });
-  capaCarto.addTo(mapa);
+  // Fondo del mapa: se usa el primer proveedor de FONDOS_MAPA; si sus tiles
+  // fallan, se pasa automáticamente al siguiente de la lista.
+  let iFondo = 0, capaFondo = null;
+  function ponerFondo(i) {
+    const f = FONDOS_MAPA[i];
+    if (!f) return;
+    if (capaFondo) mapa.removeLayer(capaFondo);
+    let errores = 0, ok = 0;
+    capaFondo = L.tileLayer(f.url, f.opciones)
+      .on('tileload', () => { ok++; })
+      .on('tileerror', () => {
+        errores++;
+        if (errores >= 3 && ok === 0 && iFondo < FONDOS_MAPA.length - 1) ponerFondo(++iFondo);
+      })
+      .addTo(mapa);
+  }
+  ponerFondo(0);
 
   L.control.zoom({ position: 'topright' }).addTo(mapa);
 
