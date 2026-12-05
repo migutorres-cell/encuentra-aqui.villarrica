@@ -1501,6 +1501,11 @@
   .ds-foto { width: 100%; height: 150px; border-radius: 12px; border: 2px dashed #F5B301; background: #FFFBF0; display: flex; align-items: center; justify-content: center; flex-direction: column; cursor: pointer; position: relative; overflow: hidden; color: #7A5300; font-size: 13px; font-weight: 600; }
   .ds-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .ds-entrada { margin: 14px 16px; padding: 14px; border-radius: 14px; background: linear-gradient(135deg,#FFF4D1,#FFE08A); border: 1px solid #F5B301; cursor: pointer; }
+  .ds-confianza { background: #F4FAF7; border: 1px solid #CDE8DA; border-radius: 12px; padding: 12px; margin-top: 14px; font-size: 12px; color: #1f3d30; line-height: 1.5; }
+  .ds-confianza b { color: #0F6E56; }
+  .ds-confianza details { margin-top: 8px; }
+  .ds-confianza summary { cursor: pointer; font-weight: 700; color: #0F6E56; }
+  .ds-confianza ol { margin: 6px 0 0 18px; padding: 0; }
   .rs-sub { font-weight: 800; font-size: 14px; margin: 14px 0 8px; }
   .rs-btn { width: 100%; padding: 10px; border: none; border-radius: 10px; background: #25a550; color: white; font-weight: 700; cursor: pointer; }
 </style>
@@ -2377,9 +2382,11 @@
       <div class="ds-lbl">Correo</div>
       <input type="email" class="form-input" id="ds-email" maxlength="80" placeholder="Para enviarte la boleta" />
 
+      <div class="ds-confianza" id="ds-confianza"></div>
+
       <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--gris-texto);margin:14px 0">
         <input type="checkbox" id="ds-acepto" style="margin-top:2px" />
-        <span>Confirmo que los datos y la foto son de mi negocio y que puedo publicarlos.</span>
+        <span>Confirmo que los datos y la foto son de mi negocio, que puedo publicarlos y que acepto las condiciones del Socio Fundador.</span>
       </label>
       <button class="btn-primario" id="ds-enviar" onclick="enviarSolicitudSocio()">Enviar solicitud</button>
     </div>
@@ -5113,6 +5120,13 @@ const CONFIG_VENTAS = {
   whatsappAdmin: '',          // Ej: '56912345678' (sin + ni espacios)
   datosTransferencia: '',     // Ej: 'Nombre · RUT · Banco · Cuenta RUT 12345678 · correo@ejemplo.cl'
 };
+// Confianza: lo que se le promete al socio. Cambia aquí y se actualiza el formulario.
+const CONFIG_CONFIANZA = {
+  responsable: '',            // Ej: 'Mitchel, vecino de Villarrica' (si queda vacío no se muestra)
+  garantiaDias: 14,           // Días para pedir devolución total. 0 = sin garantía de satisfacción
+  devolucionSiFalla: true,    // Devolución proporcional si la app deja de funcionar antes del fin de temporada
+  horasPublicacion: 24,       // Plazo para publicar la ficha tras confirmar el pago
+};
 const PRECIOS_SOCIO = {
   basico:    { precio: 29990, desc: 'Ficha con foto, horario, WhatsApp, sello y QR para tu vitrina' },
   destacada: { precio: 59990, desc: 'Todo lo anterior + pin dorado, primer lugar en tu zona y reporte mensual' },
@@ -5142,7 +5156,37 @@ function abrirDestacaNegocio() {
   document.getElementById('ds-zona').innerHTML = Object.keys(ZONAS_SOCIO).map(z => `<option value="${z}">${z}</option>`).join('');
   document.getElementById('ds-paso-form').style.display = '';
   document.getElementById('ds-paso-ok').style.display = 'none';
+  document.getElementById('ds-confianza').innerHTML = dsTextoConfianza();
   document.getElementById('ds-overlay').classList.add('show');
+}
+
+function dsTextoConfianza() {
+  const c = CONFIG_CONFIANZA;
+  const garantia = [];
+  if (c.garantiaDias > 0) garantia.push(`si en los primeros <b>${c.garantiaDias} días</b> desde que se publica tu ficha no te convence, te devolvemos el <b>100%</b>`);
+  if (c.devolucionSiFalla) garantia.push('si la app deja de funcionar antes del 31 de marzo, te devolvemos la parte de la temporada que falte');
+  return `
+    <div><b>🤝 Así trabajamos con los Socios Fundadores</b></div>
+    ${c.responsable ? `<div style="margin-top:4px">Te atiende personalmente <b>${esc(c.responsable)}</b>, creador de Encuentra Aquí.</div>` : ''}
+    <ol>
+      <li><b>No pagas nada al enviar este formulario.</b> Primero revisamos tu ficha y te escribimos.</li>
+      <li>Pagas solo por transferencia o link de pago, nunca en efectivo a terceros, y recibes <b>boleta del SII</b>.</li>
+      <li>Publicamos tu ficha dentro de <b>${c.horasPublicacion} horas</b> después de confirmar el pago y te enviamos una captura.</li>
+      <li>Cada mes te enviamos un <b>reporte con los números reales</b>: vistas de tu ficha y toques en tu WhatsApp. Sin cifras infladas.</li>
+      <li>Tu precio de fundador queda <b>congelado</b> si renuevas para la próxima temporada.</li>
+      ${garantia.length ? `<li><b>Garantía:</b> ${garantia.join('; y ')}.</li>` : ''}
+    </ol>
+    <details>
+      <summary>Ver condiciones completas</summary>
+      <ol>
+        <li>La temporada va desde la publicación de tu ficha hasta el 31 de marzo de 2027.</li>
+        <li>Los cupos de fundador son limitados y por orden de pago. La Zona Destacada Exclusiva es una sola por rubro y zona.</li>
+        <li>Puedes pedir cambios de foto, horario o descripción por WhatsApp cuando quieras, sin costo.</li>
+        <li>No prometemos un número mínimo de clientes: prometemos visibilidad y datos reales para que tú decidas.</li>
+        <li>Podemos rechazar fichas con datos falsos, contenido ofensivo o negocios fuera de la zona; en ese caso devolvemos el pago completo.</li>
+        <li>Tus datos de contacto solo se usan para tu ficha, tu boleta y tu reporte. No se venden ni se comparten.</li>
+      </ol>
+    </details>`;
 }
 
 function cerrarDestacaNegocio() { document.getElementById('ds-overlay').classList.remove('show'); }
@@ -5201,7 +5245,12 @@ function enviarSolicitudSocio() {
       ? `Para activar tu ficha, transfiere <b>${_fmtCLP(solicitud.precio)}</b> a:<br><b>${esc(CONFIG_VENTAS.datosTransferencia)}</b><br>Luego envíanos el comprobante por WhatsApp con el botón de abajo.`
       : `Te escribiremos al WhatsApp ${esc(datos.whatsapp)} con los datos de pago de <b>${_fmtCLP(solicitud.precio)}</b>.`;
     document.getElementById('ds-ok-texto').innerHTML =
-      `Recibimos la ficha de <b>${esc(datos.nombre)}</b> con el plan <b>${PLANES_SOCIO[_dsPlan].nombre}</b>.<br><br>${pago}<br><br>Tu ficha se publica apenas confirmemos el pago, y te enviaremos la boleta.`;
+      `Recibimos la ficha de <b>${esc(datos.nombre)}</b> con el plan <b>${PLANES_SOCIO[_dsPlan].nombre}</b>.<br><br>${pago}<br><br>` +
+      `<b>Qué pasa ahora:</b><br>1. Revisamos tu ficha y te escribimos por WhatsApp.<br>` +
+      `2. Cuando confirmamos tu pago, te enviamos la boleta del SII.<br>` +
+      `3. Dentro de ${CONFIG_CONFIANZA.horasPublicacion} horas publicamos tu ficha y te mandamos una captura.<br>` +
+      `4. Cada mes recibes tu reporte con vistas y toques en WhatsApp.` +
+      (CONFIG_CONFIANZA.garantiaDias > 0 ? `<br><br>Recuerda: tienes ${CONFIG_CONFIANZA.garantiaDias} días de garantía desde la publicación.` : '');
     document.getElementById('ds-ok-wa').style.display = CONFIG_VENTAS.whatsappAdmin ? '' : 'none';
     document.getElementById('ds-paso-form').style.display = 'none';
     document.getElementById('ds-paso-ok').style.display = '';
