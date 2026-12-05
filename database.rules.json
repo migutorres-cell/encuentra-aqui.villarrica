@@ -6,36 +6,36 @@
     "servicios": {
       ".read": true,
       "$id": {
-        ".write": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN' || (!data.exists() && newData.exists())",
+        ".write": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1' || (!data.exists() && newData.exists())",
         ".validate": "!newData.exists() || newData.child('nombre').isString() && newData.child('nombre').val().length <= 120",
         "vistas":         { ".write": true, ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
         "util_count":     { ".write": true, ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
         "reportes_count": { ".write": true, ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
         "bloqueado":      { ".write": "newData.val() === true && data.parent().child('reportes_count').val() >= 3" },
         "estado":         { ".write": "newData.val() === 'Cerrado'" },
-        "socio":       { ".validate": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'" },
-        "socio_hasta": { ".validate": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'" },
+        "socio":       { ".validate": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'" },
+        "socio_hasta": { ".validate": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'" },
         "ratings": {
           "$dispositivo": { ".write": true, ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5" }
         }
       }
     },
 
-    "puntos_aventura": { ".read": true, ".write": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'" },
-    "puntos_gastro":   { ".read": true, ".write": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'" },
-    "tip_del_dia":     { ".read": true, ".write": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'" },
-    "estado_volcan":   { ".read": true, ".write": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'" },
+    "puntos_aventura": { ".read": true, ".write": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'" },
+    "puntos_gastro":   { ".read": true, ".write": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'" },
+    "tip_del_dia":     { ".read": true, ".write": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'" },
+    "estado_volcan":   { ".read": true, ".write": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'" },
 
     "solicitudes_socios": {
-      ".read": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'",
+      ".read": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'",
       "$id": {
-        ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN')",
+        ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1')",
         ".validate": "!newData.exists() || (newData.child('nombre').isString() && newData.child('nombre').val().length >= 1 && newData.child('nombre').val().length <= 80 && newData.child('foto').isString() && newData.child('foto').val().matches(/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+\\/=]+$/) && newData.child('foto').val().length <= 1500000 && newData.child('whatsapp').isString() && newData.child('whatsapp').val().length <= 15 && newData.child('plan').isString() && newData.child('plan').val().matches(/^(basico|destacada|exclusiva)$/) && (data.exists() || newData.child('estado').val() === 'pendiente_pago'))"
       }
     },
 
     "metricas_socios": {
-      ".read": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'",
+      ".read": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'",
       "$id": {
         "$mes": {
           ".validate": "$mes.matches(/^20[0-9][0-9]-[0-9][0-9]$/)",
@@ -46,9 +46,9 @@
     },
 
     "admin_notifs": {
-      ".read": "auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'",
+      ".read": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'",
       ".indexOn": ["ts"],
-      "$id": { ".write": "!data.exists() && newData.exists() || auth != null && auth.uid === 'REEMPLAZAR_UID_ADMIN'" }
+      "$id": { ".write": "!data.exists() && newData.exists() || auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'" }
     }
   }
 }
