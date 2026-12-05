@@ -67,16 +67,16 @@
 // ── Configuración: los mismos valores que la app ───────────────────────
 const CONFIG = {
   whatsappAdmin: '',   // Ej: '56912345678'. Si queda vacío, el botón pide escribir por el WhatsApp del mensaje recibido.
-  responsable: '',     // Ej: 'Mitchel, vecino de Villarrica'
+  responsable: 'Miguel Torres',  // Nombre de quien firma los mensajes
   garantiaDias: 14,
 };
 const PLANES = [
   { k: 'basico',    nombre: 'Socio Fundador',           precio: 29990,
-    incluye: ['Tu ficha con foto, horario y botón directo a tu WhatsApp', 'Sello "Socio Fundador"', 'QR para tu vitrina'] },
+    incluye: ['Ficha con foto, horario y botón directo a su WhatsApp', 'Sello "Socio Fundador"', 'Código QR para su vitrina'] },
   { k: 'destacada', nombre: 'Zona Destacada',           precio: 59990, rec: true,
-    incluye: ['Todo lo del Socio Fundador', 'Pin dorado más grande, siempre encima en el mapa', 'Primero en búsquedas y "Cerca de ti" en tu zona', 'Apareces rotando en la vitrina de destacados', 'Reporte mensual de vistas y toques en WhatsApp'] },
+    incluye: ['Todo lo del Socio Fundador', 'Pin dorado más grande, siempre encima en el mapa', 'Primer lugar en búsquedas y "Cerca de ti" en su zona', 'Presencia rotativa en la vitrina de destacados', 'Reporte mensual de vistas y toques en WhatsApp'] },
   { k: 'exclusiva', nombre: 'Zona Destacada Exclusiva', precio: 99990,
-    incluye: ['Todo lo de Zona Destacada', 'Puesto fijo arriba en la vitrina de destacados', 'Eres el único destacado de tu rubro en tu zona'] },
+    incluye: ['Todo lo de Zona Destacada', 'Puesto fijo arriba en la vitrina de destacados', 'Único destacado de su rubro en su zona'] },
 ];
 const TIPOS = {
   turismo: ['Agencia de turismo', '🧭', '#0F6E56'], hospedaje: ['Hospedaje o cabañas', '🏨', '#c0392b'],
@@ -132,16 +132,16 @@ function vistaPrevia() {
     </div>`;
 
   app.innerHTML = `
-    <div class="aviso">🔒 <b>Vista previa privada.</b> ${esc(nombre)} todavía <b>no está publicado</b> en la app. Solo aparecerá si tú lo decides.</div>
+    <div class="aviso">🔒 <b>Vista previa privada.</b> ${esc(nombre)} todavía <b>no está publicado</b> en la app. Solo aparecerá si usted lo decide.</div>
     <h1>Así se vería ${esc(nombre)} en Encuentra Aquí</h1>
-    <div class="sub">Encuentra Aquí es un mapa local y gratuito para los turistas de Villarrica, Pucón, Licán Ray, Coñaripe y Caburgua.
-      Este verano abrimos solo 10 cupos de Socio Fundador con precio congelado para la próxima temporada.
-      ${CONFIG.responsable ? `Te atiende personalmente <b>${esc(CONFIG.responsable)}</b>.` : ''}</div>
+    <div class="sub">Encuentra Aquí es un mapa local y gratuito que ayuda a los turistas de Villarrica, Pucón, Licán Ray, Coñaripe y Caburgua a encontrar servicios y negocios de la zona.
+      Esta temporada abrimos solo 10 cupos de Socio Fundador, con precio congelado para la temporada siguiente.
+      ${CONFIG.responsable ? `Le atiende personalmente <b>${esc(CONFIG.responsable)}</b>, fundador de Encuentra Aquí.` : ''}</div>
     <div class="planes">${PLANES.map(tarjeta).join('')}</div>
     <div class="pie">
-      No pagas nada hasta ver tu ficha publicada · Boleta del SII · Reporte mensual con números reales${CONFIG.garantiaDias ? ` · Garantía de ${CONFIG.garantiaDias} días con devolución total` : ''}.<br>
-      Te escribimos porque tu negocio publica sus datos de contacto comercial. Si no quieres recibir más mensajes,
-      <a href="${linkWhatsapp(`Por favor no me envíen más mensajes sobre Encuentra Aquí (${nombre}).`)}" target="_blank" rel="noopener">avísanos aquí</a> y no te volveremos a escribir.
+      No paga nada hasta ver su ficha publicada · Boleta del SII · Reporte mensual con números reales${CONFIG.garantiaDias ? ` · Garantía de ${CONFIG.garantiaDias} días con devolución total` : ''}.<br>
+      Le escribimos porque su negocio publica sus datos de contacto comercial. Si no desea recibir más mensajes,
+      <a href="${linkWhatsapp(`Por favor no me envíen más mensajes sobre Encuentra Aquí (${nombre}).`)}" target="_blank" rel="noopener">avísenos aquí</a> y no le volveremos a escribir.
     </div>`;
 }
 
@@ -186,20 +186,21 @@ function generar() {
   if (v('g-d')) q.set('d', v('g-d'));
   if (foto) q.set('f', foto);
   const link = location.origin + location.pathname + '?' + q.toString();
-  const hola = v('g-p') ? `Hola ${v('g-p')}` : 'Hola';
-  const firma = CONFIG.responsable || 'Equipo Encuentra Aquí';
-  const wa = `${hola}, te escribo de Encuentra Aquí, un mapa local y gratuito para los turistas de ${v('g-z')} y alrededores.\n\n` +
-    `Preparé una vista previa privada de cómo se vería ${nombre} en la app, en los 3 planes de Socio Fundador (no está publicado, solo tú la ves):\n${link}\n\n` +
-    `Este verano hay solo 10 cupos con precio congelado, y no pagas nada hasta ver tu ficha publicada. ¿Te parece si te la muestro en 10 minutos esta semana?\n\n` +
-    `Si prefieres no recibir más mensajes, respóndeme "no gracias" y no te vuelvo a escribir.`;
-  const asunto = `${nombre} en Encuentra Aquí: vista previa privada`;
-  const mail = `${hola}:\n\nTe escribo de Encuentra Aquí, un mapa local y gratuito para los turistas que visitan ${v('g-z')} y sus alrededores esta temporada.\n\n` +
-    `Preparé una vista previa privada de cómo se vería ${nombre} en la app, con los 3 planes de Socio Fundador:\n${link}\n\n` +
-    `La vista previa no publica nada: tu negocio solo aparece si tú lo decides.\n\n` +
-    `Lo que ofrecemos a los primeros 10 socios:\n- No pagas nada hasta ver tu ficha publicada.\n- Boleta del SII por cada pago.\n- Reporte mensual con las visitas reales a tu ficha y los toques en tu WhatsApp.\n` +
-    (CONFIG.garantiaDias ? `- Garantía de ${CONFIG.garantiaDias} días: si no te convence, te devolvemos el 100%.\n` : '') +
-    `- Precio de fundador congelado para la próxima temporada.\n\n¿Te parece si te la muestro en 10 minutos esta semana?\n\nSaludos,\n${firma}\n\n` +
-    `Te escribimos porque ${nombre} publica sus datos de contacto comercial. Si no quieres recibir más correos, responde "no gracias" y no te volveremos a escribir.`;
+  const hola = v('g-p') ? `Estimado/a ${v('g-p')}` : 'Estimados';
+  const firma = CONFIG.responsable ? `${CONFIG.responsable}\nFundador · Encuentra Aquí` : 'Equipo Encuentra Aquí';
+  const zona = v('g-z');
+  const wa = `${hola}:\n\nMi nombre es ${CONFIG.responsable || 'parte del equipo de Encuentra Aquí'}${CONFIG.responsable ? ', fundador de Encuentra Aquí' : ''}, un mapa local y gratuito para los turistas que visitan ${zona} y sus alrededores.\n\n` +
+    `Preparé una vista previa privada de cómo se vería ${nombre} en la aplicación, con nuestros 3 planes para Socios Fundadores. No está publicada; solo usted puede verla:\n${link}\n\n` +
+    `Esta temporada contamos con 10 cupos con precio de fundador, y el pago se realiza solo después de que usted vea su ficha publicada. ¿Le acomodaría que se la presente en 10 minutos esta semana?\n\n` +
+    `Si prefiere no recibir más mensajes, basta con responder "no, gracias".`;
+  const asunto = `Vista previa privada: ${nombre} en Encuentra Aquí`;
+  const mail = `${hola}:\n\nMi nombre es ${CONFIG.responsable || 'parte del equipo de Encuentra Aquí'}${CONFIG.responsable ? ', fundador de Encuentra Aquí' : ''}, un mapa local y gratuito que ayuda a los turistas que visitan ${zona} y sus alrededores a encontrar servicios y negocios de la zona.\n\n` +
+    `Preparé una vista previa privada de cómo se vería ${nombre} en la aplicación, con nuestros 3 planes para Socios Fundadores:\n${link}\n\n` +
+    `La vista previa no publica nada: su negocio solo aparecerá en la aplicación si usted lo decide.\n\n` +
+    `Condiciones para los primeros 10 socios:\n- El pago se realiza solo después de ver su ficha publicada.\n- Boleta del SII por cada pago.\n- Reporte mensual con las visitas reales a su ficha y los contactos por WhatsApp.\n` +
+    (CONFIG.garantiaDias ? `- Garantía de ${CONFIG.garantiaDias} días: si no queda conforme, le devolvemos el 100%.\n` : '') +
+    `- Precio de fundador congelado para la temporada siguiente.\n\n¿Le acomodaría una reunión de 10 minutos esta semana para presentarle la propuesta?\n\nAtentamente,\n${firma}\n\n` +
+    `Le escribimos porque ${nombre} publica sus datos de contacto comercial. Si no desea recibir más correos, responda "no, gracias" y no le volveremos a escribir.`;
   document.getElementById('o-link').value = link;
   document.getElementById('o-ver').href = link;
   document.getElementById('o-wa').value = wa;

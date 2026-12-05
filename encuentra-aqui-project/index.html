@@ -5283,7 +5283,7 @@ const CONFIG_VENTAS = {
 };
 // Confianza: lo que se le promete al socio. Cambia aquí y se actualiza el formulario.
 const CONFIG_CONFIANZA = {
-  responsable: '',            // Ej: 'Mitchel, vecino de Villarrica' (si queda vacío no se muestra)
+  responsable: 'Miguel Torres', // Nombre de quien atiende a los socios (si queda vacío no se muestra)
   garantiaDias: 14,           // Días para pedir devolución total. 0 = sin garantía de satisfacción
   devolucionSiFalla: true,    // Devolución proporcional si la app deja de funcionar antes del fin de temporada
   horasPublicacion: 24,       // Plazo para publicar la ficha tras confirmar el pago
@@ -5328,7 +5328,7 @@ function dsTextoConfianza() {
   if (c.devolucionSiFalla) garantia.push('si la app deja de funcionar antes del 31 de marzo, te devolvemos la parte de la temporada que falte');
   return `
     <div><b>🤝 Así trabajamos con los Socios Fundadores</b></div>
-    ${c.responsable ? `<div style="margin-top:4px">Te atiende personalmente <b>${esc(c.responsable)}</b>, creador de Encuentra Aquí.</div>` : ''}
+    ${c.responsable ? `<div style="margin-top:4px">Te atiende personalmente <b>${esc(c.responsable)}</b>, fundador de Encuentra Aquí.</div>` : ''}
     <ol>
       <li><b>No pagas nada al enviar este formulario.</b> Primero revisamos tu ficha y te escribimos.</li>
       <li>Pagas solo por transferencia o link de pago, nunca en efectivo a terceros, y recibes <b>boleta del SII</b>.</li>
