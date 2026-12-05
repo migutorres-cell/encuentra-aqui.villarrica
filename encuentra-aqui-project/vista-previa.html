@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Vista previa · Encuentra Aquí</title>
+<style>
+  :root { --verde:#0F6E56; --dorado:#F5B301; --texto:#1c2b25; --gris:#6b7a74; --borde:#e3e8e5; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--texto); background:#F3F6F4; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 40px; }
+  .aviso { background:#FFF8E1; border:1px solid var(--dorado); color:#6b4b00; border-radius:12px; padding:10px 12px; font-size:13px; margin-bottom:14px; }
+  h1 { font-size: 21px; margin: 4px 0 4px; }
+  .sub { color: var(--gris); font-size: 14px; margin-bottom: 16px; line-height:1.45; }
+  .planes { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:14px; }
+  .plan { background:white; border:1.5px solid var(--borde); border-radius:18px; padding:14px; display:flex; flex-direction:column; }
+  .plan.rec { border-color: var(--dorado); box-shadow: 0 0 0 3px rgba(245,179,1,0.18); }
+  .plan-top { display:flex; justify-content:space-between; align-items:baseline; }
+  .plan-nombre { font-weight:800; font-size:16px; }
+  .plan-precio { font-weight:800; color: var(--verde); }
+  .plan-nota { font-size:12px; color: var(--gris); margin:2px 0 10px; }
+  .tel { border:8px solid #1d1d1f; border-radius:26px; overflow:hidden; background:white; }
+  .mapa { position:relative; height:170px; background:
+      radial-gradient(ellipse 60% 45% at 35% 70%, #9fd3ec 0 60%, transparent 61%),
+      linear-gradient(135deg,#e8f1e4,#dfeadb); }
+  .calle { position:absolute; background:#fff; opacity:.9; }
+  .pin { position:absolute; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px; border:2px solid white; box-shadow:0 2px 6px rgba(0,0,0,.3); }
+  .pin.gris { opacity:.55; }
+  .pin.tuyo { width:38px; height:38px; font-size:19px; }
+  .pin.dorado { width:46px; height:46px; font-size:23px; border:3px solid var(--dorado); box-shadow:0 0 0 4px rgba(245,179,1,.35),0 4px 10px rgba(0,0,0,.35); }
+  .estrella { position:absolute; top:-6px; right:-6px; background:var(--dorado); color:white; width:17px; height:17px; border-radius:50%; font-size:10px; display:flex; align-items:center; justify-content:center; border:1.5px solid white; }
+  .etq { position:absolute; max-width:52%; overflow:hidden; text-overflow:ellipsis; background:white; border-radius:8px; padding:2px 7px; font-size:10px; font-weight:700; white-space:nowrap; box-shadow:0 1px 4px rgba(0,0,0,.2); }
+  .ficha { padding:10px 12px 12px; }
+  .foto { height:110px; border-radius:10px; background:linear-gradient(135deg,#9FE1CB,#1D9E75); display:flex; align-items:center; justify-content:center; font-size:44px; overflow:hidden; }
+  .foto img { width:100%; height:100%; object-fit:cover; }
+  .ficha-nombre { font-weight:800; font-size:15px; margin:8px 0 2px; }
+  .ficha-dir { font-size:12px; color:var(--gris); }
+  .badges { display:flex; gap:5px; flex-wrap:wrap; margin:7px 0; }
+  .badge { font-size:11px; padding:3px 8px; border-radius:20px; background:#E1F5EE; color:#0F6E56; font-weight:600; }
+  .sello { background:linear-gradient(135deg,#FFF4D1,#FFE08A); color:#7A5300; border:1px solid var(--dorado); font-weight:700; }
+  .wa { background:linear-gradient(135deg,#1a7a40,#25a550); color:white; text-align:center; border-radius:10px; padding:8px; font-size:13px; font-weight:700; }
+  .vitrina { margin:0 12px 12px; border:1px dashed var(--dorado); border-radius:10px; padding:8px; font-size:12px; background:#FFFBF0; }
+  .incluye { font-size:13px; line-height:1.5; margin:10px 0 12px; padding-left:18px; }
+  .btn { display:block; width:100%; border:none; border-radius:12px; padding:12px; font-weight:800; font-size:14px; cursor:pointer; text-align:center; text-decoration:none; }
+  .btn-oro { background:var(--dorado); color:#3d2a00; margin-top:auto; }
+  .btn-verde { background:var(--verde); color:white; }
+  .btn-claro { background:#eef2f0; color:var(--texto); }
+  .pie { margin-top:22px; font-size:12px; color:var(--gris); line-height:1.5; text-align:center; }
+  .pie a { color:var(--gris); }
+  /* Generador */
+  .gen { background:white; border-radius:18px; padding:16px; border:1px solid var(--borde); max-width:560px; margin:0 auto; }
+  .gen label { display:block; font-size:12px; font-weight:700; color:var(--gris); text-transform:uppercase; letter-spacing:.4px; margin:12px 0 5px; }
+  .gen input, .gen select, .gen textarea { width:100%; padding:11px; border:1.5px solid var(--borde); border-radius:10px; font-size:15px; font-family:inherit; }
+  .gen textarea { resize:vertical; }
+  .gen .fila { display:flex; gap:8px; margin-top:10px; }
+  .gen .fila .btn { flex:1; }
+  .salida { margin-top:16px; display:none; }
+  .salida textarea { font-size:13px; }
+  .ok { color: var(--verde); font-weight:700; font-size:13px; min-height:18px; margin-top:6px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+// ── Configuración: los mismos valores que la app ───────────────────────
+const CONFIG = {
+  whatsappAdmin: '',   // Ej: '56912345678'. Si queda vacío, el botón pide escribir por el WhatsApp del mensaje recibido.
+  responsable: '',     // Ej: 'Mitchel, vecino de Villarrica'
+  garantiaDias: 14,
+};
+const PLANES = [
+  { k: 'basico',    nombre: 'Socio Fundador',           precio: 29990,
+    incluye: ['Tu ficha con foto, horario y botón directo a tu WhatsApp', 'Sello "Socio Fundador"', 'QR para tu vitrina'] },
+  { k: 'destacada', nombre: 'Zona Destacada',           precio: 59990, rec: true,
+    incluye: ['Todo lo del Socio Fundador', 'Pin dorado más grande, siempre encima en el mapa', 'Primero en búsquedas y "Cerca de ti" en tu zona', 'Apareces rotando en la vitrina de destacados', 'Reporte mensual de vistas y toques en WhatsApp'] },
+  { k: 'exclusiva', nombre: 'Zona Destacada Exclusiva', precio: 99990,
+    incluye: ['Todo lo de Zona Destacada', 'Puesto fijo arriba en la vitrina de destacados', 'Eres el único destacado de tu rubro en tu zona'] },
+];
+const TIPOS = {
+  turismo: ['Agencia de turismo', '🧭', '#0F6E56'], hospedaje: ['Hospedaje o cabañas', '🏨', '#c0392b'],
+  gastronomia: ['Restaurante o cafetería', '🍽️', '#BA7517'], aventura: ['Aventura o arriendo', '🚣', '#D85A30'],
+  vulcanizacion: ['Vulcanización', '🔧', '#185FA5'],
+};
+const ZONAS = ['Villarrica', 'Pucón', 'Licán Ray', 'Coñaripe', 'Caburgua', 'Curarrehue'];
+
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clp = n => '$' + Number(n).toLocaleString('es-CL');
+const fotoSegura = u => /^https:\/\/[^\s"'<>()]+$/i.test(u || '') ? u : '';
+const params = new URLSearchParams(location.search);
+const app = document.getElementById('app');
+
+function vistaPrevia() {
+  const nombre = (params.get('n') || '').slice(0, 80);
+  const tipoK  = TIPOS[params.get('t')] ? params.get('t') : 'turismo';
+  const [tipoNombre, emoji, color] = TIPOS[tipoK];
+  const zona   = ZONAS.includes(params.get('z')) ? params.get('z') : 'Villarrica';
+  const dir    = (params.get('d') || zona).slice(0, 120);
+  const foto   = fotoSegura(params.get('f'));
+  const fotoHtml = foto ? `<img src="${esc(foto)}" alt="Foto de ${esc(nombre)}" referrerpolicy="no-referrer" onerror="this.remove()">` : emoji;
+
+  const mapa = (plan) => {
+    const dorado = plan.k !== 'basico';
+    const vecinos = [[82,30,'🏨','#c0392b'],[70,18,'🍽️','#BA7517'],[78,62,'🚣','#D85A30'],[12,64,'🧭','#0F6E56'],[58,78,'🔧','#185FA5']]
+      .map(([x,y,e,c]) => `<div class="pin gris" style="left:${x}%;top:${y}%;background:${c}">${e}</div>`).join('');
+    const tuyo = `<div class="pin ${dorado ? 'dorado' : 'tuyo'}" style="left:10%;top:8%;background:${color};z-index:2">${emoji}${dorado ? '<div class="estrella">★</div>' : ''}</div>
+      <div class="etq" style="left:${dorado ? 30 : 27}%;top:${dorado ? 17 : 14}%;z-index:3">${esc(nombre)}</div>`;
+    return `<div class="mapa">
+      <div class="calle" style="left:0;right:0;top:48%;height:6px"></div>
+      <div class="calle" style="top:0;bottom:0;left:30%;width:6px"></div>
+      ${vecinos}${tuyo}</div>`;
+  };
+
+  const tarjeta = (plan) => `
+    <div class="plan ${plan.rec ? 'rec' : ''}">
+      <div class="plan-top"><span class="plan-nombre">${plan.nombre}</span><span class="plan-precio">${clp(plan.precio)}</span></div>
+      <div class="plan-nota">${plan.rec ? 'Recomendado · ' : ''}toda la temporada, hasta el 31 de marzo</div>
+      <div class="tel">
+        ${mapa(plan)}
+        <div class="ficha">
+          <div class="foto" style="background:linear-gradient(135deg,${color}88,${color})">${fotoHtml}</div>
+          <div class="ficha-nombre">${esc(nombre)}</div>
+          <div class="ficha-dir">📍 ${esc(dir)}</div>
+          <div class="badges"><span class="badge sello">⭐ ${plan.nombre}</span><span class="badge">${esc(tipoNombre)}</span></div>
+          <div class="wa">📲 Reservar por WhatsApp</div>
+        </div>
+        ${plan.k === 'basico' ? '' : `<div class="vitrina"><b>⭐ Destacados en ${esc(zona)}</b><br>${plan.k === 'exclusiva' ? '1.º fijo: ' : 'Rotando: '}${esc(nombre)}</div>`}
+      </div>
+      <ul class="incluye">${plan.incluye.map(i => `<li>${i}</li>`).join('')}</ul>
+      <a class="btn btn-oro" href="${linkWhatsapp(`Hola, vi la vista previa de ${nombre} en Encuentra Aquí y me interesa el plan ${plan.nombre} (${clp(plan.precio)}).`)}" target="_blank" rel="noopener">Quiero este plan</a>
+    </div>`;
+
+  app.innerHTML = `
+    <div class="aviso">🔒 <b>Vista previa privada.</b> ${esc(nombre)} todavía <b>no está publicado</b> en la app. Solo aparecerá si tú lo decides.</div>
+    <h1>Así se vería ${esc(nombre)} en Encuentra Aquí</h1>
+    <div class="sub">Encuentra Aquí es un mapa local y gratuito para los turistas de Villarrica, Pucón, Licán Ray, Coñaripe y Caburgua.
+      Este verano abrimos solo 10 cupos de Socio Fundador con precio congelado para la próxima temporada.
+      ${CONFIG.responsable ? `Te atiende personalmente <b>${esc(CONFIG.responsable)}</b>.` : ''}</div>
+    <div class="planes">${PLANES.map(tarjeta).join('')}</div>
+    <div class="pie">
+      No pagas nada hasta ver tu ficha publicada · Boleta del SII · Reporte mensual con números reales${CONFIG.garantiaDias ? ` · Garantía de ${CONFIG.garantiaDias} días con devolución total` : ''}.<br>
+      Te escribimos porque tu negocio publica sus datos de contacto comercial. Si no quieres recibir más mensajes,
+      <a href="${linkWhatsapp(`Por favor no me envíen más mensajes sobre Encuentra Aquí (${nombre}).`)}" target="_blank" rel="noopener">avísanos aquí</a> y no te volveremos a escribir.
+    </div>`;
+}
+
+function linkWhatsapp(texto) {
+  const base = CONFIG.whatsappAdmin ? `https://wa.me/${CONFIG.whatsappAdmin}` : 'https://wa.me/';
+  return `${base}?text=${encodeURIComponent(texto)}`;
+}
+
+// ── Generador (cuando la página se abre sin datos) ─────────────────────
+function generador() {
+  app.innerHTML = `
+    <div class="gen">
+      <h1>Crear vista previa para un prospecto</h1>
+      <div class="sub">Completa los datos y obtén un link privado que muestra cómo se vería su negocio en los 3 planes. No publica nada en la app.</div>
+      <label>Nombre del negocio</label><input id="g-n" maxlength="80" placeholder="Ej: Cabañas Los Robles">
+      <label>Tipo</label><select id="g-t">${Object.keys(TIPOS).map(k => `<option value="${k}">${TIPOS[k][1]} ${TIPOS[k][0]}</option>`).join('')}</select>
+      <label>Zona</label><select id="g-z">${ZONAS.map(z => `<option>${z}</option>`).join('')}</select>
+      <label>Dirección (opcional)</label><input id="g-d" maxlength="120" placeholder="Ej: Camino a Pucón km 5">
+      <label>Link de una foto pública del negocio (opcional)</label><input id="g-f" placeholder="https://… (de su web o Instagram público)">
+      <label>Nombre de la persona (opcional)</label><input id="g-p" maxlength="40" placeholder="Ej: Carolina">
+      <div class="fila"><button class="btn btn-verde" onclick="generar()">Crear link</button></div>
+      <div class="ok" id="ok"></div>
+      <div class="salida" id="salida">
+        <label>Link privado</label><input id="o-link" readonly>
+        <div class="fila"><a class="btn btn-claro" id="o-ver" target="_blank" rel="noopener">👀 Ver</a><button class="btn btn-claro" onclick="copiar('o-link')">📋 Copiar link</button></div>
+        <label>Mensaje de WhatsApp</label><textarea id="o-wa" rows="7"></textarea>
+        <div class="fila"><button class="btn btn-claro" onclick="copiar('o-wa')">📋 Copiar mensaje</button><a class="btn btn-verde" id="o-wa-btn" target="_blank" rel="noopener">📲 Abrir WhatsApp</a></div>
+        <label>Asunto del correo</label><input id="o-asunto">
+        <label>Correo</label><textarea id="o-mail" rows="11"></textarea>
+        <div class="fila"><button class="btn btn-claro" onclick="copiar('o-mail')">📋 Copiar correo</button><a class="btn btn-verde" id="o-mail-btn">✉️ Abrir correo</a></div>
+      </div>
+    </div>`;
+}
+
+function generar() {
+  const v = id => document.getElementById(id).value.trim();
+  const nombre = v('g-n');
+  if (!nombre) { alerta('Escribe el nombre del negocio'); return; }
+  const foto = v('g-f');
+  if (foto && !fotoSegura(foto)) { alerta('El link de la foto debe empezar con https://'); return; }
+  const q = new URLSearchParams({ n: nombre, t: v('g-t'), z: v('g-z') });
+  if (v('g-d')) q.set('d', v('g-d'));
+  if (foto) q.set('f', foto);
+  const link = location.origin + location.pathname + '?' + q.toString();
+  const hola = v('g-p') ? `Hola ${v('g-p')}` : 'Hola';
+  const firma = CONFIG.responsable || 'Equipo Encuentra Aquí';
+  const wa = `${hola}, te escribo de Encuentra Aquí, un mapa local y gratuito para los turistas de ${v('g-z')} y alrededores.\n\n` +
+    `Preparé una vista previa privada de cómo se vería ${nombre} en la app, en los 3 planes de Socio Fundador (no está publicado, solo tú la ves):\n${link}\n\n` +
+    `Este verano hay solo 10 cupos con precio congelado, y no pagas nada hasta ver tu ficha publicada. ¿Te parece si te la muestro en 10 minutos esta semana?\n\n` +
+    `Si prefieres no recibir más mensajes, respóndeme "no gracias" y no te vuelvo a escribir.`;
+  const asunto = `${nombre} en Encuentra Aquí: vista previa privada`;
+  const mail = `${hola}:\n\nTe escribo de Encuentra Aquí, un mapa local y gratuito para los turistas que visitan ${v('g-z')} y sus alrededores esta temporada.\n\n` +
+    `Preparé una vista previa privada de cómo se vería ${nombre} en la app, con los 3 planes de Socio Fundador:\n${link}\n\n` +
+    `La vista previa no publica nada: tu negocio solo aparece si tú lo decides.\n\n` +
+    `Lo que ofrecemos a los primeros 10 socios:\n- No pagas nada hasta ver tu ficha publicada.\n- Boleta del SII por cada pago.\n- Reporte mensual con las visitas reales a tu ficha y los toques en tu WhatsApp.\n` +
+    (CONFIG.garantiaDias ? `- Garantía de ${CONFIG.garantiaDias} días: si no te convence, te devolvemos el 100%.\n` : '') +
+    `- Precio de fundador congelado para la próxima temporada.\n\n¿Te parece si te la muestro en 10 minutos esta semana?\n\nSaludos,\n${firma}\n\n` +
+    `Te escribimos porque ${nombre} publica sus datos de contacto comercial. Si no quieres recibir más correos, responde "no gracias" y no te volveremos a escribir.`;
+  document.getElementById('o-link').value = link;
+  document.getElementById('o-ver').href = link;
+  document.getElementById('o-wa').value = wa;
+  document.getElementById('o-wa-btn').href = 'https://wa.me/?text=' + encodeURIComponent(wa);
+  document.getElementById('o-asunto').value = asunto;
+  document.getElementById('o-mail').value = mail;
+  document.getElementById('o-mail-btn').href = `mailto:?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(mail)}`;
+  document.getElementById('salida').style.display = 'block';
+  alerta('✅ Listo. Revisa el link con "Ver" antes de enviarlo.');
+}
+
+function copiar(id) {
+  const el = document.getElementById(id);
+  (navigator.clipboard ? navigator.clipboard.writeText(el.value) : Promise.reject())
+    .then(() => alerta('📋 Copiado'))
+    .catch(() => { el.select(); document.execCommand('copy'); alerta('📋 Copiado'); });
+}
+function alerta(t) { const ok = document.getElementById('ok'); if (ok) ok.textContent = t; else window.alert(t); }
+
+if (params.get('n')) vistaPrevia(); else generador();
+</script>
+</body>
+</html>
