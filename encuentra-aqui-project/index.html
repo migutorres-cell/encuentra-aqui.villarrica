@@ -1251,6 +1251,11 @@
     border-color: rgba(245,197,25,0.45);
     box-shadow: 0 0 0 1px rgba(245,197,25,0.15), 0 4px 16px rgba(0,0,0,0.4);
   }
+  .avt-card.socio-exclusiva { grid-column: span 2; }
+  .avt-card-foto {
+    width: 100%; height: 96px; border-radius: 10px; margin-bottom: 10px;
+    background-size: cover; background-position: center;
+  }
   .avt-badge-patrocinado {
     position: absolute; top: 10px; right: 10px; z-index: 2;
     background: linear-gradient(135deg, #C8860A, #F5C519);
@@ -4737,6 +4742,7 @@ function iniciarFirebase() {
       }
       renderServiciosCercanos();
       actualizarStats();
+      renderGridAventura();
     });
   } catch(e) { serviciosPins = PINS_INICIALES.slice(); }
 
@@ -5108,9 +5114,9 @@ const CONFIG_VENTAS = {
   datosTransferencia: '',     // Ej: 'Nombre · RUT · Banco · Cuenta RUT 12345678 · correo@ejemplo.cl'
 };
 const PRECIOS_SOCIO = {
-  basico:    { precio: 29900, desc: 'Ficha con foto, horario, WhatsApp, sello y QR para tu vitrina' },
-  destacada: { precio: 59900, desc: 'Todo lo anterior + pin dorado, primer lugar en tu zona y reporte mensual' },
-  exclusiva: { precio: 99900, desc: 'Todo lo anterior y eres el único destacado de tu rubro en tu zona' },
+  basico:    { precio: 29990, desc: 'Ficha con foto, horario, WhatsApp, sello y QR para tu vitrina' },
+  destacada: { precio: 59990, desc: 'Todo lo anterior + pin dorado, primer lugar en tu zona y reporte mensual' },
+  exclusiva: { precio: 99990, desc: 'Todo lo anterior y eres el único destacado de tu rubro en tu zona' },
 };
 const TIPOS_NEGOCIO = {
   turismo:     { nombre: 'Agencia de turismo',      emoji: '🧭', color: '#0F6E56' },
@@ -6119,27 +6125,21 @@ const PUNTOS_AVENTURA = [
     emoji: '🌊', tag: '🌊 Rafting · Pucón',
     coords: [-39.2180, -71.8820],
     desc: 'Rápidos clase III y IV a 15 km de Pucón camino a Caburgua. Empresa Baum Adventure, O\'Higgins 461, Pucón. ¡Una aventura que no olvidará jamás!',
-    patrocinado: true,
-    precio: 'Desde $25.000 por persona',
-    whatsapp: '56945000001' // reemplazar con número real del operador
+    precio: 'Desde $25.000 por persona'
   },
   {
     nombre: 'Kayak Pucón – Río Trancura',
     emoji: '🛶', tag: '💧 Kayak · Pucón',
     coords: [-39.2750, -71.9572],
     desc: 'Cursos de kayak básico, intermedio y avanzado en el río Trancura y Liucura. Empresa Kayak Pucón, en el centro de Pucón.',
-    patrocinado: true,
-    precio: 'Desde $20.000 por persona',
-    whatsapp: '56945000002' // reemplazar con número real del operador
+    precio: 'Desde $20.000 por persona'
   },
   {
     nombre: 'Bosque Aventura – Paintball & Canopy',
     emoji: '🎯', tag: '🔫 Paintball · Pucón',
     coords: [-39.2420, -71.9230],
     desc: '¡Desafíe a su grupo en la Isla Bosque Aventura! Ingreso por puente colgante de 70 m sobre el río Trancura. Km 10 camino a Caburgua, sector Metreñehue.',
-    patrocinado: true,
-    precio: 'Desde $18.000 por persona',
-    whatsapp: '56945000003' // reemplazar con número real del operador
+    precio: 'Desde $18.000 por persona'
   },
   {
     nombre: 'Parapente Villarrica – La Barda',
@@ -6338,31 +6338,95 @@ function actualizarBienvenidaAventura() {
   }
 }
 
+// ── VITRINA DE SOCIOS EN "ACTIVIDADES DESTACADAS" ─────────────
+// Solo aparecen negocios con plan pagado y vigente (socio + socio_hasta),
+// de tipo aventura o turismo, no bloqueados:
+//  · Zona Destacada Exclusiva: puesto fijo arriba (tarjeta ancha), la más cercana primero.
+//  · Zona Destacada: se turnan el primer lugar; cada vez que se abre Modo Aventura
+//    el orden avanza uno, así todos pasan por el primer puesto.
+//  · Socio Fundador: no entra a la vitrina (solo ficha en el mapa).
+const TIPOS_VITRINA_AVT = ['aventura', 'turismo'];
+let _avtRotacion = parseInt(localStorage.getItem('avtRotacion') || '0', 10) || 0;
+let _avtTarjetas = [];
+
+function avanzarRotacionVitrina() {
+  _avtRotacion = (_avtRotacion + 1) % 100000;
+  localStorage.setItem('avtRotacion', _avtRotacion);
+}
+
+function sociosVitrinaAventura() {
+  const lista = (typeof serviciosPins !== 'undefined' && Array.isArray(serviciosPins) ? serviciosPins : [])
+    .filter(s => s && TIPOS_VITRINA_AVT.includes(s.tipo) && esDestacado(s));
+  const lat = parseFloat(localStorage.getItem('userLat'));
+  const lng = parseFloat(localStorage.getItem('userLng'));
+  const dist = s => (lat && lng && typeof s.lat === 'number') ? distanciaKm(lat, lng, s.lat, s.lng) : 0;
+  const exclusivas = lista.filter(s => s.socio === 'exclusiva').sort((a, b) => dist(a) - dist(b));
+  const destacadas = lista.filter(s => s.socio === 'destacada')
+    .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  const n = destacadas.length;
+  const rotadas = n ? destacadas.map((_, i) => destacadas[(i + _avtRotacion) % n]) : [];
+  return { exclusivas, destacadas: rotadas };
+}
+
+function tarjetaSocioAventura(s, i, exclusiva) {
+  const tipo = TIPOS_NEGOCIO[s.tipo] || TIPOS_NEGOCIO.aventura;
+  const desc = String(s.desc || '');
+  const resumen = desc.length > 75 ? desc.substring(0, 75) + '…' : desc;
+  const foto = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(s.foto || '') ? s.foto : '';
+  return `<div class="avt-card patrocinado ${exclusiva ? 'socio-exclusiva' : ''}" onclick="abrirTarjetaAventura(${i})">
+      <div class="avt-badge-patrocinado">⭐ Destacado</div>
+      ${foto ? `<div class="avt-card-foto" style="background-image:url('${foto}')"></div>` : `<span class="avt-card-emoji">${esc(s.emoji || tipo.emoji)}</span>`}
+      <div class="avt-card-nombre">${esc(s.nombre)}</div>
+      <div class="avt-card-desc">${esc(resumen)}</div>
+      <span class="avt-card-tag">${esc(tipo.emoji + ' ' + tipo.nombre + (s.ciudad ? ' · ' + s.ciudad : ''))}</span>
+    </div>`;
+}
+
+function abrirTarjetaAventura(i) {
+  const t = _avtTarjetas[i];
+  if (!t) return;
+  if (t.servicio) {
+    const s = t.servicio;
+    registrarMetricaSocio(s.id, 'vistas');
+    abrirDetalleAventura({
+      nombre: s.nombre, emoji: s.emoji || '🚣',
+      foto: /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(s.foto || '') ? s.foto : null,
+      tag: (TIPOS_NEGOCIO[s.tipo] || TIPOS_NEGOCIO.aventura).nombre + (s.ciudad ? ' · ' + s.ciudad : ''),
+      desc: s.desc || '', precio: (s.precio && s.precio !== 'Con costo') ? s.precio : '',
+      coords: [s.lat, s.lng], _servicioId: s.id, whatsapp: s.whatsapp || null,
+    });
+  } else {
+    abrirDetalleAventura(t.punto);
+  }
+}
+
 function renderGridAventura() {
   const grid = document.getElementById('avt-grid');
   if (!grid) return;
+  _avtTarjetas = [];
+  const { exclusivas, destacadas } = sociosVitrinaAventura();
+  const htmlSocios = [
+    ...exclusivas.map(s => tarjetaSocioAventura(s, _avtTarjetas.push({ servicio: s }) - 1, true)),
+    ...destacadas.map(s => tarjetaSocioAventura(s, _avtTarjetas.push({ servicio: s }) - 1, false)),
+  ].join('');
   const volcan    = PUNTOS_AVENTURA.find(p => p.emoji === '🌋' && !p._firebase);
-  const sponsor   = PUNTOS_AVENTURA.filter(p => p.patrocinado && p !== volcan);
-  const resto     = PUNTOS_AVENTURA.filter(p => !p.patrocinado && p !== volcan);
-  // Merge Firebase-added points (tagged so map can distinguish)
+  const resto     = PUNTOS_AVENTURA.filter(p => p !== volcan);
   const fbPuntos  = puntosAventuraFirebase.map(p => ({ ...p, _firebase: true }));
-  const orden     = [volcan, ...sponsor, ...fbPuntos, ...resto].filter(Boolean);
-  grid.innerHTML  = orden.map(p => {
-    const idx     = PUNTOS_AVENTURA.indexOf(p);
+  const orden     = [volcan, ...fbPuntos, ...resto].filter(Boolean);
+  grid.innerHTML  = htmlSocios + orden.map(p => {
+    const i = _avtTarjetas.push({ punto: p }) - 1;
     const esVolcan = p === volcan;
-    const badge   = p.patrocinado
-      ? `<div class="avt-badge-patrocinado">⭐ Destacado</div>` : '';
-    const resumen = p.desc.length > 75 ? p.desc.substring(0, 75) + '…' : p.desc;
-    return `<div class="avt-card ${esVolcan ? 'destacado' : ''} ${p.patrocinado ? 'patrocinado' : ''}"
+    const desc    = String(p.desc || '');
+    const resumen = desc.length > 75 ? desc.substring(0, 75) + '…' : desc;
+    return `<div class="avt-card ${esVolcan ? 'destacado' : ''}"
       ${esVolcan ? 'id="avt-card-volcan" style="position:relative;overflow:hidden;"' : ''}
-      onclick="abrirDetalleAventura(PUNTOS_AVENTURA[${idx}])">
+      onclick="abrirTarjetaAventura(${i})">
       ${esVolcan ? '<div id="avt-volcan-bg" style="position:absolute;inset:0;z-index:0"></div><div style="position:absolute;inset:0;background:linear-gradient(160deg,rgba(0,0,0,0.55) 0%,rgba(120,40,0,0.45) 100%);z-index:1"></div>' : ''}
       <div style="position:relative;z-index:2">
-        ${badge}
-        <span class="avt-card-emoji">${p.emoji}</span>
-        <div class="avt-card-nombre">${p.nombre}</div>
-        <div class="avt-card-desc">${resumen}</div>
-        <span class="avt-card-tag">${p.tag}</span>
+        <span class="avt-card-emoji">${esc(p.emoji)}</span>
+        <div class="avt-card-nombre">${esc(p.nombre)}</div>
+        <div class="avt-card-desc">${esc(resumen)}</div>
+        <span class="avt-card-tag">${esc(p.tag || '')}</span>
       </div>
     </div>`;
   }).join('');
@@ -6408,8 +6472,12 @@ function abrirDetalleAventura(p) {
   const accionesEl = document.getElementById('avt-det-acciones');
   if (p.whatsapp) {
     const msg = encodeURIComponent(`Hola, me interesa la actividad "${p.nombre}". Los contacto desde la app Encuentra Aquí.`);
+    const numero = String(p.whatsapp).replace(/\D/g, '');
+    const accion = p._servicioId
+      ? `abrirWhatsappServicio('${String(p._servicioId).replace(/[^\w-]/g, '')}')`
+      : `window.open('https://wa.me/${numero}?text=${msg}','_blank')`;
     accionesEl.innerHTML = `
-      <button class="avt-btn-whatsapp" onclick="window.open('https://wa.me/${p.whatsapp}?text=${msg}','_blank')">
+      <button class="avt-btn-whatsapp" onclick="${accion}">
         📲 Reservar por WhatsApp
       </button>
       <button class="avt-btn-llegar" onclick="comoLlegarAventura()" style="flex:1">🗺️</button>
@@ -6468,6 +6536,7 @@ function abrirPortal() {
       document.querySelector('.bottom-nav').style.display = 'none';
       _pushNav({ screen: 'aventura' });
       actualizarBienvenidaAventura();
+      avanzarRotacionVitrina();
       renderGridAventura();
       setTimeout(iniciarMapaAventura, 300);
     }, 280);
@@ -6495,9 +6564,7 @@ const PUNTOS_GASTRO = [
     emoji: '🏪', tag: '🥩 Mercado · Villarrica',
     coords: [-39.2837, -72.2247],
     desc: 'El corazón gastronómico de Villarrica. Amplia variedad de locales con carnes ahumadas, quesos artesanales, longanizas y cocina chilena tradicional en un ambiente acogedor. Aviador Acevedo #612, Villarrica.',
-    patrocinado: true,
-    precio: 'Entrada liberada — consumo desde $3.000',
-    whatsapp: '56945100001' // reemplazar con número real
+    precio: 'Entrada liberada — consumo desde $3.000'
   },
   {
     nombre: 'Ruka Newen',
@@ -6536,9 +6603,7 @@ const PUNTOS_GASTRO = [
     emoji: '🍽️', tag: '🌿 Cocina de Autor · Pucón',
     coords: [-39.2755, -71.9565],
     desc: 'Espacio gastronómico y cultural en O\'Higgins 311, Pucón. Cocina de autor con ingredientes nativos de la Araucanía, preparaciones que celebran el territorio y una experiencia sensorial completa.',
-    patrocinado: true,
-    precio: 'Desde $12.000 por persona',
-    whatsapp: '56945100002' // reemplazar con número real
+    precio: 'Desde $12.000 por persona'
   },
   // ── CURARREHUE ────────────────────────────────────────────
   {
