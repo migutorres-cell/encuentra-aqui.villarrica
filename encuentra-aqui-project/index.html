@@ -1748,7 +1748,9 @@
   </div>
 
   <!-- EVENTOS LOCALES -->
-  <div class="seccion-titulo">📅 Eventos en la zona</div>
+  <div class="seccion-titulo" style="display:flex;align-items:center;justify-content:space-between">📅 Eventos en la zona
+    <button id="eventos-btn-agregar" onclick="abrirModalEvento()" style="display:none;background:var(--verde);color:white;border:none;border-radius:14px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer">＋ Evento</button>
+  </div>
   <div style="padding:0 16px 4px;display:flex;gap:12px;overflow-x:auto;scrollbar-width:none" id="eventos-lista"></div>
 
   <div class="seccion-titulo">¿Qué buscas?</div>
@@ -2750,6 +2752,29 @@
     <textarea class="tv-modal-campo" id="tip-texto-input" rows="3" placeholder="Escribe el consejo para los visitantes..." style="resize:none"></textarea>
     <button class="btn-primario" onclick="guardarTipDelDia()" style="margin-bottom:10px">✅ Guardar</button>
     <button class="btn-secundario" onclick="cerrarModalTip()">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL EVENTO (admin) -->
+<div id="modal-evento" class="tv-modal-overlay">
+  <div class="tv-modal-box" style="max-height:88vh;overflow-y:auto">
+    <div class="tv-modal-titulo" id="evento-modal-titulo">📅 Nuevo evento</div>
+    <input class="tv-modal-campo" id="evento-nombre" placeholder="Nombre del evento *" maxlength="80" />
+    <input class="tv-modal-campo" id="evento-ciudad" placeholder="Ciudad (ej: Pucón) *" maxlength="40" list="evento-ciudades" />
+    <datalist id="evento-ciudades"><option value="Villarrica"><option value="Pucón"><option value="Licán Ray"><option value="Curarrehue"><option value="Coñaripe"></datalist>
+    <label style="font-size:12px;color:var(--gris-texto);display:block;text-align:left">Fecha de inicio *</label>
+    <input class="tv-modal-campo" id="evento-inicio" type="date" />
+    <label style="font-size:12px;color:var(--gris-texto);display:block;text-align:left">Fecha de término (opcional, si dura varios días)</label>
+    <input class="tv-modal-campo" id="evento-fin" type="date" />
+    <textarea class="tv-modal-campo" id="evento-desc" rows="3" maxlength="200" placeholder="Descripción corta (lugar, hora, precio)" style="resize:none"></textarea>
+    <input class="tv-modal-campo" id="evento-emoji" placeholder="Emoji (ej: 🎵)" maxlength="4" />
+    <input class="tv-modal-campo" id="evento-link" type="url" placeholder="Link de la fuente (https://...)" maxlength="300" />
+    <label style="font-size:12px;color:var(--gris-texto);display:block;text-align:left">Foto o flyer (opcional)</label>
+    <input class="tv-modal-campo" id="evento-foto" type="file" accept="image/*" />
+    <img id="evento-foto-prev" style="display:none;width:100%;border-radius:10px;margin-bottom:10px" />
+    <button class="btn-primario" onclick="guardarEvento()" style="margin-bottom:10px">✅ Guardar</button>
+    <button class="btn-secundario" id="evento-btn-borrar" onclick="borrarEvento()" style="margin-bottom:10px;display:none;color:#c0392b">🗑️ Borrar evento</button>
+    <button class="btn-secundario" onclick="cerrarModalEvento()">Cancelar</button>
   </div>
 </div>
 
@@ -3919,29 +3944,146 @@ function pedirUbicacion() {
   );
 }
 
+// ── EVENTOS EN LA ZONA ──────────────────────────────────────
+// Los eventos viven en Firebase (/eventos) y se cargan desde el modo admin.
+// Esta lista solo se usa si Firebase está vacío o sin conexión.
+// Fechas en formato AAAA-MM-DD. Un evento se oculta solo al día siguiente de terminar.
 const EVENTOS_LOCALES = [
-  { ciudad:'Villarrica', emoji:'🌋', nombre:'Festival de Invierno Villarrica', fecha:'Jul 2026', desc:'Música, gastronomía y artesanía local en la plaza principal', color:'#0F6E56' },
-  { ciudad:'Villarrica', emoji:'🎨', nombre:'Feria Artesanal Costanera',        fecha:'Cada sáb.', desc:'Artesanos locales y mapuches en la costanera del lago',     color:'#BA7517' },
-  { ciudad:'Villarrica', emoji:'🎭', nombre:'Semana Villarrica',               fecha:'Ago 2026', desc:'Celebración anual con shows, deportes y actividades culturales', color:'#185FA5' },
-  { ciudad:'Pucón',      emoji:'🏊', nombre:'Ironman Pucón',                  fecha:'Ene 2027', desc:'Triatlón internacional de fama mundial en el lago Villarrica', color:'#D85A30' },
-  { ciudad:'Pucón',      emoji:'🎵', nombre:'Festival de la Patagonia',        fecha:'Feb 2027', desc:'Festival de música y cultura en el corazón de Pucón',         color:'#9333ea' },
-  { ciudad:'Pucón',      emoji:'🏔️', nombre:'Expo Aventura Pucón',            fecha:'Mar 2027', desc:'Feria de deportes de aventura y turismo activo',              color:'#D85A30' },
+  { id:'ironman-2027', ciudad:'Pucón', emoji:'🏊', nombre:'Itaú Ironman 70.3 Pucón', inicio:'2027-01-10',
+    desc:'Triatlón internacional en el lago Villarrica. Habrá cortes de calles en Pucón ese domingo.',
+    link:'https://www.biobiochile.cl/noticias/deportes/mas-deportes/2026/07/21/ironman-de-pucon-abre-sus-cupos-para-edicion-2027.shtml' },
 ];
+const EVENTO_COLORES = ['#0F6E56','#BA7517','#185FA5','#D85A30','#9333ea'];
+let eventosFirebase = null;   // null = aún no carga
+let dbEventosRef = null;
+let eventoEditandoId = null;
+let eventoFotoNueva = null;
+
+function _hoyISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function _fechaEventoTexto(e) {
+  const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const f = iso => { const [a,m,d] = iso.split('-').map(Number); return `${d} ${MESES[m-1]}`; };
+  if (!e.inicio) return e.fecha || '';
+  if (e.fin && e.fin !== e.inicio) return `${f(e.inicio)} al ${f(e.fin)}`;
+  return f(e.inicio) + ' ' + e.inicio.slice(0,4);
+}
+
+function _linkSeguro(u) {
+  return (typeof u === 'string' && /^https:\/\//i.test(u)) ? u : '';
+}
+
+function eventosVigentes() {
+  const hoy = _hoyISO();
+  const lista = (eventosFirebase && eventosFirebase.length) ? eventosFirebase : EVENTOS_LOCALES;
+  return lista
+    .filter(e => e && e.nombre && (!e.inicio || (e.fin || e.inicio) >= hoy))
+    .sort((a,b) => (a.inicio || '9999').localeCompare(b.inicio || '9999'));
+}
 
 function renderEventos() {
   const cont = document.getElementById('eventos-lista');
   if (!cont) return;
-  cont.innerHTML = EVENTOS_LOCALES.map(e => `
-    <div style="min-width:200px;background:white;border-radius:14px;border:0.5px solid var(--gris-borde);overflow:hidden;box-shadow:var(--shadow-sm);flex-shrink:0">
-      <div style="background:${e.color};padding:12px 14px;display:flex;align-items:center;gap:8px">
-        <span style="font-size:24px">${e.emoji}</span>
+  const btnAdd = document.getElementById('eventos-btn-agregar');
+  if (btnAdd) btnAdd.style.display = adminActivo ? 'inline-block' : 'none';
+  const lista = eventosVigentes();
+  if (!lista.length) {
+    cont.innerHTML = `<div style="font-size:12px;color:var(--gris-texto);padding:8px 0">Pronto publicaremos los eventos de la temporada 🌞</div>`;
+    return;
+  }
+  cont.innerHTML = lista.map((e, i) => {
+    const color = /^#[0-9a-fA-F]{6}$/.test(e.color || '') ? e.color : EVENTO_COLORES[i % EVENTO_COLORES.length];
+    const foto = (typeof e.foto === 'string' && e.foto.startsWith('data:image/')) ? e.foto : '';
+    const link = _linkSeguro(e.link);
+    const clic = adminActivo && e._fb ? `onclick="abrirModalEvento('${esc(e.id)}')"`
+               : link ? `onclick="window.open('${esc(link)}','_blank','noopener')"` : '';
+    return `
+    <div ${clic} style="min-width:200px;max-width:220px;background:white;border-radius:14px;border:0.5px solid var(--gris-borde);overflow:hidden;box-shadow:var(--shadow-sm);flex-shrink:0;${clic ? 'cursor:pointer' : ''}">
+      ${foto ? `<img src="${foto}" alt="" style="width:100%;height:120px;object-fit:cover;display:block" loading="lazy">` : ''}
+      <div style="background:${color};padding:12px 14px;display:flex;align-items:center;gap:8px">
+        <span style="font-size:24px">${esc(e.emoji || '📅')}</span>
         <div>
-          <div style="font-size:12px;font-weight:700;color:white">${e.nombre}</div>
-          <div style="font-size:10px;color:rgba(255,255,255,0.8)">${e.ciudad} · ${e.fecha}</div>
+          <div style="font-size:12px;font-weight:700;color:white">${esc(e.nombre)}</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.85)">${esc(e.ciudad || '')} · ${esc(_fechaEventoTexto(e))}</div>
         </div>
       </div>
-      <div style="padding:10px 14px;font-size:11px;color:var(--gris-texto);line-height:1.4">${e.desc}</div>
-    </div>`).join('');
+      <div style="padding:10px 14px;font-size:11px;color:var(--gris-texto);line-height:1.4">${esc(e.desc || '')}
+        ${adminActivo && e._fb ? '<div style="margin-top:6px;font-weight:700;color:var(--verde)">✏️ Tocar para editar</div>'
+          : link ? '<div style="margin-top:6px;font-weight:700;color:var(--verde)">Ver más →</div>' : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function cargarEventos() {
+  if (typeof firebase === 'undefined' || !firebase.apps.length) return;
+  try {
+    dbEventosRef = firebase.database().ref('eventos');
+    dbEventosRef.on('value', snap => {
+      const data = snap.val() || {};
+      eventosFirebase = Object.keys(data).map(k => ({ ...data[k], id: k, _fb: true }));
+      renderEventos();
+    }, err => console.warn('Eventos no disponibles:', err && err.code));
+  } catch(e) { console.warn('Eventos sin Firebase:', e); }
+}
+
+function abrirModalEvento(id) {
+  if (!adminActivo) { mostrarToast('🔒 Necesitas modo admin'); return; }
+  eventoEditandoId = id || null;
+  eventoFotoNueva = null;
+  const e = (id && eventosFirebase) ? (eventosFirebase.find(x => x.id === id) || {}) : {};
+  const v = (campo, val) => { document.getElementById(campo).value = val || ''; };
+  v('evento-nombre', e.nombre); v('evento-ciudad', e.ciudad); v('evento-inicio', e.inicio);
+  v('evento-fin', e.fin); v('evento-desc', e.desc); v('evento-emoji', e.emoji); v('evento-link', e.link);
+  document.getElementById('evento-foto').value = '';
+  const prev = document.getElementById('evento-foto-prev');
+  prev.style.display = e.foto ? 'block' : 'none';
+  prev.src = e.foto || '';
+  document.getElementById('evento-modal-titulo').textContent = id ? '✏️ Editar evento' : '📅 Nuevo evento';
+  document.getElementById('evento-btn-borrar').style.display = id ? 'block' : 'none';
+  document.getElementById('modal-evento').classList.add('show');
+}
+
+function cerrarModalEvento() {
+  document.getElementById('modal-evento').classList.remove('show');
+}
+
+document.addEventListener('change', ev => {
+  if (ev.target && ev.target.id === 'evento-foto' && ev.target.files[0]) {
+    comprimirFoto(ev.target.files[0], dataUrl => {
+      eventoFotoNueva = dataUrl;
+      const prev = document.getElementById('evento-foto-prev');
+      prev.src = dataUrl; prev.style.display = 'block';
+    });
+  }
+});
+
+function guardarEvento() {
+  if (!adminActivo || !dbEventosRef) { mostrarToast('Sin conexión o sin modo admin'); return; }
+  const g = id => document.getElementById(id).value.trim();
+  const ev = {
+    nombre: g('evento-nombre'), ciudad: g('evento-ciudad'), inicio: g('evento-inicio'),
+    fin: g('evento-fin') || null, desc: g('evento-desc'), emoji: g('evento-emoji') || '📅',
+    link: _linkSeguro(g('evento-link')) || null, ts: Date.now()
+  };
+  if (!ev.nombre || !ev.ciudad || !ev.inicio) { mostrarToast('Falta nombre, ciudad o fecha'); return; }
+  if (ev.fin && ev.fin < ev.inicio) { mostrarToast('La fecha de término es antes del inicio'); return; }
+  if (g('evento-link') && !ev.link) { mostrarToast('El link debe empezar con https://'); return; }
+  if (eventoFotoNueva) ev.foto = eventoFotoNueva;
+  const ref = eventoEditandoId ? dbEventosRef.child(eventoEditandoId) : dbEventosRef.push();
+  const op = eventoEditandoId ? ref.update(ev) : ref.set(ev);
+  op.then(() => { mostrarToast('✅ Evento guardado'); cerrarModalEvento(); })
+    .catch(() => mostrarToast('No se pudo guardar. ¿Publicaste las reglas nuevas de Firebase?'));
+}
+
+function borrarEvento() {
+  if (!adminActivo || !eventoEditandoId || !dbEventosRef) return;
+  dbEventosRef.child(eventoEditandoId).remove()
+    .then(() => { mostrarToast('🗑️ Evento borrado'); cerrarModalEvento(); })
+    .catch(() => mostrarToast('No se pudo borrar'));
 }
 
 const CIUDADES_IMGS = {
@@ -5214,6 +5356,7 @@ function pedirPinAdmin() {
     document.getElementById('tip-dia-btn-edit').style.display = 'none';
     document.getElementById('volcan-btn-edit').style.display = 'none';
     mostrarToast('Modo admin desactivado');
+    renderEventos();
     return;
   }
   try { if (firebase.auth().currentUser) { verificarPinAdmin(); return; } } catch(e) {}
@@ -5246,6 +5389,7 @@ async function verificarPinAdmin() {
     verificarNotifAdmin();
     document.getElementById('tip-dia-btn-edit').style.display = 'block';
     document.getElementById('volcan-btn-edit').style.display = 'block';
+    renderEventos();
     // Re-renderizar mapa para mostrar pins bloqueados con borde rojo
     if (mapaLeaflet) {
       mapaLeaflet.eachLayer(l => { if (l instanceof L.Marker) mapaLeaflet.removeLayer(l); });
@@ -6719,6 +6863,7 @@ window.addEventListener('load', () => {
   }
 
   renderEventos();
+  cargarEventos();
   aplicarCiudad();
   aplicarIdioma();
   aplicarModoOscuro();
