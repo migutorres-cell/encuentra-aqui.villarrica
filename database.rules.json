@@ -25,6 +25,13 @@
     "puntos_gastro":   { ".read": true, ".write": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'" },
     "tip_del_dia":     { ".read": true, ".write": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'" },
     "estado_volcan":   { ".read": true, ".write": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'" },
+    "eventos": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'",
+        ".validate": "newData.child('nombre').isString() && newData.child('nombre').val().length <= 80 && newData.child('inicio').isString() && newData.child('inicio').val().matches(/^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) && (!newData.child('foto').exists() || (newData.child('foto').isString() && newData.child('foto').val().length <= 1500000))"
+      }
+    },
 
     "solicitudes_socios": {
       ".read": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'",
