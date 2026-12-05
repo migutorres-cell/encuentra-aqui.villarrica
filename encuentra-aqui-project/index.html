@@ -1687,19 +1687,19 @@
 
   <div class="filtros-bar">
     <button class="filtro-avz-btn" id="btn-filtro-avz" onclick="abrirFiltrosAvanzados()">⚙️ Filtros</button>
-    <div class="filtro-chip activo" onclick="toggleFiltro(this,'todo')">🗺️ Todos</div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'cajeros')">🏧 Cajeros</div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'miradores')">🏞️ Miradores</div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'baños')">🚻 Baños</div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'parking')">🅿️ <span data-i18n="estacionamiento">Estacionamiento</span></div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'agua')">💧 Agua</div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'barberia')">💈 Barbería</div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'veterinario')">🐾 Veterinario</div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'fotografia')">📷 Fotografía</div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'reciclaje')">♻️ Reciclaje</div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'hospedaje')">🏨 Hospedaje</div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'farmacia')">💊 Farmacia</div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'combustible')">⛽ Combustible</div>
+    <div class="filtro-chip activo" data-cat="todo" onclick="toggleFiltro(this,'todo')">🗺️ Todos</div>
+    <div class="filtro-chip" data-cat="cajeros" onclick="toggleFiltro(this,'cajeros')">🏧 Cajeros</div>
+    <div class="filtro-chip" data-cat="miradores" onclick="toggleFiltro(this,'miradores')">🏞️ Miradores</div>
+    <div class="filtro-chip" data-cat="baños" onclick="toggleFiltro(this,'baños')">🚻 Baños</div>
+    <div class="filtro-chip" data-cat="parking" onclick="toggleFiltro(this,'parking')">🅿️ <span data-i18n="estacionamiento">Estacionamiento</span></div>
+    <div class="filtro-chip" data-cat="agua" onclick="toggleFiltro(this,'agua')">💧 Agua</div>
+    <div class="filtro-chip" data-cat="barberia" onclick="toggleFiltro(this,'barberia')">💈 Barbería</div>
+    <div class="filtro-chip" data-cat="veterinario" onclick="toggleFiltro(this,'veterinario')">🐾 Veterinario</div>
+    <div class="filtro-chip" data-cat="fotografia" onclick="toggleFiltro(this,'fotografia')">📷 Fotografía</div>
+    <div class="filtro-chip" data-cat="reciclaje" onclick="toggleFiltro(this,'reciclaje')">♻️ Reciclaje</div>
+    <div class="filtro-chip" data-cat="hospedaje" onclick="toggleFiltro(this,'hospedaje')">🏨 Hospedaje</div>
+    <div class="filtro-chip" data-cat="farmacia" onclick="toggleFiltro(this,'farmacia')">💊 Farmacia</div>
+    <div class="filtro-chip" data-cat="combustible" onclick="toggleFiltro(this,'combustible')">⛽ Combustible</div>
   </div>
 
   <!-- WIDGET CLIMA -->
@@ -1754,18 +1754,18 @@
   <div class="seccion-titulo">¿Qué buscas?</div>
 
   <div class="cats-grid">
-    <div class="cat-card" onclick="irCategoria('cajeros')"><span class="cat-emoji"><span class="ico-atm"><span class="ico-atm-screen"></span><span class="ico-atm-keys"><span class="ico-atm-key"></span><span class="ico-atm-key"></span><span class="ico-atm-key"></span><span class="ico-atm-key"></span><span class="ico-atm-key"></span><span class="ico-atm-key"></span></span><span class="ico-atm-slot"></span></span></span><span class="cat-nombre" data-i18n="cajeros">Cajeros</span><span class="cat-count">7 puntos</span></div>
-    <div class="cat-card" onclick="irCategoria('veterinario')"><span class="cat-emoji">🐾</span><span class="cat-nombre" data-i18n="veterinario">Veterinarios</span><span class="cat-count">3 puntos</span></div>
-    <div class="cat-card" onclick="irCategoria('miradores')"><span class="cat-emoji">🏞️</span><span class="cat-nombre" data-i18n="miradores">Miradores</span><span class="cat-count">10 puntos</span></div>
-    <div class="cat-card" onclick="irCategoria('barberia')"><span class="cat-emoji">💈</span><span class="cat-nombre" data-i18n="barberia">Barbería</span><span class="cat-count">5 puntos</span></div>
-    <div class="cat-card" onclick="irCategoria('baños')"><span class="cat-emoji">🚻</span><span class="cat-nombre" data-i18n="baños">Baños</span><span class="cat-count">6 puntos</span></div>
-    <div class="cat-card" onclick="irCategoria('estacionamiento')"><span class="cat-emoji">🅿️</span><span class="cat-nombre" data-i18n="estacionamiento">Estacionamiento</span><span class="cat-count">5 puntos</span></div>
-    <div class="cat-card" onclick="irCategoria('fotografia')"><span class="cat-emoji">📷</span><span class="cat-nombre" data-i18n="fotografia">Fotografía</span><span class="cat-count">3 puntos</span></div>
-    <div class="cat-card" onclick="irCategoria('agua')"><span class="cat-emoji">💧</span><span class="cat-nombre" data-i18n="agua">Agua gratis</span><span class="cat-count">4 puntos</span></div>
-    <div class="cat-card" onclick="irCategoria('reciclaje')"><span class="cat-emoji">♻️</span><span class="cat-nombre" data-i18n="reciclaje">Reciclaje</span><span class="cat-count">4 puntos</span></div>
-    <div class="cat-card" onclick="irCategoria('hospedaje')"><span class="cat-emoji">🏨</span><span class="cat-nombre">Hospedaje</span><span class="cat-count">0 puntos</span></div>
-    <div class="cat-card" onclick="irCategoria('farmacia')"><span class="cat-emoji">💊</span><span class="cat-nombre">Farmacias</span><span class="cat-count">0 puntos</span></div>
-    <div class="cat-card" onclick="irCategoria('combustible')"><span class="cat-emoji">⛽</span><span class="cat-nombre">Combustible</span><span class="cat-count">0 puntos</span></div>
+    <div class="cat-card" onclick="irCategoria('cajeros')"><span class="cat-emoji"><span class="ico-atm"><span class="ico-atm-screen"></span><span class="ico-atm-keys"><span class="ico-atm-key"></span><span class="ico-atm-key"></span><span class="ico-atm-key"></span><span class="ico-atm-key"></span><span class="ico-atm-key"></span><span class="ico-atm-key"></span></span><span class="ico-atm-slot"></span></span></span><span class="cat-nombre" data-i18n="cajeros">Cajeros</span><span class="cat-count" data-cat-count="cajeros"></span></div>
+    <div class="cat-card" onclick="irCategoria('veterinario')"><span class="cat-emoji">🐾</span><span class="cat-nombre" data-i18n="veterinario">Veterinarios</span><span class="cat-count" data-cat-count="veterinario"></span></div>
+    <div class="cat-card" onclick="irCategoria('miradores')"><span class="cat-emoji">🏞️</span><span class="cat-nombre" data-i18n="miradores">Miradores</span><span class="cat-count" data-cat-count="miradores"></span></div>
+    <div class="cat-card" onclick="irCategoria('barberia')"><span class="cat-emoji">💈</span><span class="cat-nombre" data-i18n="barberia">Barbería</span><span class="cat-count" data-cat-count="barberia"></span></div>
+    <div class="cat-card" onclick="irCategoria('baños')"><span class="cat-emoji">🚻</span><span class="cat-nombre" data-i18n="baños">Baños</span><span class="cat-count" data-cat-count="baños"></span></div>
+    <div class="cat-card" onclick="irCategoria('estacionamiento')"><span class="cat-emoji">🅿️</span><span class="cat-nombre" data-i18n="estacionamiento">Estacionamiento</span><span class="cat-count" data-cat-count="estacionamiento"></span></div>
+    <div class="cat-card" onclick="irCategoria('fotografia')"><span class="cat-emoji">📷</span><span class="cat-nombre" data-i18n="fotografia">Fotografía</span><span class="cat-count" data-cat-count="fotografia"></span></div>
+    <div class="cat-card" onclick="irCategoria('agua')"><span class="cat-emoji">💧</span><span class="cat-nombre" data-i18n="agua">Agua gratis</span><span class="cat-count" data-cat-count="agua"></span></div>
+    <div class="cat-card" onclick="irCategoria('reciclaje')"><span class="cat-emoji">♻️</span><span class="cat-nombre" data-i18n="reciclaje">Reciclaje</span><span class="cat-count" data-cat-count="reciclaje"></span></div>
+    <div class="cat-card" onclick="irCategoria('hospedaje')"><span class="cat-emoji">🏨</span><span class="cat-nombre">Hospedaje</span><span class="cat-count" data-cat-count="hospedaje"></span></div>
+    <div class="cat-card" onclick="irCategoria('farmacia')"><span class="cat-emoji">💊</span><span class="cat-nombre">Farmacias</span><span class="cat-count" data-cat-count="farmacia"></span></div>
+    <div class="cat-card" onclick="irCategoria('combustible')"><span class="cat-emoji">⛽</span><span class="cat-nombre">Combustible</span><span class="cat-count" data-cat-count="combustible"></span></div>
     <div class="cat-ver-todo" id="cat-ver-todo" onclick="irCategoria('todo')">🗺️ Ver todos los puntos</div>
   </div>
 
@@ -2093,17 +2093,19 @@
   </div>
   <div class="filtros-bar">
     <button class="filtro-avz-btn" onclick="abrirFiltrosAvanzados()">⚙️ Filtros</button>
-    <div class="filtro-chip activo" onclick="toggleFiltro(this,'todo')">🗺️ Todos</div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'cajeros')">🏧 Cajeros</div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'miradores')">🏞️ Miradores</div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'baños')">🚻 Baños</div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'parking')">🅿️ <span data-i18n="estacionamiento">Estacionamiento</span></div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'agua')">💧 Agua</div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'barberia')">💈 Barbería</div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'veterinario')">🐾 Veterinario</div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'fotografia')">📷 Fotografía</div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'reciclaje')">♻️ Reciclaje</div>
-    <div class="filtro-chip" onclick="toggleFiltro(this,'hospedaje')">🏨 Hospedaje</div>
+    <div class="filtro-chip activo" data-cat="todo" onclick="toggleFiltro(this,'todo')">🗺️ Todos</div>
+    <div class="filtro-chip" data-cat="cajeros" onclick="toggleFiltro(this,'cajeros')">🏧 Cajeros</div>
+    <div class="filtro-chip" data-cat="miradores" onclick="toggleFiltro(this,'miradores')">🏞️ Miradores</div>
+    <div class="filtro-chip" data-cat="baños" onclick="toggleFiltro(this,'baños')">🚻 Baños</div>
+    <div class="filtro-chip" data-cat="parking" onclick="toggleFiltro(this,'parking')">🅿️ <span data-i18n="estacionamiento">Estacionamiento</span></div>
+    <div class="filtro-chip" data-cat="agua" onclick="toggleFiltro(this,'agua')">💧 Agua</div>
+    <div class="filtro-chip" data-cat="barberia" onclick="toggleFiltro(this,'barberia')">💈 Barbería</div>
+    <div class="filtro-chip" data-cat="veterinario" onclick="toggleFiltro(this,'veterinario')">🐾 Veterinario</div>
+    <div class="filtro-chip" data-cat="fotografia" onclick="toggleFiltro(this,'fotografia')">📷 Fotografía</div>
+    <div class="filtro-chip" data-cat="reciclaje" onclick="toggleFiltro(this,'reciclaje')">♻️ Reciclaje</div>
+    <div class="filtro-chip" data-cat="hospedaje" onclick="toggleFiltro(this,'hospedaje')">🏨 Hospedaje</div>
+    <div class="filtro-chip" data-cat="farmacia" onclick="toggleFiltro(this,'farmacia')">💊 Farmacia</div>
+    <div class="filtro-chip" data-cat="combustible" onclick="toggleFiltro(this,'combustible')">⛽ Combustible</div>
   </div>
   <div class="mapa-container">
     <div id="mapa-real"></div>
@@ -3368,8 +3370,10 @@ function irPantalla(nombre) {
 }
 
 function irCategoria(cat) {
-  mostrarToast('Filtrando por ' + cat + '...');
-  setTimeout(() => irPantalla('mapa'), 600);
+  if (cat === 'estacionamiento') cat = 'parking';
+  aplicarFiltroMapa(cat);
+  irPantalla('mapa');
+  avisarFiltro(cat);
 }
 
 function irMapa() { irPantalla('mapa'); }
@@ -3753,26 +3757,60 @@ function irDesdeResultado(id) {
 // ── FILTROS ────────────────────────────────────────────────
 let filtrosAvanzadosActivos = 0;
 
-function toggleFiltro(el, cat) {
-  const chips = el.closest('.filtros-bar').querySelectorAll('.filtro-chip');
-  chips.forEach(c => c.classList.remove('activo'));
-  el.classList.add('activo');
-  filtrarPinsEnMapa(cat);
-  if (cat !== 'todo') mostrarToast('Mostrando: ' + el.textContent.trim());
-  else mostrarToast('Mostrando todos los servicios');
+// Categoría elegida en los chips: se recuerda para que el mapa la respete
+// aunque se abra después o Firebase vuelva a dibujar los pins.
+let filtroMapaActual = 'todo';
+
+function pinPasaFiltro(s) {
+  return filtroMapaActual === 'todo' || s.tipo === filtroMapaActual;
 }
 
-function filtrarPinsEnMapa(cat) {
-  if (!mapaLeaflet) return;
+function toggleFiltro(el, cat) {
+  // Tocar de nuevo el chip activo vuelve a "Todos"
+  if (cat !== 'todo' && cat === filtroMapaActual) cat = 'todo';
+  aplicarFiltroMapa(cat);
+  // Desde Inicio, el chip lleva al mapa ya filtrado
+  const scr = el.closest('.screen');
+  if (scr && scr.id !== 'screen-mapa') irPantalla('mapa');
+  avisarFiltro(cat);
+}
+
+function aplicarFiltroMapa(cat) {
+  filtroMapaActual = cat || 'todo';
+  // Mantener sincronizadas todas las barras de filtros (Inicio y Mapa)
+  document.querySelectorAll('.filtros-bar .filtro-chip').forEach(c => {
+    c.classList.toggle('activo', c.dataset.cat === filtroMapaActual);
+  });
+  filtrarPinsEnMapa();
+}
+
+function avisarFiltro(cat) {
+  if (cat === 'todo') { mostrarToast('Mostrando todos los servicios'); return; }
+  const n = serviciosPins.filter(s => s.tipo === cat && !s.bloqueado).length;
+  const chip = document.querySelector(`.filtros-bar .filtro-chip[data-cat="${cat}"]`);
+  const nombre = chip ? chip.textContent.trim() : cat;
+  mostrarToast(n ? `Mostrando ${n}: ${nombre}` : `Aún no hay puntos de ${nombre}`);
+}
+
+function filtrarPinsEnMapa() {
+  if (!mapaLeaflet) return; // el mapa aplicará el filtro al crearse
+  const visibles = [];
   serviciosPins.forEach(s => {
     if (!s._marker) return;
-    const visible = cat === 'todo' || s.tipo === cat;
-    if (visible) {
+    if (pinPasaFiltro(s)) {
+      visibles.push(s._marker.getLatLng());
       if (!mapaLeaflet.hasLayer(s._marker)) s._marker.addTo(mapaLeaflet);
-    } else {
-      if (mapaLeaflet.hasLayer(s._marker)) mapaLeaflet.removeLayer(s._marker);
+    } else if (mapaLeaflet.hasLayer(s._marker)) {
+      mapaLeaflet.removeLayer(s._marker);
     }
   });
+  // Si ninguno de los pins filtrados cae en la vista actual, mover el mapa hacia ellos
+  if (filtroMapaActual !== 'todo' && visibles.length) {
+    const vista = mapaLeaflet.getBounds();
+    if (!visibles.some(ll => vista.contains(ll))) {
+      mapaLeaflet.fitBounds(L.latLngBounds(visibles), { padding: [40, 40], maxZoom: 15 });
+    }
+  }
 }
 
 function abrirFiltrosAvanzados() {
@@ -4677,6 +4715,14 @@ function actualizarStats() {
   if (elCats)    elCats.textContent    = nCats;
   if (elNuevos)  elNuevos.textContent  = nuevos;
   if (elVerTodo) elVerTodo.textContent = `🗺️ Ver todos los ${total} puntos`;
+
+  // Conteo real por categoría en las tarjetas de Inicio
+  document.querySelectorAll('[data-cat-count]').forEach(el => {
+    let cat = el.dataset.catCount;
+    if (cat === 'estacionamiento') cat = 'parking';
+    const n = activos.filter(s => s.tipo === cat).length;
+    el.textContent = n + (n === 1 ? ' punto' : ' puntos');
+  });
 }
 
 function toggleSemanaClima() {
@@ -5130,7 +5176,8 @@ function agregarPinMapa(s) {
   if (!mapaLeaflet) return;
   if (s.bloqueado && !adminActivo) return; // invisible para usuarios normales
   const icon = iconoServicio(s);
-  const marker = L.marker([s.lat, s.lng], { icon, zIndexOffset: esDestacado(s) ? 1000 : 0 }).addTo(mapaLeaflet);
+  const marker = L.marker([s.lat, s.lng], { icon, zIndexOffset: esDestacado(s) ? 1000 : 0 });
+  if (pinPasaFiltro(s)) marker.addTo(mapaLeaflet);
   marker.on('click', () => {
     if (adminActivo) { abrirEditarPin(s, marker); }
     else { verDetalle(s.id); }
