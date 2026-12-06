@@ -771,6 +771,13 @@
     background: radial-gradient(circle at top left, rgba(232,160,32,0.06), transparent 65%);
   }
   .gastro-card.destcado { grid-column: span 2; }
+  .gastro-card.pronto { opacity: 0.45; cursor: default; }
+  .gastro-card.pronto:active { transform: none; }
+  .gastro-card.socio-exclusiva { grid-column: span 2; }
+  .gastro-card-foto { width: 100%; height: 90px; border-radius: 10px; background-size: cover; background-position: center; margin-bottom: 8px; }
+  .gastro-card.socio-exclusiva .gastro-card-foto { height: 130px; }
+  .gastro-card.cta-socio { grid-column: span 2; border: 1.5px dashed #E8A020; background: rgba(232,160,32,0.08); }
+  .gastro-sub-seccion { margin: -6px 16px 10px; font-size: 11px; color: #A07060; }
   .gastro-card-emoji { font-size: 32px; margin-bottom: 8px; display: block; }
   .gastro-card.destcado .gastro-card-emoji { font-size: 40px; }
   .gastro-card-nombre {
@@ -2068,7 +2075,11 @@
     <input type="file" id="gastro-bg-input" accept="image/*" style="display:none" onchange="cambiarFondoGastro(this)">
   </div>
 
-  <div class="gastro-seccion-titulo">Espacios y galerías gastronómicas</div>
+  <div class="gastro-seccion-titulo">☕ Cafeterías y restaurantes destacados</div>
+  <div class="gastro-grid" id="gastro-socios-grid"></div>
+
+  <div class="gastro-seccion-titulo">🏛️ Centros gastronómicos locales</div>
+  <div class="gastro-sub-seccion">Mercados, ferias y espacios culturales de la zona</div>
   <div class="gastro-grid" id="gastro-grid"></div>
 
   <div class="gastro-seccion-titulo">📍 Mapa gastronómico</div>
@@ -4898,6 +4909,7 @@ function iniciarFirebase() {
       }
       renderServiciosCercanos();
       actualizarStats();
+      renderSociosGastro();
     }, () => {
       const cached = JSON.parse(localStorage.getItem('ea_cache_servicios') || 'null');
       if (cached && cached.length) {
@@ -6899,6 +6911,7 @@ function abrirGastro() {
       document.getElementById('screen-gastro').classList.add('active');
       document.querySelector('.bottom-nav').style.display = 'none';
       _pushNav({ screen: 'gastro' });
+      avanzarRotacionGastro();
       renderGridGastro();
       const btnBg = document.getElementById('gastro-bg-btn');
       if (btnBg) btnBg.style.display = adminActivo ? 'block' : 'none';
@@ -7007,6 +7020,88 @@ function renderGridGastro() {
   orden.forEach((p, i) => {
     if (cards[i]) cards[i].onclick = () => abrirDetalleGastro(p._firebase ? p : PUNTOS_GASTRO.indexOf(p));
   });
+  grid.insertAdjacentHTML('beforeend', `<div class="gastro-card pronto">
+    <span class="gastro-card-emoji">🍺</span>
+    <div class="gastro-card-nombre">Cervecerías artesanales</div>
+    <div class="gastro-card-desc">Próximamente disponible...</div>
+    <span class="gastro-card-tag">🔜 Muy pronto</span>
+  </div>`);
+  renderSociosGastro();
+}
+
+// ── VITRINA DE CAFETERÍAS Y RESTAURANTES (mismos planes que Modo Aventura) ──
+// Los centros gastronómicos locales (PUNTOS_GASTRO y puntos_gastro) son gratis.
+// Aquí aparecen solo los servicios tipo "gastronomia" con plan pagado y vigente:
+//  · Zona Destacada Exclusiva: puesto fijo arriba (tarjeta ancha), la más cercana primero.
+//  · Zona Destacada: se turnan el primer lugar; el orden avanza cada vez que se abre Gastronomía.
+//  · Socio Fundador: no entra a la vitrina (solo ficha en el mapa principal).
+const TIPOS_VITRINA_GASTRO = ['gastronomia'];
+let _gastroRotacion = parseInt(localStorage.getItem('gastroRotacion') || '0', 10) || 0;
+let _gastroTarjetas = [];
+
+function avanzarRotacionGastro() {
+  _gastroRotacion = (_gastroRotacion + 1) % 100000;
+  localStorage.setItem('gastroRotacion', _gastroRotacion);
+}
+
+function sociosVitrinaGastro() {
+  const lista = (typeof serviciosPins !== 'undefined' && Array.isArray(serviciosPins) ? serviciosPins : [])
+    .filter(s => s && TIPOS_VITRINA_GASTRO.includes(s.tipo) && esDestacado(s));
+  const lat = parseFloat(localStorage.getItem('userLat'));
+  const lng = parseFloat(localStorage.getItem('userLng'));
+  const dist = s => (lat && lng && isFinite(parseFloat(s.lat))) ? distanciaKm(lat, lng, parseFloat(s.lat), parseFloat(s.lng)) : 0;
+  const exclusivas = lista.filter(s => s.socio === 'exclusiva').sort((a, b) => dist(a) - dist(b));
+  const destacadas = lista.filter(s => s.socio === 'destacada')
+    .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  const n = destacadas.length;
+  const rotadas = n ? destacadas.map((_, i) => destacadas[(i + _gastroRotacion) % n]) : [];
+  return { exclusivas, destacadas: rotadas };
+}
+
+function renderSociosGastro() {
+  const grid = document.getElementById('gastro-socios-grid');
+  if (!grid) return;
+  const { exclusivas, destacadas } = sociosVitrinaGastro();
+  _gastroTarjetas = [...exclusivas, ...destacadas];
+  const fotoOk = f => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(f || '') ? f : '';
+  grid.innerHTML = _gastroTarjetas.map((s, i) => {
+    const exclusiva = s.socio === 'exclusiva';
+    const desc = String(s.desc || '');
+    const resumen = desc.length > 70 ? desc.substring(0, 70) + '…' : desc;
+    const foto = fotoOk(s.foto);
+    return `<div class="gastro-card patrocinado ${exclusiva ? 'socio-exclusiva' : ''}" onclick="abrirSocioGastro(${i})">
+      <div class="gastro-badge-patrocinado">⭐ Destacado</div>
+      ${foto ? `<div class="gastro-card-foto" style="background-image:url('${foto}')"></div>` : `<span class="gastro-card-emoji">${esc(s.emoji || '🍽️')}</span>`}
+      <div class="gastro-card-nombre">${esc(s.nombre)}</div>
+      <div class="gastro-card-desc">${esc(resumen)}</div>
+      <span class="gastro-card-tag">${esc('🍽️ Restaurante o cafetería' + (s.ciudad ? ' · ' + s.ciudad : ''))}</span>
+    </div>`;
+  }).join('') + `<div class="gastro-card cta-socio" onclick="abrirDestacaGastro()">
+      <span class="gastro-card-emoji">☕</span>
+      <div class="gastro-card-nombre">¿Tiene una cafetería o restaurante?</div>
+      <div class="gastro-card-desc">${_gastroTarjetas.length ? 'Aparezca aquí junto a estos negocios.' : 'Sea el primero en aparecer aquí como negocio destacado.'} Socio Fundador desde ${_fmtCLP(PRECIOS_SOCIO.basico.precio)} por temporada.</div>
+      <span class="gastro-card-tag">⭐ Ver planes</span>
+    </div>`;
+}
+
+function abrirSocioGastro(i) {
+  const s = _gastroTarjetas[i];
+  if (!s) return;
+  registrarMetricaSocio(s.id, 'vistas');
+  abrirDetalleGastro({
+    nombre: s.nombre, emoji: s.emoji || '🍽️',
+    foto: /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(s.foto || '') ? s.foto : null,
+    tag: '🍽️ Restaurante o cafetería' + (s.ciudad ? ' · ' + s.ciudad : ''),
+    desc: [s.desc, s.dir].filter(Boolean).join(' · '),
+    precio: (s.precio && s.precio !== 'Con costo') ? s.precio : '',
+    coords: [parseFloat(s.lat), parseFloat(s.lng)], _servicioId: s.id, whatsapp: s.whatsapp || null,
+  });
+}
+
+function abrirDestacaGastro() {
+  abrirDestacaNegocio();
+  const sel = document.getElementById('ds-tipo');
+  if (sel) sel.value = 'gastronomia';
 }
 
 function abrirDetalleGastro(idx) {
@@ -7037,8 +7132,12 @@ function abrirDetalleGastro(idx) {
   const accionesEl = document.getElementById('gastro-det-acciones');
   if (p.whatsapp) {
     const msg = encodeURIComponent(`Hola, me interesa "${p.nombre}". Los contacto desde la app Encuentra Aquí.`);
+    const numero = String(p.whatsapp).replace(/\D/g, '');
+    const accion = p._servicioId
+      ? `abrirWhatsappServicio('${String(p._servicioId).replace(/[^\w-]/g, '')}')`
+      : `window.open('https://wa.me/${numero}?text=${msg}','_blank')`;
     accionesEl.innerHTML = `
-      <button class="gastro-btn-whatsapp" onclick="window.open('https://wa.me/${p.whatsapp}?text=${msg}','_blank')">
+      <button class="gastro-btn-whatsapp" onclick="${accion}">
         📲 Contactar por WhatsApp
       </button>
       <button class="gastro-btn-llegar" onclick="comoLlegarGastro()" style="flex:1">🗺️</button>
