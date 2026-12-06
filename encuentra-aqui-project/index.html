@@ -776,7 +776,6 @@
   .gastro-card.socio-exclusiva { grid-column: span 2; }
   .gastro-card-foto { width: 100%; height: 90px; border-radius: 10px; background-size: cover; background-position: center; margin-bottom: 8px; }
   .gastro-card.socio-exclusiva .gastro-card-foto { height: 130px; }
-  .gastro-card.cta-socio { grid-column: span 2; border: 1.5px dashed #E8A020; background: rgba(232,160,32,0.08); }
   .gastro-sub-seccion { margin: -6px 16px 10px; font-size: 11px; color: #A07060; }
   .gastro-card-emoji { font-size: 32px; margin-bottom: 8px; display: block; }
   .gastro-card.destcado .gastro-card-emoji { font-size: 40px; }
@@ -2048,6 +2047,10 @@
   </div>
 
   <div class="avt-proximamente">— más actividades pronto —</div>
+  <div class="ds-entrada" onclick="abrirDestacaAventura()">
+    <div style="font-weight:800;font-size:14px;color:#7A5300">⭐ ¿Tiene un negocio de turismo o aventura?</div>
+    <div style="font-size:12px;color:#7A5300;margin-top:3px">Aparezca en Actividades destacadas. Inscríbalo en 3 minutos.</div>
+  </div>
   <div style="height:20px"></div>
 </div>
 
@@ -2075,7 +2078,7 @@
     <input type="file" id="gastro-bg-input" accept="image/*" style="display:none" onchange="cambiarFondoGastro(this)">
   </div>
 
-  <div class="gastro-seccion-titulo">☕ Cafeterías y restaurantes destacados</div>
+  <div class="gastro-seccion-titulo" id="gastro-socios-titulo" style="display:none">☕ Cafeterías y restaurantes destacados</div>
   <div class="gastro-grid" id="gastro-socios-grid"></div>
 
   <div class="gastro-seccion-titulo">🏛️ Centros gastronómicos locales</div>
@@ -2109,6 +2112,10 @@
   </div>
 
   <div style="text-align:center;padding:24px 16px 4px;font-size:11px;color:#A07060;letter-spacing:1px">— más espacios gastronómicos próximamente —</div>
+  <div class="ds-entrada" onclick="abrirDestacaGastro()">
+    <div style="font-weight:800;font-size:14px;color:#7A5300">⭐ ¿Tiene una cafetería o restaurante?</div>
+    <div style="font-size:12px;color:#7A5300;margin-top:3px">Destáquelo aquí junto a la gastronomía local. Inscríbalo en 3 minutos.</div>
+  </div>
   <div style="height:20px"></div>
 </div>
 
@@ -7076,12 +7083,9 @@ function renderSociosGastro() {
       <div class="gastro-card-desc">${esc(resumen)}</div>
       <span class="gastro-card-tag">${esc('🍽️ Restaurante o cafetería' + (s.ciudad ? ' · ' + s.ciudad : ''))}</span>
     </div>`;
-  }).join('') + `<div class="gastro-card cta-socio" onclick="abrirDestacaGastro()">
-      <span class="gastro-card-emoji">☕</span>
-      <div class="gastro-card-nombre">¿Tiene una cafetería o restaurante?</div>
-      <div class="gastro-card-desc">${_gastroTarjetas.length ? 'Aparezca aquí junto a estos negocios.' : 'Sea el primero en aparecer aquí como negocio destacado.'} Socio Fundador desde ${_fmtCLP(PRECIOS_SOCIO.basico.precio)} por temporada.</div>
-      <span class="gastro-card-tag">⭐ Ver planes</span>
-    </div>`;
+  }).join('');
+  const titulo = document.getElementById('gastro-socios-titulo');
+  if (titulo) titulo.style.display = _gastroTarjetas.length ? '' : 'none';
 }
 
 function abrirSocioGastro(i) {
@@ -7096,6 +7100,12 @@ function abrirSocioGastro(i) {
     precio: (s.precio && s.precio !== 'Con costo') ? s.precio : '',
     coords: [parseFloat(s.lat), parseFloat(s.lng)], _servicioId: s.id, whatsapp: s.whatsapp || null,
   });
+}
+
+function abrirDestacaAventura() {
+  abrirDestacaNegocio();
+  const sel = document.getElementById('ds-tipo');
+  if (sel) sel.value = 'aventura';
 }
 
 function abrirDestacaGastro() {
