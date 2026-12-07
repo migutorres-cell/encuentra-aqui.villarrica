@@ -6,8 +6,16 @@
     "servicios": {
       ".read": true,
       "$id": {
-        ".write": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1' || (!data.exists() && newData.exists())",
+        ".write": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1' || (!data.exists() && newData.exists() && $id.matches(/^pin-[0-9]{10,16}$/))",
         ".validate": "!newData.exists() || newData.child('nombre').isString() && newData.child('nombre').val().length <= 120",
+        "foto": { ".validate": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1' || (newData.isString() && newData.val().length <= 300000 && newData.val().matches(/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+\\/=]+$/))" },
+        "emoji": { ".validate": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1' || (newData.isString() && newData.val().length <= 16)" },
+        "color": { ".validate": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1' || (newData.isString() && newData.val().matches(/^#[0-9a-fA-F]{3,8}$/))" },
+        "desc": { ".validate": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1' || (newData.isString() && newData.val().length <= 1000)" },
+        "dir": { ".validate": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1' || (newData.isString() && newData.val().length <= 200)" },
+        "whatsapp": { ".validate": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1' || (newData.isString() && newData.val().matches(/^[0-9]{8,15}$/))" },
+        "verificado": { ".validate": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'" },
+        "$otro": { ".validate": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1' || ($otro.matches(/^(id|nombre|tipo|lat|lng|precio|subtipos|ciudad)$/) && (newData.isNumber() || newData.isBoolean() || newData.hasChildren() || newData.isString() && newData.val().length <= 200))" },
         "vistas":         { ".write": true, ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
         "util_count":     { ".write": true, ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
         "reportes_count": { ".write": true, ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
