@@ -61,6 +61,33 @@
       }
     },
 
+    "opiniones": {
+      ".read": true,
+      "$pin": {
+        "$op": { ".write": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'" }
+      }
+    },
+
+    "opiniones_pendientes": {
+      ".read": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'",
+      "$pin": {
+        "$op": {
+          ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1')",
+          ".validate": "newData.hasChildren(['vista', 'acceso', 'familias', 'ts'])",
+          "vista":    { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5" },
+          "acceso":   { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5" },
+          "familias": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5" },
+          "ts":       { ".validate": "newData.isNumber()" },
+          "nombre":   { ".validate": "newData.isString() && newData.val().length <= 30" },
+          "texto":    { ".validate": "newData.isString() && newData.val().length <= 300" },
+          "fotos": {
+            "$n": { ".validate": "($n === '0' || $n === '1') && newData.isString() && newData.val().length <= 200000 && newData.val().matches(/^data:image\\/(jpeg|png|webp);base64,/)" }
+          },
+          "$otro": { ".validate": false }
+        }
+      }
+    },
+
     "metricas_socios": {
       ".read": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'",
       "$id": {
