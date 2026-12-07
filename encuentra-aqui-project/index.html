@@ -230,6 +230,7 @@
   .ev-dest { display: flex; gap: 14px; background: #163A5C; color: #fff; border-radius: 16px; padding: 14px; margin-bottom: 12px; cursor: pointer; }
   .ev-dest img { width: 118px; height: 118px; border-radius: 10px; object-fit: cover; flex: none; background: #fff; }
   .ev-dest img.ev-logo, .ev-mini.ev-logo { object-fit: contain; padding: 8px; background: #fff; }
+  .ev-dest-cal { width: 118px; height: 118px; border-radius: 10px; background: rgba(255,255,255,.1); display: flex; align-items: center; justify-content: center; flex: none; }
   .ev-dest-lbl { font-size: 12px; opacity: .7; }
   .ev-dest-tit { font-size: 19px; font-weight: 800; line-height: 1.15; margin: 3px 0 5px; }
   .ev-dest-f { font-size: 12.5px; opacity: .9; }
@@ -1840,7 +1841,7 @@
   </div>
 
   <!-- EVENTOS LOCALES -->
-  <div class="seccion-titulo" style="display:flex;align-items:center;justify-content:space-between">📅 Eventos en la zona
+  <div class="seccion-titulo" style="display:flex;align-items:center;justify-content:space-between">Eventos en la zona
     <button id="eventos-btn-agregar" onclick="abrirModalEvento()" style="display:none;background:var(--verde);color:white;border:none;border-radius:14px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer">＋ Evento</button>
   </div>
   <div style="padding:0 16px 4px;display:flex;gap:12px;overflow-x:auto;scrollbar-width:none" id="eventos-lista"></div>
@@ -4164,17 +4165,19 @@ function renderEventos() {
   let resto = lista;
   const dest = lista[0];
   const imgDest = _imgEvento(dest);
-  if (imgDest) {
+  {
     const a = accion(dest);
+    const colDest = /^#[0-9a-fA-F]{6}$/.test(dest.color || '') ? dest.color : EVENTO_COLORES[0];
     html += `<div class="ev-dest" ${a.clic}>
-      <img src="${imgDest}" alt="" loading="lazy" class="${dest.foto ? '' : 'ev-logo'}">
+      ${imgDest ? `<img src="${imgDest}" alt="" loading="lazy" class="${dest.foto ? '' : 'ev-logo'}">`
+                : `<div class="ev-dest-cal">${calendarioHtml(dest.inicio, colDest, 84)}</div>`}
       <div class="ev-dest-txt"><div class="ev-dest-lbl">Evento destacado</div>
         <div class="ev-dest-tit">${esc(dest.nombre)}</div>
         <div class="ev-dest-f">${esc(dest.ciudad || '')} · ${esc(_fechaEventoTexto(dest))}</div>${organiza(dest)}
         ${a.txt ? `<div class="ev-dest-btn">${a.txt}</div>` : ''}</div></div>`;
     resto = lista.slice(1);
   }
-  html += resto.slice(0, imgDest ? 2 : 3).map((e, i) => {
+  html += resto.slice(0, 2).map((e, i) => {
     const color = /^#[0-9a-fA-F]{6}$/.test(e.color || '') ? e.color : EVENTO_COLORES[i % EVENTO_COLORES.length];
     const a = accion(e);
     const img = _imgEvento(e);
@@ -4245,11 +4248,14 @@ function renderPantallaEventos() {
   const org = e => e.organiza ? `<div class="evp-org">Organiza: ${esc(e.organiza)}</div>` : '';
   let html = '';
   let resto = lista;
-  const dest = lista.find(e => _imgEvento(e));
+  const dest = lista.find(e => _imgEvento(e)) || lista[0];
   if (dest) {
     const a = accion(dest);
+    const imgD = _imgEvento(dest);
+    const colD = /^#[0-9a-fA-F]{6}$/.test(dest.color || '') ? dest.color : EVENTO_COLORES[0];
     html += `<div class="ev-dest" ${a.clic}>
-      <img src="${_imgEvento(dest)}" alt="" class="${dest.foto ? '' : 'ev-logo'}">
+      ${imgD ? `<img src="${imgD}" alt="" class="${dest.foto ? '' : 'ev-logo'}">`
+             : `<div class="ev-dest-cal">${calendarioHtml(dest.inicio, colD, 84)}</div>`}
       <div class="ev-dest-txt"><div class="ev-dest-lbl">Evento destacado</div>
         <div class="ev-dest-tit">${esc(dest.nombre)}</div>
         <div class="ev-dest-f">${esc(_fechaEventoTexto(dest))}${dest.ciudad ? ' · ' + esc(dest.ciudad) : ''}</div>${org(dest)}
