@@ -3880,7 +3880,10 @@ function comprimirFoto(file, callback) {
       const canvas = document.createElement('canvas');
       canvas.width = w; canvas.height = h;
       canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      callback(canvas.toDataURL('image/jpeg', 0.72));
+      // Las reglas de Firebase aceptan fotos de hasta 300 KB: baja la calidad si hace falta
+      let q = 0.72, url = canvas.toDataURL('image/jpeg', q);
+      while (url.length > 280000 && q > 0.35) { q -= 0.12; url = canvas.toDataURL('image/jpeg', q); }
+      callback(url);
     };
     img.src = ev.target.result;
   };
@@ -3937,8 +3940,19 @@ function publicarServicio() {
     foto:     (fotoImg?.style?.display !== 'none' && fotoImg?.src) ? fotoImg.src : null,
     whatsapp: agWa || null,
   };
+  // Firebase rechaza campos "undefined" o null en set(): se quitan antes de guardar
+  Object.keys(nuevo).forEach(k => { if (nuevo[k] === undefined || nuevo[k] === null || nuevo[k] === '') delete nuevo[k]; });
   if (!dbRef) { mostrarToast('Sin conexión — intenta de nuevo'); return; }
-  dbRef.child(nuevo.id).set(nuevo).then(() => {
+  const btnPub = document.querySelector('[onclick="publicarServicio()"]');
+  if (btnPub) { btnPub.disabled = true; btnPub.dataset.txt = btnPub.innerHTML; btnPub.textContent = 'Publicando…'; }
+  const _restaurarBtn = () => { if (btnPub) { btnPub.disabled = false; btnPub.innerHTML = btnPub.dataset.txt || 'Publicar servicio'; } };
+  // Si no hay señal, Firebase deja el envío en espera sin avisar: después de 12 s se lo decimos a la persona
+  const avisoLento = setTimeout(() => mostrarToast('Sin señal estable: el punto se enviará apenas tengas conexión'), 12000);
+  let guardado;
+  try { guardado = dbRef.child(nuevo.id).set(nuevo); }
+  catch (e) { clearTimeout(avisoLento); _restaurarBtn(); console.warn(e); mostrarToast('No se pudo publicar: revisa los datos e intenta de nuevo'); return; }
+  guardado.then(() => {
+    clearTimeout(avisoLento); _restaurarBtn();
     if (!miPerfil.tiposAgregados) miPerfil.tiposAgregados = {};
     const tipoReal = tipo === 'caja_vecina' ? 'cajeros' : tipo;
     miPerfil.tiposAgregados[tipoReal] = (miPerfil.tiposAgregados[tipoReal] || 0) + 1;
@@ -3958,7 +3972,7 @@ function publicarServicio() {
     document.getElementById('agr-gps-btn').style.color = '';
     agrLat = null; agrLng = null;
     setTimeout(() => irPantalla('inicio'), 1500);
-  }).catch(() => mostrarToast('Error al guardar — revisa tu conexión'));
+  }).catch(e => { clearTimeout(avisoLento); _restaurarBtn(); console.warn(e); mostrarToast('No se pudo publicar: revisa la foto o los datos e intenta de nuevo'); });
 }
 
 function calificarDetalle(n) { sumarPuntos('resena'); mostrarToast('⭐ Reseña guardada: ' + n + '/5 — ¡Gracias!'); }
@@ -6480,7 +6494,8 @@ function confirmarNuevoPin() {
     subtipos: pinSubtiposSeleccionados.length ? pinSubtiposSeleccionados.join(', ') : null,
     foto: (fotoImg.style.display !== 'none' && fotoImg.src) ? fotoImg.src : null
   };
-  if (dbRef) dbRef.child(nuevo.id).set(nuevo);
+  Object.keys(nuevo).forEach(k => { if (nuevo[k] === undefined || nuevo[k] === null) delete nuevo[k]; });
+  if (dbRef) dbRef.child(nuevo.id).set(nuevo).catch(e => { console.warn(e); mostrarToast('No se pudo publicar el punto'); });
   cerrarModalPin();
   sumarPuntos('agregar');
   agregarNotif('nuevo_pin', pinSelEmoji, `Nuevo punto agregado: <b>${esc(nombre)}</b>`);
