@@ -255,6 +255,35 @@
   body.dark .ev-ver-todos { background: #2A2A2A; }
   .evp { position: fixed; inset: 0; z-index: 1001; background: #fff; display: none; flex-direction: column; max-width: 430px; margin: 0 auto; }
   .evp.show { display: flex; }
+  .op-box { margin: 4px 0 16px; }
+  .op-tit { font-size: 17px; font-weight: 800; color: var(--texto); margin-bottom: 6px; }
+  .op-prom { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; color: var(--texto); }
+  .op-prom b { font-size: 30px; font-weight: 900; }
+  .op-prom span { font-size: 13px; color: var(--gris-texto); }
+  .op-crit { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--texto); margin: 6px 0; }
+  .op-crit-n { width: 96px; flex: none; }
+  .op-crit-b { flex: 1; height: 8px; background: var(--gris-bg); border-radius: 4px; overflow: hidden; }
+  .op-crit-b i { display: block; height: 100%; background: #2F6B3A; border-radius: 4px; }
+  .op-crit-v { width: 28px; text-align: right; font-weight: 700; }
+  .op-gal { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; height: 190px; margin: 12px 0; }
+  .op-gal div { position: relative; border-radius: 10px; overflow: hidden; background: var(--gris-bg) center/cover no-repeat; cursor: zoom-in; }
+  .op-gal div:first-child { grid-row: 1 / 3; }
+  .op-gal.una { grid-template-columns: 1fr; } .op-gal.una div:first-child { grid-row: 1 / 3; }
+  .op-gal.dos div:nth-child(2) { grid-row: 1 / 3; }
+  .op-gal .op-mas { position: absolute; inset: 0; background: rgba(0,0,0,.5); color: #fff; font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .op-item { border-top: 1px solid var(--gris-borde); padding: 12px 0; }
+  .op-item-top { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; color: var(--texto); }
+  .op-item-f { font-size: 12px; color: var(--gris-texto); font-weight: 400; }
+  .op-item-t { font-size: 14px; color: var(--texto); line-height: 1.45; margin-top: 4px; }
+  .op-item-fotos { display: flex; gap: 6px; margin-top: 8px; }
+  .op-item-fotos img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; cursor: zoom-in; }
+  .op-vacio { background: var(--gris-bg); border-radius: 12px; padding: 14px; font-size: 14px; color: var(--texto); line-height: 1.45; }
+  .op-btn { width: 100%; margin-top: 10px; padding: 12px; border-radius: 12px; border: 1.5px solid #2F6B3A; background: #fff; color: #2F6B3A; font-size: 15px; font-weight: 800; cursor: pointer; }
+  .op-estrellas { display: inline-flex; gap: 2px; vertical-align: middle; }
+  .op-form-crit { display: flex; align-items: center; justify-content: space-between; margin: 10px 0; font-size: 14.5px; font-weight: 600; color: var(--texto); }
+  .op-form-crit button { border: none; background: transparent; padding: 2px; cursor: pointer; }
+  .op-fotos-sel { display: flex; gap: 8px; margin: 8px 0 14px; }
+  .op-fotos-sel .gal-item, .op-fotos-sel .gal-add { width: 72px; height: 72px; }
   .mn-card { background: #163A5C; color: #fff; border-radius: 18px; padding: 16px; margin-bottom: 16px; }
   .mn-nom { font-size: 21px; font-weight: 800; line-height: 1.2; }
   .mn-plan { display: inline-block; margin-top: 8px; background: #C99A2E; color: #fff; font-size: 12.5px; font-weight: 800; padding: 4px 10px; border-radius: 6px; }
@@ -2813,9 +2842,10 @@
       <div class="info-chip"><div class="info-chip-label">Distancia</div><div class="info-chip-val" id="det-chip-dist">—</div></div>
     </div>
     <div class="desc-box"><p id="detalle-desc">Baños públicos disponibles durante el horario comercial. Limpios y con papel. Accesibles para personas con movilidad reducida.</p></div>
-    <div style="font-size:13px;font-weight:600;margin-bottom:8px">Calificación de usuarios</div>
+    <div id="det-calif-tit" style="font-size:13px;font-weight:600;margin-bottom:8px">Calificación de usuarios</div>
     <div class="stars-row" id="stars-detalle"></div>
     <div class="stars-info" id="stars-info">Sin reseñas aún</div>
+    <div id="det-opiniones" class="op-box" style="display:none"></div>
     <div id="detalle-acciones"></div>
     <button class="btn-util" id="btn-util" onclick="marcarUtil()">
       👍 <span id="btn-util-txt">Fue útil</span>&nbsp;·&nbsp;<span id="btn-util-count">0</span>
@@ -3680,12 +3710,15 @@ function verDetalle(id) {
   // ── Badges dinámicos ─────────────────────────────
   const badgesEl = document.getElementById('detalle-badges');
   if (badgesEl) {
-    let b = esGratis
-      ? `<span class="detalle-badge badge-gratis">Gratis</span>`
-      : `<span class="detalle-badge" style="background:#FAEEDA;color:#854F0B">${precio}</span>`;
-    b += esAbierto
-      ? `<span class="detalle-badge badge-abierto">Abierto ahora</span>`
-      : `<span class="detalle-badge" style="background:#FEECEC;color:#A32D2D">Cerrado</span>`;
+    let b = '';
+    if (pinData?.tipo !== 'miradores') { // En miradores no se muestra precio ni estado (decisión de Mitchel)
+      b = esGratis
+        ? `<span class="detalle-badge badge-gratis">Gratis</span>`
+        : `<span class="detalle-badge" style="background:#FAEEDA;color:#854F0B">${precio}</span>`;
+      b += esAbierto
+        ? `<span class="detalle-badge badge-abierto">Abierto ahora</span>`
+        : `<span class="detalle-badge" style="background:#FEECEC;color:#A32D2D">Cerrado</span>`;
+    }
     b += `<span class="detalle-badge badge-verif">✓ Verificado</span>`;
     const planSocio = socioActivo(pinData);
     if (planSocio) b = `<span class="detalle-badge sello-socio">⭐ ${planSocio.nombre}</span>` + b;
@@ -3706,6 +3739,7 @@ function verDetalle(id) {
 
   // Estrellas reales desde Firebase
   renderEstrellas(id);
+  prepararDetalleMirador(pinData);
 
   // Botón útil — estado según device
   const yaUtil = !!localStorage.getItem('util_' + id);
@@ -6088,6 +6122,168 @@ function renderMiNegocio() {
     <div class="mn-nota">Se cuentan solo las visitas y toques hechos desde la app Encuentra Aquí. Datos actualizados el ${act_.getDate()} de ${MESES[act_.getMonth()].toLowerCase()} a las ${String(act_.getHours()).padStart(2, '0')}:${String(act_.getMinutes()).padStart(2, '0')}. Este link es privado: no lo comparta.</div>`;
 }
 
+// ── Miradores: opiniones y fotos de visitantes (v3) ────────────────
+// Visitante envía a opiniones_pendientes/<pin>/<id> (máx. 2 fotos comprimidas).
+// Admin aprueba en "Reporte socios" y pasa a opiniones/<pin>/<id> (lectura pública).
+// Se cargan solo al abrir la ficha. Sin opiniones aprobadas no se muestran estrellas.
+const CRITERIOS_MIRADOR = [['vista', 'Vista'], ['acceso', 'Acceso'], ['familias', 'Para familias']];
+let _opForm = null;
+function _estrellaSvg(on, tam = 14) {
+  return `<svg width="${tam}" height="${tam}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z" fill="${on ? '#C99A2E' : '#D5DADF'}"/></svg>`;
+}
+function _estrellas(n, tam) { return `<span class="op-estrellas">${[1,2,3,4,5].map(i => _estrellaSvg(i <= Math.round(n), tam)).join('')}</span>`; }
+function _promOpinion(o) { return CRITERIOS_MIRADOR.reduce((a, [k]) => a + (Number(o[k]) || 0), 0) / CRITERIOS_MIRADOR.length; }
+function _coma(n) { return n.toFixed(1).replace('.', ','); }
+
+function prepararDetalleMirador(pin) {
+  const esMirador = pin?.tipo === 'miradores';
+  const box = document.getElementById('det-opiniones');
+  ['det-calif-tit', 'stars-detalle', 'stars-info'].forEach(i => { const el = document.getElementById(i); if (el) el.style.display = esMirador ? 'none' : ''; });
+  ['det-chip-precio', 'det-chip-estado'].forEach(i => { const c = document.getElementById(i)?.closest('.info-chip'); if (c) c.style.display = esMirador ? 'none' : ''; });
+  if (!box) return;
+  box.style.display = esMirador ? '' : 'none';
+  if (!esMirador) return;
+  box.innerHTML = '<div class="op-tit">Opiniones de visitantes</div><div class="op-vacio">Cargando opiniones…</div>';
+  if (typeof firebase === 'undefined' || !firebase.apps.length) return renderOpinionesMirador(pin, {});
+  firebase.database().ref('opiniones/' + _idSeguro(pin.id)).once('value',
+    snap => { if (currentDetalleId === pin.id) renderOpinionesMirador(pin, snap.val() || {}); },
+    () => renderOpinionesMirador(pin, {}));
+}
+function renderOpinionesMirador(pin, data) {
+  const box = document.getElementById('det-opiniones');
+  const ops = Object.values(data).filter(o => o && CRITERIOS_MIRADOR.every(([k]) => o[k] >= 1 && o[k] <= 5)).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const yaEnvio = localStorage.getItem('opinion_' + pin.id);
+  const boton = yaEnvio ? '<div class="op-item-f" style="margin-top:10px;text-align:center">Ya enviaste tu opinión de este mirador. ¡Gracias!</div>'
+                        : `<button class="op-btn" onclick="abrirFormOpinion('${esc(pin.id)}')">Dejar mi opinión</button>`;
+  if (!ops.length) {
+    box.innerHTML = `<div class="op-tit">Opiniones de visitantes</div>
+      <div class="op-vacio">Aún no hay opiniones de este mirador. Si ya lo visitaste, cuéntale a otros cómo es la vista y cómo se llega.</div>${boton}`;
+    return;
+  }
+  const prom = ops.reduce((a, o) => a + _promOpinion(o), 0) / ops.length;
+  const fotos = [];
+  ops.forEach(o => (o.fotos ? Object.values(o.fotos) : []).forEach(f => { if (_FOTO_OK.test(f)) fotos.push(f); }));
+  window._opFotos = fotos;
+  const nGal = Math.min(3, fotos.length);
+  const gal = fotos.length ? `<div class="op-tit" style="font-size:15px;margin-top:14px">Fotos de la comunidad</div>
+    <div class="op-gal ${nGal === 1 ? 'una' : nGal === 2 ? 'dos' : ''}">${fotos.slice(0, 3).map((f, i) =>
+      `<div style="background-image:url('${f}')" onclick="abrirFotoFullscreen(window._opFotos[${i}])">${i === 2 && fotos.length > 3 ? `<span class="op-mas">+${fotos.length - 3}</span>` : ''}</div>`).join('')}</div>` : '';
+  const crit = CRITERIOS_MIRADOR.map(([k, t]) => {
+    const v = ops.reduce((a, o) => a + Number(o[k]), 0) / ops.length;
+    return `<div class="op-crit"><span class="op-crit-n">${t}</span><span class="op-crit-b"><i style="width:${v / 5 * 100}%"></i></span><span class="op-crit-v">${_coma(v)}</span></div>`;
+  }).join('');
+  const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const lista = ops.slice(0, 20).map(o => {
+    const d = new Date(o.ts || 0), fs = o.fotos ? Object.values(o.fotos).filter(f => _FOTO_OK.test(f)) : [];
+    return `<div class="op-item"><div class="op-item-top"><span>${esc(o.nombre || 'Visitante')}</span>${_estrellas(_promOpinion(o), 13)}</div>
+      <div class="op-item-f">${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}</div>
+      ${o.texto ? `<div class="op-item-t">${esc(o.texto)}</div>` : ''}
+      ${fs.length ? `<div class="op-item-fotos">${fs.map(f => `<img src="${f}" alt="" loading="lazy" onclick="abrirFotoFullscreen(this.src)">`).join('')}</div>` : ''}</div>`;
+  }).join('');
+  box.innerHTML = `<div class="op-tit">Opiniones de visitantes</div>
+    <div class="op-prom"><b>${_coma(prom)}</b>${_estrellas(prom, 16)}<span>según ${ops.length} ${ops.length === 1 ? 'opinión' : 'opiniones'}</span></div>
+    ${crit}${gal}${boton}<div style="margin-top:12px">${lista}</div>`;
+}
+
+function abrirFormOpinion(pinId) {
+  const pin = serviciosPins.find(s => s.id === pinId);
+  if (!pin) return;
+  _opForm = { pinId, vista: 0, acceso: 0, familias: 0, fotos: [] };
+  const ov = document.createElement('div');
+  ov.id = 'op-overlay'; ov.className = 'rs-overlay';
+  ov.onclick = e => { if (e.target === ov) cerrarFormOpinion(); };
+  ov.innerHTML = `<div class="rs-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <div style="font-weight:800;font-size:17px">Tu opinión de ${esc(pin.nombre)}</div>
+      <button onclick="cerrarFormOpinion()" aria-label="Cerrar" style="background:var(--gris-bg);border:none;border-radius:50%;width:32px;height:32px;cursor:pointer">✕</button></div>
+    <div id="op-crit-form"></div>
+    <input class="form-input" id="op-nombre" maxlength="30" placeholder="Tu nombre (opcional)" style="margin:6px 0 10px">
+    <textarea class="form-input" id="op-texto" maxlength="300" rows="3" placeholder="¿Cómo es la vista? ¿Cómo se llega? (opcional)" style="resize:none"></textarea>
+    <div style="font-size:13px;font-weight:700;margin-top:12px;color:var(--texto)">Fotos (máximo 2)</div>
+    <div class="op-fotos-sel gal-edit" id="op-fotos-sel"></div>
+    <input type="file" id="op-fotos-file" accept="image/*" multiple style="display:none" onchange="agregarFotosOpinion(event)">
+    <button class="rs-btn" style="padding:13px;font-size:15px" onclick="enviarOpinion()">Enviar opinión</button>
+    <div style="font-size:12px;color:var(--gris-texto);margin-top:8px;line-height:1.4">Revisamos cada opinión antes de publicarla. No subas fotos con personas que no quieran aparecer.</div>
+  </div>`;
+  document.body.appendChild(ov);
+  _pintarFormOpinion();
+}
+function cerrarFormOpinion() { document.getElementById('op-overlay')?.remove(); _opForm = null; }
+function _pintarFormOpinion() {
+  if (!_opForm) return;
+  document.getElementById('op-crit-form').innerHTML = CRITERIOS_MIRADOR.map(([k, t]) =>
+    `<div class="op-form-crit"><span>${t}</span><span>${[1,2,3,4,5].map(i =>
+      `<button aria-label="${t} ${i} de 5" onclick="_opForm.${k}=${i};_pintarFormOpinion()">${_estrellaSvg(i <= _opForm[k], 28)}</button>`).join('')}</span></div>`).join('');
+  document.getElementById('op-fotos-sel').innerHTML = _opForm.fotos.map((f, i) =>
+    `<div class="gal-item"><img src="${f}" alt=""><button onclick="_opForm.fotos.splice(${i},1);_pintarFormOpinion()" aria-label="Quitar">✕</button></div>`).join('') +
+    (_opForm.fotos.length < 2 ? `<button class="gal-add" onclick="document.getElementById('op-fotos-file').click()" aria-label="Agregar foto">+</button>` : '');
+}
+function _comprimirOpinion(file, cb) {
+  const r = new FileReader();
+  r.onload = ev => { const img = new Image(); img.onload = () => {
+    const out = (max, q) => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); };
+    let d = out(900, .7); if (d.length > 180000) d = out(700, .6); if (d.length > 180000) d = out(560, .55);
+    cb(d);
+  }; img.src = ev.target.result; };
+  r.readAsDataURL(file);
+}
+function agregarFotosOpinion(e) {
+  const files = [...(e.target.files || [])].slice(0, 2 - (_opForm?.fotos.length || 0));
+  e.target.value = '';
+  files.forEach(f => _comprimirOpinion(f, d => { if (_opForm && _opForm.fotos.length < 2) { _opForm.fotos.push(d); _pintarFormOpinion(); } }));
+}
+function enviarOpinion() {
+  const f = _opForm;
+  if (!f) return;
+  if (!CRITERIOS_MIRADOR.every(([k]) => f[k] >= 1)) return mostrarToast('Califica Vista, Acceso y Para familias');
+  if (typeof firebase === 'undefined' || !firebase.apps.length) return mostrarToast('Sin conexión. Intenta más tarde.');
+  const op = { vista: f.vista, acceso: f.acceso, familias: f.familias, ts: Date.now(),
+    nombre: (document.getElementById('op-nombre').value || '').trim().slice(0, 30),
+    texto: (document.getElementById('op-texto').value || '').trim().slice(0, 300) };
+  if (f.fotos.length) op.fotos = f.fotos.slice(0, 2);
+  firebase.database().ref('opiniones_pendientes/' + _idSeguro(f.pinId)).push().set(op).then(() => {
+    localStorage.setItem('opinion_' + f.pinId, '1');
+    cerrarFormOpinion();
+    sumarPuntos('resena');
+    mostrarToast('¡Gracias! Tu opinión se publicará cuando la revisemos.');
+    const pin = serviciosPins.find(s => s.id === f.pinId);
+    if (pin && currentDetalleId === pin.id) prepararDetalleMirador(pin);
+  }).catch(() => mostrarToast('No se pudo enviar. Intenta de nuevo.'));
+}
+
+// Admin: aprobar o rechazar opiniones
+function _cargarOpinionesPendientes() {
+  const cont = document.getElementById('rs-opiniones');
+  if (!cont) return;
+  firebase.database().ref('opiniones_pendientes').once('value').then(snap => {
+    const items = [];
+    Object.entries(snap.val() || {}).forEach(([pin, ops]) => Object.entries(ops || {}).forEach(([k, o]) => items.push({ pin, k, o })));
+    window._opPend = items;
+    if (!items.length) { cont.textContent = 'No hay opiniones pendientes.'; return; }
+    cont.innerHTML = items.map((it, i) => {
+      const s = serviciosPins.find(x => _idSeguro(x.id) === it.pin);
+      const fs = it.o.fotos ? Object.values(it.o.fotos) : [];
+      return `<div class="rs-item"><div class="rs-item-nombre">${esc(s ? s.nombre : it.pin)}</div>
+        <div class="rs-item-datos">${esc(it.o.nombre || 'Visitante')} · Vista ${Number(it.o.vista)} · Acceso ${Number(it.o.acceso)} · Familias ${Number(it.o.familias)}<br>${esc(it.o.texto || '(sin texto)')}</div>
+        ${fs.length ? `<div class="op-item-fotos" style="margin-bottom:8px">${fs.filter(f => _FOTO_OK.test(f)).map(f => `<img src="${f}" alt="" onclick="abrirFotoFullscreen(this.src)">`).join('')}</div>` : ''}
+        <button class="rs-btn" onclick="moderarOpinion(${i}, true)">Aprobar y publicar</button>
+        <button class="rs-btn" style="background:#fff;color:#A32D2D;border:1px solid #F3C4C4" onclick="moderarOpinion(${i}, false)">Rechazar</button></div>`;
+    }).join('');
+  }).catch(() => { cont.textContent = 'No se pudieron leer. Revisa que publicaste las reglas de Firebase.'; });
+}
+async function moderarOpinion(i, aprobar) {
+  const it = (window._opPend || [])[i];
+  if (!it) return;
+  const db = firebase.database();
+  try {
+    if (aprobar) await db.ref(`opiniones/${it.pin}/${it.k}`).set(it.o);
+    await db.ref(`opiniones_pendientes/${it.pin}/${it.k}`).remove();
+    mostrarToast(aprobar ? 'Opinión publicada' : 'Opinión rechazada');
+    _cargarOpinionesPendientes();
+  } catch (e) { mostrarToast('No se pudo guardar. Revisa las reglas de Firebase.'); }
+}
+
 function abrirReporteSocios() {
   const socios = serviciosPins.filter(s => socioActivo(s));
   const mes = _mesActual();
@@ -6101,12 +6297,15 @@ function abrirReporteSocios() {
       <div style="font-weight:800;font-size:16px">📊 Reporte de socios · ${mes}</div>
       <button onclick="cerrarReporteSocios()" style="background:var(--gris-bg);border:none;border-radius:50%;width:32px;height:32px;cursor:pointer">✕</button>
     </div>
+    <div class="rs-sub">Opiniones por aprobar</div>
+    <div id="rs-opiniones">Cargando…</div>
     <div class="rs-sub">📝 Solicitudes por pagar</div>
     <div id="rs-solicitudes">Cargando…</div>
     <div class="rs-sub">⭐ Socios activos</div>
     <div id="rs-lista">${socios.length ? 'Cargando métricas…' : 'Aún no hay socios activos. Asigna un plan desde "Editar servicio".'}</div>
   </div>`;
   document.body.appendChild(overlay);
+  _cargarOpinionesPendientes();
   _cargarSolicitudesSocios();
   if (!socios.length) return;
 
