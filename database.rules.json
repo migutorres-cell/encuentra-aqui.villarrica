@@ -41,6 +41,14 @@
       }
     },
 
+    "fotos_socios": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'",
+        "$n": { ".validate": "newData.isString() && newData.val().length <= 300000 && newData.val().matches(/^data:image\\/(jpeg|png|webp);base64,/)" }
+      }
+    },
+
     "metricas_socios": {
       ".read": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'",
       "$id": {

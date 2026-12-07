@@ -255,6 +255,32 @@
   body.dark .ev-ver-todos { background: #2A2A2A; }
   .evp { position: fixed; inset: 0; z-index: 1001; background: #fff; display: none; flex-direction: column; max-width: 430px; margin: 0 auto; }
   .evp.show { display: flex; }
+  .hosp-mapa { margin-left: auto; border: 1px solid var(--gris-borde); background: #fff; color: var(--texto); border-radius: 999px; padding: 7px 13px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+  .hosp-card { position: relative; background: #fff; border-radius: 18px; overflow: hidden; margin-bottom: 18px; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 18px rgba(31,78,121,.08); }
+  body.dark .hosp-card { background: #1E1E1E; }
+  .hosp-fotos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; height: 210px; background: #ECE7F3; }
+  .hosp-fotos::-webkit-scrollbar { display: none; }
+  .hosp-fotos img { flex: none; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; }
+  .hosp-sinfoto { width: 100%; display: flex; align-items: center; justify-content: center; }
+  .hosp-cont { position: absolute; left: 12px; top: 176px; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .hosp-cor { position: absolute; right: 12px; top: 12px; width: 38px; height: 38px; border-radius: 50%; border: none; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+  .hosp-cor svg path { fill: none; stroke: #1B1F23; }
+  .hosp-cor.on svg path { fill: #B5172F; stroke: #B5172F; }
+  .hosp-etq { position: absolute; left: 12px; top: 12px; background: #C99A2E; color: #fff; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 6px; }
+  .hosp-info { padding: 12px 14px 4px; cursor: pointer; }
+  .hosp-tipo { font-size: 12.5px; color: var(--gris-texto); }
+  .hosp-nom { font-size: 18px; font-weight: 800; color: var(--texto); margin: 2px 0 4px; line-height: 1.2; }
+  .hosp-dist { font-size: 13px; color: var(--texto); }
+  .hosp-precio { font-size: 14px; color: var(--texto); margin-top: 6px; }
+  .hosp-btns { display: flex; gap: 8px; padding: 10px 14px 14px; }
+  .hosp-btns button { flex: 1; padding: 10px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; border: 1px solid var(--gris-borde); background: #fff; color: var(--texto); }
+  .hosp-btns .hosp-wa { background: #1F8F4E; border-color: #1F8F4E; color: #fff; }
+  .hosp-vacio { text-align: center; color: var(--gris-texto); font-size: 14px; padding: 40px 10px; }
+  .gal-edit { display: flex; flex-wrap: wrap; gap: 8px; }
+  .gal-edit .gal-item { position: relative; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; }
+  .gal-edit .gal-item img { width: 100%; height: 100%; object-fit: cover; }
+  .gal-edit .gal-item button { position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border-radius: 50%; border: none; background: rgba(0,0,0,.65); color: #fff; font-size: 12px; line-height: 20px; padding: 0; cursor: pointer; }
+  .gal-edit .gal-add { width: 64px; height: 64px; border-radius: 8px; border: 1.5px dashed var(--gris-borde); background: #fff; font-size: 26px; color: var(--gris-texto); cursor: pointer; }
   body.dark .evp { background: #121212; }
   .evp-head { display: flex; align-items: center; gap: 8px; padding: 16px 12px 6px; }
   .evp-atras { border: none; background: transparent; color: var(--texto); padding: 6px; cursor: pointer; display: flex; }
@@ -1926,6 +1952,14 @@
 
 
 <!-- PANTALLA EVENTOS EN LA ZONA (completa) -->
+<div id="hosp-pantalla" class="evp">
+  <div class="evp-head"><button class="evp-atras" onclick="cerrarPantallaHospedaje()" aria-label="Volver">
+    <svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="evp-tit">Hospedaje</div>
+    <button class="hosp-mapa" onclick="cerrarPantallaHospedaje();aplicarFiltroMapa('hospedaje');irPantalla('mapa');avisarFiltro('hospedaje')">Ver en el mapa</button></div>
+  <div class="evp-chips" id="hosp-chips"></div>
+  <div class="evp-cuerpo" id="hosp-cuerpo"></div>
+</div>
 <div id="eventos-pantalla" class="evp">
   <div class="evp-head"><button class="evp-atras" onclick="cerrarPantallaEventos()" aria-label="Volver">
     <svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -2404,13 +2438,19 @@
     <!-- SOCIO FUNDADOR (plan pagado) -->
     <div style="font-size:12px;font-weight:600;color:var(--gris-texto);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Plan de socio</div>
     <div style="display:flex;gap:8px;margin-bottom:16px">
-      <select class="form-input" id="edit-socio-plan" style="flex:1.3">
+      <select class="form-input" id="edit-socio-plan" style="flex:1.3" onchange="pintarGaleriaEdit()">
         <option value="">Sin plan</option>
         <option value="basico">Socio Fundador</option>
         <option value="destacada">Zona Destacada</option>
         <option value="exclusiva">Zona Destacada Exclusiva</option>
       </select>
       <input type="date" class="form-input" id="edit-socio-hasta" title="Vigente hasta" style="flex:1" />
+    </div>
+    <div id="edit-galeria-bloque" style="display:none;margin-bottom:16px">
+      <div style="font-size:12px;font-weight:600;color:var(--gris-texto);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Fotos extra de instalaciones</div>
+      <div id="edit-galeria-cupo" style="font-size:12px;color:var(--gris-texto);margin-bottom:8px"></div>
+      <div class="gal-edit" id="edit-galeria"></div>
+      <input type="file" id="edit-galeria-file" accept="image/*" multiple style="display:none" onchange="agregarFotosGaleria(event)" />
     </div>
 
     <!-- WHATSAPP (opcional, para hospedajes u otros con reserva) -->
@@ -3522,6 +3562,7 @@ function irPantalla(nombre) {
 
 function irCategoria(cat) {
   if (cat === 'estacionamiento') cat = 'parking';
+  if (cat === 'hospedaje') return abrirPantallaHospedaje();
   aplicarFiltroMapa(cat);
   irPantalla('mapa');
   avisarFiltro(cat);
@@ -4210,6 +4251,136 @@ function renderEventos() {
 
 // ── Pantalla completa de eventos: filtros por fecha, destacado y próximos ──
 let _evpFiltro = 'todos';
+// ── Hospedaje: tarjetas con fotos de instalaciones (v3) ─────────────
+// Fotos extra de socios en fotos_socios/<id> (nodo aparte para no hacer pesada la carga del mapa).
+// Fotos en total por plan, contando la foto principal: Fundador 1, Destacada 5, Exclusiva 10.
+const FOTOS_POR_PLAN = { basico: 1, destacada: 5, exclusiva: 10 };
+let fotosSociosCache = null, _hospFiltro = 'todos', galeriaEdit = null, _galeriaEditId = null;
+const _FOTO_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
+
+function _listaFotos(v) { return (v ? Object.values(v) : []).filter(x => typeof x === 'string' && _FOTO_OK.test(x)); }
+function cargarFotosSocios(cb) {
+  if (fotosSociosCache) return cb(fotosSociosCache);
+  if (typeof firebase === 'undefined' || !firebase.apps.length) { fotosSociosCache = {}; return cb({}); }
+  firebase.database().ref('fotos_socios').once('value',
+    snap => { fotosSociosCache = snap.val() || {}; cb(fotosSociosCache); },
+    () => { fotosSociosCache = {}; cb({}); });
+}
+function fotosHospedaje(s) {
+  const plan = socioActivo(s) && !s.bloqueado ? s.socio : null;
+  const max = plan ? FOTOS_POR_PLAN[plan] || 1 : 1;
+  const fotos = [];
+  if (s.foto && _FOTO_OK.test(s.foto)) fotos.push(s.foto);
+  if (plan) fotos.push(..._listaFotos((fotosSociosCache || {})[_idSeguro(s.id)]));
+  return fotos.slice(0, max);
+}
+function _hospGuardados() { try { return JSON.parse(localStorage.getItem('hospGuardados') || '[]'); } catch (e) { return []; } }
+function toggleGuardarHosp(id, btn) {
+  let g = _hospGuardados();
+  g = g.includes(id) ? g.filter(x => x !== id) : g.concat(id);
+  localStorage.setItem('hospGuardados', JSON.stringify(g));
+  btn.classList.toggle('on', g.includes(id));
+  if (_hospFiltro === 'guardados') renderPantallaHospedaje();
+}
+function _subtipoHosp(s) { return String((s.subtipos || [])[0] || '').replace(/^[^\p{L}]+/u, '').trim(); }
+function abrirPantallaHospedaje() {
+  _hospFiltro = 'todos';
+  document.getElementById('hosp-pantalla').classList.add('show');
+  renderPantallaHospedaje();
+  cargarFotosSocios(() => renderPantallaHospedaje());
+}
+function cerrarPantallaHospedaje() { document.getElementById('hosp-pantalla').classList.remove('show'); }
+function verHospedaje(id) { cerrarPantallaHospedaje(); verDetalle(id); }
+function _hospContador(el) {
+  const n = el.children.length, i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+  const c = el.parentNode.querySelector('.hosp-cont');
+  if (c) c.textContent = `${Math.min(n, i + 1)} / ${n}`;
+}
+function renderPantallaHospedaje() {
+  const todos = serviciosPins.filter(s => s.tipo === 'hospedaje' && !s.bloqueado);
+  const subt = [...new Set(todos.map(_subtipoHosp).filter(Boolean))].slice(0, 5);
+  const guard = _hospGuardados();
+  const chips = [['todos', 'Todos'], ...subt.map(t => [t, t]), ['guardados', 'Guardados']];
+  document.getElementById('hosp-chips').innerHTML = chips.map(([k, t]) =>
+    `<button class="chip-ev ${k === _hospFiltro ? 'on' : ''}" onclick="_hospFiltro=this.dataset.k;renderPantallaHospedaje()" data-k="${esc(k)}">${esc(t)}</button>`).join('');
+  let lista = todos;
+  if (_hospFiltro === 'guardados') lista = todos.filter(s => guard.includes(s.id));
+  else if (_hospFiltro !== 'todos') lista = todos.filter(s => _subtipoHosp(s) === _hospFiltro);
+  const lat = parseFloat(localStorage.getItem('userLat')), lng = parseFloat(localStorage.getItem('userLng'));
+  const rango = s => ({ exclusiva: 0, destacada: 1 })[socioActivo(s) ? s.socio : ''] ?? 2;
+  const dist = s => (lat && lng && isFinite(parseFloat(s.lat)) && isFinite(parseFloat(s.lng))) ? distanciaKm(lat, lng, parseFloat(s.lat), parseFloat(s.lng)) : 9999;
+  lista = lista.slice().sort((a, b) => rango(a) - rango(b) || dist(a) - dist(b) || String(a.nombre).localeCompare(b.nombre));
+  const cuerpo = document.getElementById('hosp-cuerpo');
+  if (!lista.length) {
+    cuerpo.innerHTML = `<div class="hosp-vacio">${_hospFiltro === 'guardados' ? 'Aún no guardas ningún hospedaje. Toca el corazón de uno para tenerlo aquí.' : 'Todavía no hay hospedajes en esta zona.'}</div>`;
+    return;
+  }
+  cuerpo.innerHTML = lista.map(s => {
+    const id = esc(s.id), fotos = fotosHospedaje(s);
+    const galeria = fotos.length
+      ? `<div class="hosp-fotos" onscroll="_hospContador(this)" onclick="verHospedaje('${id}')">${fotos.map(f => `<img src="${f}" alt="" loading="lazy">`).join('')}</div>`
+      : `<div class="hosp-fotos" onclick="verHospedaje('${id}')"><div class="hosp-sinfoto">${tile3dHtml('hospedaje', 76)}</div></div>`;
+    const km = dist(s), d = km === 9999 ? '' : (km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(1).replace('.', ',') + ' km');
+    const tipo = [_subtipoHosp(s), s.ciudad].filter(Boolean).map(esc).join(' · ');
+    const precio = /\d/.test(s.precio || '') ? `<div class="hosp-precio">Desde <b>${esc(String(s.precio).replace(/^\s*desde\s*/i, ''))}</b></div>` : '';
+    const plan = esDestacado(s) ? `<div class="hosp-etq">${s.socio === 'exclusiva' ? 'Exclusivo' : 'Destacado'}</div>` : '';
+    return `<div class="hosp-card">${galeria}
+      ${fotos.length > 1 ? `<div class="hosp-cont">1 / ${fotos.length}</div>` : ''}${plan}
+      <button class="hosp-cor ${guard.includes(s.id) ? 'on' : ''}" aria-label="Guardar" onclick="toggleGuardarHosp('${id}', this)">
+        <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" stroke-width="2" stroke-linejoin="round"/></svg></button>
+      <div class="hosp-info" onclick="verHospedaje('${id}')">
+        ${tipo ? `<div class="hosp-tipo">${tipo}</div>` : ''}
+        <div class="hosp-nom">${esc(s.nombre)}</div>
+        ${d ? `<div class="hosp-dist">A ${d} de ti</div>` : ''}${precio}
+      </div>
+      <div class="hosp-btns"><button onclick="verHospedaje('${id}')">Ver ficha</button>
+        ${s.whatsapp ? `<button class="hosp-wa" onclick="abrirWhatsappServicio('${id}')">WhatsApp</button>` : ''}</div>
+    </div>`;
+  }).join('');
+}
+
+// Admin: fotos extra del socio (modal Editar)
+function cargarGaleriaEdit(id) {
+  galeriaEdit = null; _galeriaEditId = id;
+  pintarGaleriaEdit();
+  if (typeof firebase === 'undefined' || !firebase.apps.length) { galeriaEdit = []; return pintarGaleriaEdit(); }
+  firebase.database().ref('fotos_socios/' + _idSeguro(id)).once('value', snap => {
+    if (_galeriaEditId !== id) return;
+    galeriaEdit = _listaFotos(snap.val());
+    pintarGaleriaEdit();
+  }, () => { galeriaEdit = []; pintarGaleriaEdit(); });
+}
+function _cupoGaleria() { return Math.max(0, (FOTOS_POR_PLAN[document.getElementById('edit-socio-plan').value] || 1) - 1); }
+function pintarGaleriaEdit() {
+  const bloque = document.getElementById('edit-galeria-bloque');
+  if (!bloque) return;
+  const plan = document.getElementById('edit-socio-plan').value;
+  bloque.style.display = PLANES_SOCIO[plan] ? '' : 'none';
+  const cupo = _cupoGaleria(), cont = document.getElementById('edit-galeria');
+  const lbl = document.getElementById('edit-galeria-cupo');
+  if (galeriaEdit === null) { lbl.textContent = 'Cargando fotos…'; cont.innerHTML = ''; return; }
+  lbl.textContent = cupo
+    ? `${galeriaEdit.length} de ${cupo} fotos extra (el plan permite ${cupo + 1} en total, contando la foto principal).`
+    : 'El plan Socio Fundador incluye solo la foto principal.';
+  cont.innerHTML = galeriaEdit.map((f, i) =>
+    `<div class="gal-item" style="${i >= cupo ? 'opacity:.35' : ''}"><img src="${f}" alt=""><button onclick="galeriaEdit.splice(${i},1);pintarGaleriaEdit()" aria-label="Quitar">✕</button></div>`).join('') +
+    (galeriaEdit.length < cupo ? `<button class="gal-add" onclick="document.getElementById('edit-galeria-file').click()" aria-label="Agregar foto">+</button>` : '');
+}
+function agregarFotosGaleria(e) {
+  const files = [...(e.target.files || [])].slice(0, Math.max(0, _cupoGaleria() - (galeriaEdit || []).length));
+  e.target.value = '';
+  files.forEach(file => comprimirFoto(file, data => {
+    if (galeriaEdit && galeriaEdit.length < _cupoGaleria()) { galeriaEdit.push(data); pintarGaleriaEdit(); }
+  }));
+}
+function guardarGaleriaEdit(s) {
+  if (galeriaEdit === null || typeof firebase === 'undefined' || !firebase.apps.length) return;
+  const fotos = s.socio ? galeriaEdit.slice(0, Math.max(0, (FOTOS_POR_PLAN[s.socio] || 1) - 1)) : galeriaEdit;
+  const ref = firebase.database().ref('fotos_socios/' + _idSeguro(s.id));
+  fotos.length ? ref.set(fotos) : ref.remove();
+  if (fotosSociosCache) fotosSociosCache[_idSeguro(s.id)] = fotos;
+}
+
 function abrirPantallaEventos() {
   _evpFiltro = 'todos';
   renderPantallaEventos();
@@ -5965,6 +6136,7 @@ function abrirEditarPin(s, marker) {
   document.getElementById('edit-whatsapp-input').value = s.whatsapp || '';
   document.getElementById('edit-socio-plan').value = PLANES_SOCIO[s.socio] ? s.socio : '';
   document.getElementById('edit-socio-hasta').value = s.socio_hasta || FIN_TEMPORADA;
+  cargarGaleriaEdit(s.id);
 
   // Foto
   const img = document.getElementById('edit-foto-img');
@@ -6073,6 +6245,7 @@ function guardarEditPin() {
   };
 
   if (dbRef) dbRef.child(pinEditando.s.id).set(pinSinCamposInternos(pinEditando.s));
+  guardarGaleriaEdit(pinEditando.s);
   cerrarEditarPin();
   mostrarToast('✅ Servicio actualizado');
 }
