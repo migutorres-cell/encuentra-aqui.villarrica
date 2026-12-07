@@ -1775,7 +1775,7 @@
 <div id="nivel-up-overlay" class="nivel-up-overlay">
   <div class="nivel-up-ico" id="nivel-up-ico">🌋</div>
   <div class="nivel-up-titulo">¡Subiste de nivel!</div>
-  <div class="nivel-up-nombre" id="nivel-up-nombre">Local Pro</div>
+  <div class="nivel-up-nombre" id="nivel-up-nombre">Experto local</div>
   <button class="nivel-up-btn" onclick="cerrarNivelUp()">¡Weena! 🎉</button>
 </div>
 
@@ -2832,7 +2832,6 @@
   <div class="puntos-info">
     <div class="puntos-titulo" data-i18n="como_ganar">¿Cómo ganar puntos?</div>
     <div class="puntos-item"><span class="puntos-accion">➕ Agregar un servicio</span><span class="puntos-valor">+50 pts</span></div>
-    <div class="puntos-item"><span class="puntos-accion">✅ Servicio verificado</span><span class="puntos-valor">+30 pts</span></div>
     <div class="puntos-item"><span class="puntos-accion">⭐ Dejar una reseña</span><span class="puntos-valor">+10 pts</span></div>
     <div class="puntos-item"><span class="puntos-accion">📸 Agregar foto</span><span class="puntos-valor">+15 pts</span></div>
     <div class="puntos-item"><span class="puntos-accion">👍 Tu lugar fue útil</span><span class="puntos-valor">+5 pts</span></div>
@@ -2895,7 +2894,7 @@
 <div id="badge-up-overlay" class="nivel-up-overlay" onclick="cerrarBadgeUp()">
   <div class="nivel-up-ico" id="badge-up-ico">🏅</div>
   <div class="nivel-up-titulo">¡Nueva insignia desbloqueada!</div>
-  <div class="nivel-up-nombre" id="badge-up-nombre">Top Mapper</div>
+  <div class="nivel-up-nombre" id="badge-up-nombre">Gran cartógrafo</div>
   <div style="font-size:13px;color:rgba(255,255,255,0.75);margin-bottom:20px" id="badge-up-desc">10 lugares agregados</div>
   <button class="nivel-up-btn" onclick="cerrarBadgeUp()">¡Genial! 🎉</button>
 </div>
@@ -3074,11 +3073,11 @@ const CIUDAD_ACTIVA = {
 const PUNTOS = { agregar: 50, verificado: 30, resena: 10, foto: 15, util: 5, aventura: 20, gastro: 15 };
 
 const NIVELES = [
-  { nombre: 'Rookie',                       ico: '🌱', min: 0    },
+  { nombre: 'Principiante',                 ico: '🌱', min: 0    },
   { nombre: 'Curioso',                      ico: '👀', min: 50   },
-  { nombre: 'Cacha la ciudad',              ico: '🗺️', min: 100  },
+  { nombre: 'Conoce la ciudad',             ico: '🗺️', min: 100  },
   { nombre: 'Conoce de memoria',            ico: '🧠', min: 250  },
-  { nombre: 'Local Pro',                    ico: '🏆', min: 500  },
+  { nombre: 'Experto local',                ico: '🏆', min: 500  },
   { nombre: 'Guardián urbano',              ico: '🛡️', min: 750  },
   { nombre: 'Leyenda ' + CIUDAD_ACTIVA.nombre, ico: CIUDAD_ACTIVA.emoji, min: 1000 },
   { nombre: 'Maestro explorador',           ico: '🔭', min: 1500 },
@@ -3090,12 +3089,12 @@ const NIVELES = [
 const INSIGNIAS = [
   { id: 'primer_punto',   ico: '📍', nombre: 'Primer punto',    desc: 'Agregaste tu primer lugar',         check: p => p.agregados >= 1 },
   { id: 'cinco_puntos',   ico: '🗺️', nombre: 'Cartógrafo',      desc: '5 lugares agregados',               check: p => p.agregados >= 5 },
-  { id: 'diez_puntos',    ico: '🏅', nombre: 'Top Mapper',      desc: '10 lugares agregados',              check: p => p.agregados >= 10 },
+  { id: 'diez_puntos',    ico: '🏅', nombre: 'Gran cartógrafo',      desc: '10 lugares agregados',              check: p => p.agregados >= 10 },
   { id: 'primera_resena', ico: '⭐', nombre: 'Crítico',         desc: 'Dejaste tu primera reseña',         check: p => p.resenas >= 1 },
   { id: 'cinco_resenas',  ico: '💬', nombre: 'Comentarista',    desc: '5 reseñas escritas',                check: p => p.resenas >= 5 },
-  { id: 'nivel2',         ico: '🗺️', nombre: 'Explorador',      desc: 'Llegaste a "Cacha la ciudad"',      check: p => p.pts >= 100 },
+  { id: 'nivel2',         ico: '🗺️', nombre: 'Explorador',      desc: 'Llegaste a "Conoce la ciudad"',      check: p => p.pts >= 100 },
   { id: 'nivel3',         ico: '🧠', nombre: 'Conocedor',       desc: 'Llegaste a "Conoce de memoria"',    check: p => p.pts >= 250 },
-  { id: 'nivel4',         ico: '🏆', nombre: 'Pro local',       desc: 'Llegaste a "Local Pro"',            check: p => p.pts >= 500 },
+  { id: 'nivel4',         ico: '🏆', nombre: 'Experto local',   desc: 'Llegaste a "Experto local"',            check: p => p.pts >= 500 },
   { id: 'nivel5',         ico: '👑', nombre: 'Ícono regional',  desc: 'Llegaste a "Ícono de la región"',   check: p => p.pts >= 5000 },
   { id: 'mirador_3',      ico: '🏞️', nombre: 'Escalador',       desc: 'Agregaste 3 miradores',             check: p => (p.tiposAgregados?.miradores||0) >= 3 },
   { id: 'bano_3',         ico: '🚻', nombre: 'Sanitarista',     desc: 'Agregaste 3 baños públicos',        check: p => (p.tiposAgregados?.baños||0) >= 3 },
@@ -3128,8 +3127,8 @@ let miPerfil = JSON.parse(localStorage.getItem('miPerfil') || 'null') || {
 };
 
 function guardarDatos() {
-  localStorage.setItem('rankingData', JSON.stringify(rankingData));
   localStorage.setItem('miPerfil', JSON.stringify(miPerfil));
+  if (typeof publicarMiRanking === 'function') clearTimeout(guardarDatos._t), guardarDatos._t = setTimeout(publicarMiRanking, 1500);
 }
 
 function sumarPuntos(tipo) {
@@ -3150,15 +3149,15 @@ function sumarPuntos(tipo) {
 
 function actualizarPerfil() {
   const nivel = getNivel(miPerfil.pts);
-  document.getElementById('perfil-nombre-txt').textContent = miPerfil.nombre;
+  document.getElementById('perfil-nombre-txt').textContent = avatarNombre || miPerfil.nombre;
   document.getElementById('perfil-nivel-txt').textContent = nivel.ico + ' ' + nivel.nombre;
   document.getElementById('stat-agregados').textContent = miPerfil.agregados;
   document.getElementById('stat-resenas').textContent = miPerfil.resenas;
   document.getElementById('stat-puntos').textContent = miPerfil.pts;
   document.getElementById('desc-mis-puntos').textContent = miPerfil.agregados + ' lugar' + (miPerfil.agregados !== 1 ? 'es' : '') + ' publicado' + (miPerfil.agregados !== 1 ? 's' : '');
   document.getElementById('desc-mis-resenas').textContent = miPerfil.resenas + ' reseña' + (miPerfil.resenas !== 1 ? 's' : '') + ' escrita' + (miPerfil.resenas !== 1 ? 's' : '');
-  const todos = [...rankingData, miPerfil].sort((a, b) => b.pts - a.pts);
-  const pos = todos.findIndex(u => u.id === 'yo') + 1;
+  const todos = [...rankingData.filter(u => u.id !== 'yo'), miPerfil].sort((a, b) => b.pts - a.pts);
+  const pos = todos.indexOf(miPerfil) + 1;
   const hayOtros = rankingData.some(u => u.id !== 'yo');
   document.getElementById('perfil-rango-txt').textContent = !hayOtros ? '📊 ' + miPerfil.pts + ' puntos' : pos <= 10 ? '🏆 #' + pos + ' en el ranking' : '📊 Posición #' + pos;
   document.getElementById('ranking-yo-pts').textContent = miPerfil.pts + ' pts';
@@ -3166,34 +3165,82 @@ function actualizarPerfil() {
   renderInsignias();
 }
 
+// Avatar del ranking: la imagen del avatar elegido (Fotógrafo, Pudú...), nunca letras
+function _avatarRankingHtml(avId) {
+  const av = AVATARES.find(a => a.id === avId);
+  return `<div class="ranking-avatar" style="overflow:hidden;background:none">${av ? _caraFace(av, 40) : '<span style="font-size:20px">👤</span>'}</div>`;
+}
+
 function renderRanking() {
-  // Incluye al usuario real junto a los demás — filtra duplicado si ya estaba
+  // Ranking compartido (Firebase /ranking) + tu propio puntaje, que siempre está al día
   const sinYo = rankingData.filter(u => u.id !== 'yo');
-  const todos  = [...sinYo, miPerfil].sort((a, b) => b.pts - a.pts).slice(0, 10);
+  const yo = { ...miPerfil, nombre: avatarNombre || 'Tú', avatarId: avatarSelId };
+  const todos = [...sinYo, yo].sort((a, b) => b.pts - a.pts);
+  const top = todos.slice(0, 30);
+  if (!top.includes(yo)) top.push(yo);
   const lista  = document.getElementById('ranking-lista');
   const medallas = ['🥇', '🥈', '🥉'];
-  const aviso = sinYo.length ? '' : `<div style="padding:12px 16px;font-size:12px;color:var(--gris-texto);line-height:1.5">Por ahora el ranking muestra solo tus puntos. Cuando más exploradores se sumen, aquí verás a los demás.</div>`;
-  lista.innerHTML = aviso + todos.map((u, i) => {
-    const esYo = u.id === 'yo';
+  const aviso = sinYo.length ? '' : `<div style="padding:12px 16px;font-size:12px;color:var(--gris-texto);line-height:1.5">Aún no hay otros exploradores en el ranking. Cuando más personas sumen puntos, aparecerán aquí.</div>`;
+  lista.innerHTML = aviso + top.map(u => {
+    const i = todos.indexOf(u);
+    const esYo = u === yo;
     const cls  = esYo ? 'yo' : i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
     const pos  = medallas[i] || (i + 1);
     const nv   = getNivel(u.pts);
-    const avatarHTML = esYo
-      ? `<div class="ranking-avatar" style="font-size:20px">${u.avatar || '👤'}</div>`
-      : `<div class="ranking-avatar" style="font-size:20px">${u.avatar || '👤'}</div>`;
+    const ag   = Number(u.agregados) || 0;
     return `<div class="ranking-item ${cls}">
-      <div class="ranking-pos">${esYo ? '👤' : pos}</div>
-      ${avatarHTML}
+      <div class="ranking-pos">${pos}</div>
+      ${_avatarRankingHtml(u.avatarId)}
       <div class="ranking-info">
         <div class="ranking-nombre">${esc(u.nombre)}${esYo ? ' <span style="font-size:10px;background:var(--verde);color:white;padding:2px 6px;border-radius:10px;font-weight:700">Tú</span>' : ''}</div>
-        <div class="ranking-nivel">${nv.ico} ${nv.nombre} · ${u.agregados} lugares</div>
+        <div class="ranking-nivel">${nv.ico} ${esc(nv.nombre)} · ${ag} lugar${ag === 1 ? '' : 'es'}</div>
       </div>
       <div>
-        <div class="ranking-puntos">${u.pts}</div>
+        <div class="ranking-puntos">${Number(u.pts) || 0}</div>
         <div class="ranking-pts-lbl">puntos</div>
       </div>
     </div>`;
   }).join('');
+}
+
+// ── RANKING COMPARTIDO ─────────────────────────────────────
+// Cada teléfono entra con una sesión anónima de Firebase (sin cuenta ni datos
+// personales) y solo puede escribir su propia fila en /ranking/<uid>.
+let rankingUid = null, rankingPublicado = null;
+function _esSesionAdmin() {
+  try { const u = firebase.auth().currentUser; return !!(u && !u.isAnonymous); } catch(e) { return false; }
+}
+function iniciarRankingCompartido() {
+  let auth;
+  try { auth = firebase.auth(); } catch(e) { return; }
+  auth.onAuthStateChanged(u => {
+    if (!u) { if (auth.signInAnonymously) auth.signInAnonymously().catch(() => {}); return; }
+    rankingUid = u.uid;
+    firebase.database().ref('ranking/' + u.uid).once('value').then(sn => {
+      rankingPublicado = sn.val();
+      publicarMiRanking();
+    }).catch(() => {});
+  });
+  try {
+    firebase.database().ref('ranking').orderByChild('pts').limitToLast(100).on('value', snap => {
+      const data = snap.val() || {};
+      rankingData = Object.entries(data)
+        .filter(([uid]) => uid !== rankingUid)
+        .map(([uid, u]) => ({ id: uid, nombre: String(u.nombre || 'Explorador'), avatarId: u.avatar, pts: Number(u.pts) || 0, agregados: Number(u.agregados) || 0 }));
+      renderRanking(); actualizarPerfil();
+    }, () => {});
+  } catch(e) {}
+}
+// Sube tu nombre, avatar y puntos. Solo si elegiste un nombre (en el ranking no hay anónimos).
+function publicarMiRanking() {
+  if (!rankingUid || !avatarNombre) return;
+  const previo = Number(rankingPublicado?.pts) || 0;
+  const pts = Math.min(miPerfil.pts, previo + 100); // las reglas aceptan subir de a 100 como máximo
+  const fila = { nombre: avatarNombre.slice(0, 24), avatar: avatarSelId, pts, agregados: Number(miPerfil.agregados) || 0, ts: Date.now() };
+  firebase.database().ref('ranking/' + rankingUid).set(fila).then(() => {
+    rankingPublicado = fila;
+    if (pts < miPerfil.pts) setTimeout(publicarMiRanking, 500);
+  }).catch(() => {});
 }
 
 function renderInsignias() {
@@ -3375,7 +3422,7 @@ function mostrarNivelUp(nivel) {
   document.getElementById('nivel-up-ico').textContent = nivel.ico;
   document.getElementById('nivel-up-nombre').textContent = nivel.nombre;
   document.getElementById('nivel-up-overlay').classList.add('show');
-  agregarNotif('nivel', nivel.ico, `¡Subiste al nivel <b>${nivel.nombre}</b>! Sigue colaborando po.`);
+  agregarNotif('nivel', nivel.ico, `¡Subiste al nivel <b>${nivel.nombre}</b>! Sigue colaborando.`);
 }
 
 function cerrarNivelUp() {
@@ -3936,7 +3983,7 @@ function previewFotoAgregar(e) {
 
 function publicarServicio() {
   const nombre = document.getElementById('agr-nombre')?.value?.trim();
-  if (!nombre) { mostrarToast('Escribe el nombre del lugar po'); return; }
+  if (!nombre) { mostrarToast('Escribe el nombre del lugar'); return; }
   // Nunca usar una ubicación guardada de antes: puede ser de otro lugar
   const lat = agrLat, lng = agrLng;
   if (!lat || !lng) { mostrarToast('Marca la ubicación: usa tu GPS o márcala en el mapa'); return; }
@@ -4282,7 +4329,7 @@ function pedirUbicacion() {
       if (mapaLeaflet) mapaLeaflet.setView([lat, lng], 15);
       actualizarCiudadUsuario(lat, lng);
     },
-    () => mostrarToast('📍 Activa el GPS para ver servicios cerca tuyo'),
+    () => mostrarToast('📍 Activa el GPS para ver servicios cerca de ti'),
     { enableHighAccuracy: true, timeout: 10000 }
   );
 }
@@ -4967,6 +5014,7 @@ try {
   dbGastroRef   = firebase.database().ref('puntos_gastro');
   dbTipRef     = firebase.database().ref('tip_del_dia');
   dbVolcanRef  = firebase.database().ref('estado_volcan');
+  setTimeout(iniciarRankingCompartido, 0);
 } catch(e) { console.warn('Firebase no disponible:', e); }
 
 // ── MAPA LEAFLET ──────────────────────────────────────────
@@ -6270,7 +6318,7 @@ function previewFotoNuevoPin(e) {
 
 function confirmarNuevoPin() {
   const nombre = document.getElementById('pin-nombre-input').value.trim();
-  if (!nombre) { mostrarToast('Escribe el nombre del lugar po'); return; }
+  if (!nombre) { mostrarToast('Escribe el nombre del lugar'); return; }
   const lagoNuevo = puntoEnLago(pinTempLat, pinTempLng);
   if (lagoNuevo && !confirm('🌊 Este punto quedó dentro del ' + lagoNuevo + '.\n¿Seguro que está ahí? Toca "Cancelar" para elegir otro lugar en el mapa.')) return;
   const fotoImg = document.getElementById('pin-foto-img');
@@ -6302,7 +6350,7 @@ function pedirPinAdmin() {
     renderEventos();
     return;
   }
-  try { if (firebase.auth().currentUser) { verificarPinAdmin(); return; } } catch(e) {}
+  if (_esSesionAdmin()) { verificarPinAdmin(); return; }
   document.getElementById('admin-pin-input').value = '';
   document.getElementById('modal-admin-pin').classList.add('show');
   setTimeout(() => document.getElementById('admin-pin-input').focus(), 300);
@@ -6314,7 +6362,7 @@ async function verificarPinAdmin() {
   let ok = false;
   try {
     // Si ya hay sesión admin abierta en este teléfono, no pide la clave de nuevo
-    if (!firebase.auth().currentUser) await firebase.auth().signInWithEmailAndPassword(email, clave);
+    if (!_esSesionAdmin()) await firebase.auth().signInWithEmailAndPassword(email, clave);
     ok = true;
   } catch(e) { console.warn('Login admin falló:', e && e.code); }
   if (ok) {
@@ -7895,7 +7943,7 @@ function abrirFormNuevoPunto(tipo) {
 async function verificarPinNuevoPunto() {
   let ok = false;
   try {
-    if (firebase.auth().currentUser) ok = true;
+    if (_esSesionAdmin()) ok = true;
     else {
       const email = (document.getElementById('nuevo-punto-email').value || '').trim();
       const clave = document.getElementById('nuevo-punto-pin').value;
