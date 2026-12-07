@@ -161,7 +161,7 @@
 
   /* HEADER INICIO CON IMAGEN */
   #screen-inicio .header {
-    background-image: url('volcan_villarrica.jpg');
+    background-image: url('pucon.jpg');
     background-size: cover;
     background-position: center 40%;
     background-repeat: no-repeat;
@@ -182,6 +182,20 @@
   #screen-inicio .barra-busqueda input { color: white; }
   #screen-inicio .barra-busqueda input::placeholder { color: rgba(255,255,255,0.6); }
 
+  /* PORTADA DE INICIO (diseño v4): foto grande, ciudad, alerta del volcán */
+  #screen-inicio .header.portada { padding: 16px 16px 16px; min-height: 330px; display: flex; flex-direction: column; background-position: center 30%; border-bottom: none; }
+  #screen-inicio .header.portada::before { background: linear-gradient(180deg, rgba(15,30,45,.45) 0%, rgba(15,30,45,0) 28%, rgba(15,30,45,0) 45%, rgba(22,58,92,.93) 100%); }
+  .portada-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .portada-ciudad { font-size: 15px !important; font-weight: 700; background: rgba(0,0,0,.25) !important; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .portada-volcan { display: flex; align-items: center; gap: 6px; border: none; border-radius: 8px; padding: 6px 10px; font-size: 13.5px; font-weight: 800; cursor: pointer; background: #F2B705; color: #2A2100; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .portada-volcan i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: #1E9E4A; }
+  .portada-volcan.amarillo i { background: #7A5B00; }
+  .portada-volcan.naranja { background: #F07C1A; color: #fff; } .portada-volcan.naranja i { background: #fff; }
+  .portada-volcan.rojo { background: #C62828; color: #fff; } .portada-volcan.rojo i { background: #fff; }
+  .portada-acciones { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+  .portada-marca { margin-top: auto; color: #fff; font-size: 44px; font-weight: 900; line-height: .95; letter-spacing: -1.2px; text-shadow: 0 2px 10px rgba(0,0,0,.25); }
+  .portada-lema { color: #DCE7F1; font-size: 15px; margin: 8px 0 14px; }
+  #screen-inicio .header.portada .barra-busqueda { background: #fff; border: none; padding: 13px 14px; border-radius: 12px; }
   /* STATS ROW */
   .stats-row { display: flex; gap: 7px; padding: 14px 16px 0; }
   .stat-chip { flex: 1; background: white; border-radius: var(--radio-sm); padding: 9px 6px; border: 0.5px solid var(--gris-borde); text-align: center; box-shadow: var(--shadow-sm); }
@@ -1720,23 +1734,23 @@
 
 <!-- PANTALLA INICIO -->
 <div id="screen-inicio" class="screen active">
-  <div class="header">
-    <div class="header-top">
-      <div>
-        <div class="header-marca"><i class="pin"></i> Encuentra Aquí</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:10px">
-        <button class="emerg-btn" onclick="abrirEmergencias()" title="Emergencias">🚨</button>
-        <div class="notif-bell-wrap" onclick="abrirNotificaciones()">
-          <button class="notif-bell">🔔</button>
-          <div class="notif-badge" id="notif-badge">0</div>
-        </div>
-        <div class="header-ciudad"><span><i class="pin"></i></span> <span class="ciudad-nombre">Villarrica</span></div>
+  <div class="header portada">
+    <div class="portada-top">
+      <div class="header-ciudad portada-ciudad"><span><i class="pin"></i></span> <span class="ciudad-nombre">Villarrica</span></div>
+      <button class="portada-volcan verde" id="volcan-chip" onclick="document.getElementById('volcan-widget').scrollIntoView({behavior:'smooth',block:'center'})"><i></i><span id="volcan-chip-txt">Volcán: alerta verde</span></button>
+    </div>
+    <div class="portada-acciones">
+      <button class="emerg-btn" onclick="abrirEmergencias()" title="Emergencias">🚨</button>
+      <div class="notif-bell-wrap" onclick="abrirNotificaciones()">
+        <button class="notif-bell">🔔</button>
+        <div class="notif-badge" id="notif-badge">0</div>
       </div>
     </div>
+    <div class="portada-marca">Encuentra<br>Aquí</div>
+    <div class="portada-lema">Baños, cajeros y agua a pasos de ti</div>
     <div class="barra-busqueda" onclick="abrirBusqueda()" style="cursor:pointer">
-      <span style="font-size:16px;color:#aaa">🔍</span>
-      <span style="font-size:14px;color:#aaa;flex:1">Buscar baños, parking, cajero...</span>
+      <span style="font-size:16px;color:#5C6670">🔍</span>
+      <span style="font-size:15px;color:#5C6670;flex:1">Buscar baños, cajeros, bencina</span>
     </div>
   </div>
 
@@ -2867,7 +2881,7 @@ const CIUDAD_ACTIVA = {
   nombre:      'Villarrica',
   region:      'Araucanía',
   emoji:       '🌋',
-  imagen:      'volcan_villarrica.jpg',
+  imagen:      'pucon.jpg',
   coords:      [-39.2845, -72.2271],
   zoom:        15,
   colorVerde:  '#1D9E75',
@@ -3163,6 +3177,11 @@ function cargarEstadoVolcan() {
     const nivelEl = document.getElementById('volcan-nivel-txt');
     nivelEl.className = `volcan-widget-nivel ${nivel}`;
     nivelEl.textContent = `● ${info.texto}`;
+    const chip = document.getElementById('volcan-chip');
+    if (chip) {
+      chip.className = `portada-volcan ${nivel}`;
+      document.getElementById('volcan-chip-txt').textContent = 'Volcán: ' + String(info.texto || '').toLowerCase();
+    }
     document.getElementById('volcan-desc-txt').textContent = desc;
     document.getElementById('volcan-actualizado').textContent = actualizado;
     if (adminActivo) document.getElementById('volcan-btn-edit').style.display = 'block';
@@ -4220,7 +4239,7 @@ function borrarEvento() {
 }
 
 const CIUDADES_IMGS = {
-  'Villarrica':  'volcan_villarrica.jpg',
+  'Villarrica':  'pucon.jpg',
   'Pucón':       'pucon.jpg',
   'Licán Ray':   'lican_ray.jpg',
   'Curarrehue':  'curarrehe.jpg',
@@ -4234,7 +4253,7 @@ function actualizarImagenCiudad(ciudad) {
   if (!header) return;
   const testImg = new Image();
   testImg.onload = () => { header.style.backgroundImage = `url('${img}')`; };
-  testImg.onerror = () => { header.style.backgroundImage = `url('volcan_villarrica.jpg')`; };
+  testImg.onerror = () => { header.style.backgroundImage = `url('pucon.jpg')`; };
   testImg.src = img;
 }
 
