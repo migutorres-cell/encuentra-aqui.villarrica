@@ -49,6 +49,18 @@
       }
     },
 
+    "panel_tokens": {
+      ".read": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'",
+      ".write": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'"
+    },
+
+    "panel_socios": {
+      "$token": {
+        ".read": true,
+        ".write": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'"
+      }
+    },
+
     "metricas_socios": {
       ".read": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'",
       "$id": {
