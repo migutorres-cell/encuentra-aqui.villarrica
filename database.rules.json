@@ -107,6 +107,20 @@
       }
     },
 
+    "ranking": {
+      ".read": true,
+      ".indexOn": ["pts"],
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid || auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'",
+        ".validate": "!newData.exists() || newData.hasChildren(['nombre', 'avatar', 'pts'])",
+        "nombre":    { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24" },
+        "avatar":    { ".validate": "newData.isString() && newData.val().matches(/^av([1-9]|1[0-2])$/)" },
+        "pts":       { ".validate": "newData.isNumber() && newData.val() >= 0 && (auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1' || newData.val() <= (data.exists() ? data.val() : 0) + 100)" },
+        "agregados": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000" },
+        "ts":        { ".validate": "newData.isNumber()" },
+        "$otro":     { ".validate": false }
+      }
+    },
     "admin_notifs": {
       ".read": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'",
       ".indexOn": ["ts"],
