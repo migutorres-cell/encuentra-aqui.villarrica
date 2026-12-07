@@ -2701,7 +2701,11 @@
     </div>
     <div class="form-group">
       <label class="form-label">Ubicación</label>
-      <button class="gps-btn" id="agr-gps-btn" onclick="usarGPS()">📡 Usar mi GPS</button>
+      <button class="gps-btn" id="agr-gps-btn" onclick="usarGPS()">📡 Usar mi GPS (estoy en el lugar)</button>
+      <button class="gps-btn" id="agr-mapa-btn" onclick="marcarEnMapaAgregar()" style="margin-top:8px;background:white;color:var(--texto);border:1.5px solid var(--gris-borde)">🗺️ Marcar en el mapa (no estoy ahí)</button>
+      <div id="agr-gps-precision" style="display:none;font-size:12px;margin-top:6px;line-height:1.4"></div>
+      <div id="agr-mapa" style="display:none;height:200px;border-radius:12px;overflow:hidden;margin-top:8px;border:1.5px solid var(--gris-borde)"></div>
+      <div id="agr-mapa-ayuda" style="display:none;font-size:12px;color:var(--gris-texto);margin-top:4px">Toca el mapa o arrastra el pin hasta el lugar exacto. Acerca con los dedos para más detalle.</div>
     </div>
     <div class="form-group">
       <label class="form-label">Foto del lugar <span style="font-weight:400;color:var(--gris-texto)">(opcional)</span></label>
@@ -3842,19 +3846,78 @@ function selCosto(el, tipo) {
 
 let agrLat = null, agrLng = null;
 
+let agrMapa = null, agrMarcador = null;
+
+// Muestra un mapa chico con el pin para que la persona lo ajuste arrastrándolo
+function _mostrarMapaAgregar(lat, lng) {
+  const cont = document.getElementById('agr-mapa');
+  if (!cont || typeof L === 'undefined') return;
+  cont.style.display = 'block';
+  document.getElementById('agr-mapa-ayuda').style.display = 'block';
+  if (!agrMapa) {
+    agrMapa = crearMapaBase('agr-mapa', 18);
+    if (!agrMapa) return;
+    const tipoSel = document.querySelector('.tipo-btn.sel')?.dataset?.tipo || 'baños';
+    const icono = L.divIcon({ className: 'pin3d-wrap', html: pinSvgHtml({ tipo: tipoSel === 'caja_vecina' ? 'cajeros' : tipoSel }, false), iconSize: [40, 52], iconAnchor: [20, 50] });
+    agrMarcador = L.marker([lat, lng], { draggable: true, icon: icono }).addTo(agrMapa);
+    const fijar = (p) => {
+      agrMarcador.setLatLng(p);
+      agrLat = p.lat; agrLng = p.lng;
+      const prec = document.getElementById('agr-gps-precision');
+      prec.style.display = 'block'; prec.style.color = 'var(--verde)';
+      prec.textContent = '📍 Ubicación marcada a mano';
+    };
+    agrMarcador.on('dragend', () => fijar(agrMarcador.getLatLng()));
+    agrMapa.on('click', e => fijar(e.latlng));
+  } else {
+    agrMarcador.setLatLng([lat, lng]);
+  }
+  agrMapa.setView([lat, lng], 18);
+  setTimeout(() => agrMapa.invalidateSize(), 150);
+}
+
+// Para quien agrega un lugar sin estar ahí: mapa para tocar o arrastrar el pin
+function marcarEnMapaAgregar() {
+  const lat = agrLat || parseFloat(localStorage.getItem('userLat')) || ZONA_MAPA.centro[0];
+  const lng = agrLng || parseFloat(localStorage.getItem('userLng')) || ZONA_MAPA.centro[1];
+  _mostrarMapaAgregar(lat, lng);
+  agrLat = lat; agrLng = lng;
+  const prec = document.getElementById('agr-gps-precision');
+  prec.style.display = 'block'; prec.style.color = '#854F0B';
+  prec.textContent = '👆 Mueve el pin al lugar exacto antes de publicar';
+  document.getElementById('agr-mapa').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
 function usarGPS() {
   if (!navigator.geolocation) { mostrarToast('Tu dispositivo no tiene GPS'); return; }
-  mostrarToast('📡 Obteniendo ubicación...');
-  navigator.geolocation.getCurrentPosition(pos => {
-    agrLat = pos.coords.latitude;
-    agrLng = pos.coords.longitude;
+  const btn = document.getElementById('agr-gps-btn');
+  const prec = document.getElementById('agr-gps-precision');
+  btn.textContent = '📡 Buscando tu ubicación…';
+  // El primer dato del GPS suele ser impreciso (antena o wifi): escuchamos hasta 12 s
+  // y nos quedamos con la lectura más precisa.
+  let mejor = null, terminado = false;
+  const terminar = () => {
+    if (terminado) return; terminado = true;
+    navigator.geolocation.clearWatch(watchId); clearTimeout(tope);
+    if (!mejor) { btn.textContent = '📡 Usar mi GPS (estoy en el lugar)'; mostrarToast('📡 No se pudo obtener el GPS — activa la ubicación y sal a cielo abierto'); return; }
+    agrLat = mejor.latitude; agrLng = mejor.longitude;
     localStorage.setItem('userLat', agrLat);
     localStorage.setItem('userLng', agrLng);
-    document.getElementById('agr-gps-btn').textContent = '✅ Ubicación obtenida';
-    document.getElementById('agr-gps-btn').style.background = 'var(--verde)';
-    document.getElementById('agr-gps-btn').style.color = 'white';
-    mostrarToast('📍 Ubicación capturada correctamente');
+    const m = Math.round(mejor.accuracy || 0);
+    btn.textContent = '✅ Ubicación obtenida · volver a medir';
+    btn.style.background = 'var(--verde)'; btn.style.color = 'white';
+    prec.style.display = 'block';
+    if (m > 50) { prec.style.color = '#A32D2D'; prec.textContent = '⚠️ Precisión baja (±' + m + ' m). Revisa el pin en el mapa y arrástralo si hace falta.'; }
+    else { prec.style.color = 'var(--verde)'; prec.textContent = '📍 Precisión ±' + m + ' m'; }
+    _mostrarMapaAgregar(agrLat, agrLng);
+  };
+  const watchId = navigator.geolocation.watchPosition(pos => {
+    if (!mejor || pos.coords.accuracy < mejor.accuracy) mejor = pos.coords;
+    if (mejor.accuracy <= 15) terminar();
   }, err => {
+    if (mejor) return terminar();
+    terminado = true; navigator.geolocation.clearWatch(watchId); clearTimeout(tope);
+    btn.textContent = '📡 Usar mi GPS (estoy en el lugar)';
     if (err.code === 1) {
       mostrarToast('🔒 GPS bloqueado — ve a Ajustes > Permisos del sitio > Ubicación y actívalo');
     } else if (err.code === 3) {
@@ -3862,10 +3925,11 @@ function usarGPS() {
     } else {
       mostrarToast('📡 No se pudo obtener el GPS — activa la ubicación en tu celular');
     }
-  }, { enableHighAccuracy: true, timeout: 15000 });
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  const tope = setTimeout(terminar, 12000);
 }
 
-// Comprime imagen a máx 800px y calidad 72% antes de guardar en Firebase
+// Comprime imagen a máx 800px antes de guardar en Firebase
 function comprimirFoto(file, callback) {
   const reader = new FileReader();
   reader.onload = ev => {
@@ -3914,9 +3978,9 @@ function previewFotoAgregar(e) {
 function publicarServicio() {
   const nombre = document.getElementById('agr-nombre')?.value?.trim();
   if (!nombre) { mostrarToast('Escribe el nombre del lugar po'); return; }
-  const lat = agrLat || parseFloat(localStorage.getItem('userLat'));
-  const lng = agrLng || parseFloat(localStorage.getItem('userLng'));
-  if (!lat || !lng) { mostrarToast('Toca "Usar mi GPS" primero para marcar la ubicación'); return; }
+  // Nunca usar una ubicación guardada de antes: puede ser de otro lugar
+  const lat = agrLat, lng = agrLng;
+  if (!lat || !lng) { mostrarToast('Marca la ubicación: usa tu GPS o márcala en el mapa'); return; }
   const lagoNuevo = puntoEnLago(lat, lng);
   if (lagoNuevo && !confirm('🌊 La ubicación quedó dentro del ' + lagoNuevo + '.\n¿Seguro que el lugar está ahí? Toca "Cancelar" y vuelve a marcar con el GPS desde tierra.')) return;
   const tipoEl = document.querySelector('.tipo-btn.sel');
@@ -3967,10 +4031,11 @@ function publicarServicio() {
     document.getElementById('agr-foto-img').style.display = 'none';
     document.getElementById('agr-foto-file').value = '';
     if (document.getElementById('agr-whatsapp')) document.getElementById('agr-whatsapp').value = '';
-    document.getElementById('agr-gps-btn').textContent = '📡 Usar mi GPS';
+    document.getElementById('agr-gps-btn').textContent = '📡 Usar mi GPS (estoy en el lugar)';
     document.getElementById('agr-gps-btn').style.background = '';
     document.getElementById('agr-gps-btn').style.color = '';
     agrLat = null; agrLng = null;
+    ['agr-mapa','agr-mapa-ayuda','agr-gps-precision'].forEach(i => { const e = document.getElementById(i); if (e) e.style.display = 'none'; });
     setTimeout(() => irPantalla('inicio'), 1500);
   }).catch(e => { clearTimeout(avisoLento); _restaurarBtn(); console.warn(e); mostrarToast('No se pudo publicar: revisa la foto o los datos e intenta de nuevo'); });
 }
