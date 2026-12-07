@@ -2701,10 +2701,11 @@
     </div>
     <div class="form-group">
       <label class="form-label">Ubicación</label>
-      <button class="gps-btn" id="agr-gps-btn" onclick="usarGPS()">📡 Usar mi GPS</button>
+      <button class="gps-btn" id="agr-gps-btn" onclick="usarGPS()">📡 Usar mi GPS (estoy en el lugar)</button>
+      <button class="gps-btn" id="agr-mapa-btn" onclick="marcarEnMapaAgregar()" style="margin-top:8px;background:white;color:var(--texto);border:1.5px solid var(--gris-borde)">🗺️ Marcar en el mapa (no estoy ahí)</button>
       <div id="agr-gps-precision" style="display:none;font-size:12px;margin-top:6px;line-height:1.4"></div>
       <div id="agr-mapa" style="display:none;height:200px;border-radius:12px;overflow:hidden;margin-top:8px;border:1.5px solid var(--gris-borde)"></div>
-      <div id="agr-mapa-ayuda" style="display:none;font-size:12px;color:var(--gris-texto);margin-top:4px">Si el pin no quedó justo en el lugar, arrástralo con el dedo.</div>
+      <div id="agr-mapa-ayuda" style="display:none;font-size:12px;color:var(--gris-texto);margin-top:4px">Toca el mapa o arrastra el pin hasta el lugar exacto. Acerca con los dedos para más detalle.</div>
     </div>
     <div class="form-group">
       <label class="form-label">Foto del lugar <span style="font-weight:400;color:var(--gris-texto)">(opcional)</span></label>
@@ -3859,18 +3860,32 @@ function _mostrarMapaAgregar(lat, lng) {
     const tipoSel = document.querySelector('.tipo-btn.sel')?.dataset?.tipo || 'baños';
     const icono = L.divIcon({ className: 'pin3d-wrap', html: pinSvgHtml({ tipo: tipoSel === 'caja_vecina' ? 'cajeros' : tipoSel }, false), iconSize: [40, 52], iconAnchor: [20, 50] });
     agrMarcador = L.marker([lat, lng], { draggable: true, icon: icono }).addTo(agrMapa);
-    agrMarcador.on('dragend', () => {
-      const p = agrMarcador.getLatLng();
+    const fijar = (p) => {
+      agrMarcador.setLatLng(p);
       agrLat = p.lat; agrLng = p.lng;
       const prec = document.getElementById('agr-gps-precision');
       prec.style.display = 'block'; prec.style.color = 'var(--verde)';
-      prec.textContent = '📍 Ubicación ajustada a mano';
-    });
+      prec.textContent = '📍 Ubicación marcada a mano';
+    };
+    agrMarcador.on('dragend', () => fijar(agrMarcador.getLatLng()));
+    agrMapa.on('click', e => fijar(e.latlng));
   } else {
     agrMarcador.setLatLng([lat, lng]);
   }
   agrMapa.setView([lat, lng], 18);
   setTimeout(() => agrMapa.invalidateSize(), 150);
+}
+
+// Para quien agrega un lugar sin estar ahí: mapa para tocar o arrastrar el pin
+function marcarEnMapaAgregar() {
+  const lat = agrLat || parseFloat(localStorage.getItem('userLat')) || ZONA_MAPA.centro[0];
+  const lng = agrLng || parseFloat(localStorage.getItem('userLng')) || ZONA_MAPA.centro[1];
+  _mostrarMapaAgregar(lat, lng);
+  agrLat = lat; agrLng = lng;
+  const prec = document.getElementById('agr-gps-precision');
+  prec.style.display = 'block'; prec.style.color = '#854F0B';
+  prec.textContent = '👆 Mueve el pin al lugar exacto antes de publicar';
+  document.getElementById('agr-mapa').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 function usarGPS() {
@@ -3884,7 +3899,7 @@ function usarGPS() {
   const terminar = () => {
     if (terminado) return; terminado = true;
     navigator.geolocation.clearWatch(watchId); clearTimeout(tope);
-    if (!mejor) { btn.textContent = '📡 Usar mi GPS'; mostrarToast('📡 No se pudo obtener el GPS — activa la ubicación y sal a cielo abierto'); return; }
+    if (!mejor) { btn.textContent = '📡 Usar mi GPS (estoy en el lugar)'; mostrarToast('📡 No se pudo obtener el GPS — activa la ubicación y sal a cielo abierto'); return; }
     agrLat = mejor.latitude; agrLng = mejor.longitude;
     localStorage.setItem('userLat', agrLat);
     localStorage.setItem('userLng', agrLng);
@@ -3902,7 +3917,7 @@ function usarGPS() {
   }, err => {
     if (mejor) return terminar();
     terminado = true; navigator.geolocation.clearWatch(watchId); clearTimeout(tope);
-    btn.textContent = '📡 Usar mi GPS';
+    btn.textContent = '📡 Usar mi GPS (estoy en el lugar)';
     if (err.code === 1) {
       mostrarToast('🔒 GPS bloqueado — ve a Ajustes > Permisos del sitio > Ubicación y actívalo');
     } else if (err.code === 3) {
@@ -3965,7 +3980,7 @@ function publicarServicio() {
   if (!nombre) { mostrarToast('Escribe el nombre del lugar po'); return; }
   // Nunca usar una ubicación guardada de antes: puede ser de otro lugar
   const lat = agrLat, lng = agrLng;
-  if (!lat || !lng) { mostrarToast('Toca "Usar mi GPS" primero para marcar la ubicación'); return; }
+  if (!lat || !lng) { mostrarToast('Marca la ubicación: usa tu GPS o márcala en el mapa'); return; }
   const lagoNuevo = puntoEnLago(lat, lng);
   if (lagoNuevo && !confirm('🌊 La ubicación quedó dentro del ' + lagoNuevo + '.\n¿Seguro que el lugar está ahí? Toca "Cancelar" y vuelve a marcar con el GPS desde tierra.')) return;
   const tipoEl = document.querySelector('.tipo-btn.sel');
@@ -4016,7 +4031,7 @@ function publicarServicio() {
     document.getElementById('agr-foto-img').style.display = 'none';
     document.getElementById('agr-foto-file').value = '';
     if (document.getElementById('agr-whatsapp')) document.getElementById('agr-whatsapp').value = '';
-    document.getElementById('agr-gps-btn').textContent = '📡 Usar mi GPS';
+    document.getElementById('agr-gps-btn').textContent = '📡 Usar mi GPS (estoy en el lugar)';
     document.getElementById('agr-gps-btn').style.background = '';
     document.getElementById('agr-gps-btn').style.color = '';
     agrLat = null; agrLng = null;
