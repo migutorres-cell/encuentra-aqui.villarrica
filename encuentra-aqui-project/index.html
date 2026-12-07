@@ -255,6 +255,25 @@
   body.dark .ev-ver-todos { background: #2A2A2A; }
   .evp { position: fixed; inset: 0; z-index: 1001; background: #fff; display: none; flex-direction: column; max-width: 430px; margin: 0 auto; }
   .evp.show { display: flex; }
+  .mn-card { background: #163A5C; color: #fff; border-radius: 18px; padding: 16px; margin-bottom: 16px; }
+  .mn-nom { font-size: 21px; font-weight: 800; line-height: 1.2; }
+  .mn-plan { display: inline-block; margin-top: 8px; background: #C99A2E; color: #fff; font-size: 12.5px; font-weight: 800; padding: 4px 10px; border-radius: 6px; }
+  .mn-hasta { font-size: 13px; opacity: .8; margin-top: 8px; }
+  .mn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: #fff; border-radius: 16px; padding: 14px 6px 10px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 18px rgba(31,78,121,.08); }
+  body.dark .mn-grid, body.dark .mn-met { background: #1E1E1E; }
+  .mn-acc { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--texto); cursor: pointer; padding: 0; line-height: 1.2; text-align: center; }
+  .mn-met { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 18px rgba(31,78,121,.08); }
+  .mn-met-tit { font-size: 15px; font-weight: 800; color: var(--texto); margin-bottom: 10px; }
+  .mn-nums { display: flex; gap: 12px; }
+  .mn-num { flex: 1; background: var(--gris-bg); border-radius: 12px; padding: 12px; }
+  .mn-num b { display: block; font-size: 30px; font-weight: 900; color: var(--texto); line-height: 1; }
+  .mn-num span { font-size: 12.5px; color: var(--gris-texto); }
+  .mn-mes { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--texto); margin: 8px 0; }
+  .mn-mes-n { width: 62px; flex: none; }
+  .mn-barra { flex: 1; height: 10px; background: var(--gris-bg); border-radius: 5px; overflow: hidden; }
+  .mn-barra i { display: block; height: 100%; background: #1F4E79; border-radius: 5px; }
+  .mn-mes-v { width: 74px; flex: none; text-align: right; color: var(--gris-texto); font-size: 12px; }
+  .mn-nota { font-size: 12px; color: var(--gris-texto); line-height: 1.45; padding: 0 2px 20px; }
   .hosp-mapa { margin-left: auto; border: 1px solid var(--gris-borde); background: #fff; color: var(--texto); border-radius: 999px; padding: 7px 13px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
   .hosp-card { position: relative; background: #fff; border-radius: 18px; overflow: hidden; margin-bottom: 18px; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 18px rgba(31,78,121,.08); }
   body.dark .hosp-card { background: #1E1E1E; }
@@ -1629,6 +1648,7 @@
   .ds-confianza summary { cursor: pointer; font-weight: 700; color: #0F6E56; }
   .ds-confianza ol { margin: 6px 0 0 18px; padding: 0; }
   .rs-sub { font-weight: 800; font-size: 14px; margin: 14px 0 8px; }
+  .rs-btn + .rs-btn { margin-top: 6px; }
   .rs-btn { width: 100%; padding: 10px; border: none; border-radius: 10px; background: #25a550; color: white; font-weight: 700; cursor: pointer; }
 </style>
 
@@ -1959,6 +1979,12 @@
     <button class="hosp-mapa" onclick="cerrarPantallaHospedaje();aplicarFiltroMapa('hospedaje');irPantalla('mapa');avisarFiltro('hospedaje')">Ver en el mapa</button></div>
   <div class="evp-chips" id="hosp-chips"></div>
   <div class="evp-cuerpo" id="hosp-cuerpo"></div>
+</div>
+<div id="mn-pantalla" class="evp">
+  <div class="evp-head"><button class="evp-atras" onclick="cerrarMiNegocio()" aria-label="Volver">
+    <svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="evp-tit">Mi negocio</div></div>
+  <div class="evp-cuerpo" id="mn-cuerpo"></div>
 </div>
 <div id="eventos-pantalla" class="evp">
   <div class="evp-head"><button class="evp-atras" onclick="cerrarPantallaEventos()" aria-label="Volver">
@@ -5599,6 +5625,7 @@ function _mesActual() {
 }
 
 function registrarMetricaSocio(pinId, campo) {
+  if (pinId && localStorage.getItem('socioPropio') === pinId) return; // el propio socio no suma a sus métricas
   if (!pinId || typeof firebase === 'undefined' || !firebase.apps.length) return;
   try {
     firebase.database().ref(`metricas_socios/${_idSeguro(pinId)}/${_mesActual()}/${campo}`)
@@ -5933,6 +5960,134 @@ function cerrarReporteSocios() {
   if (el) el.remove();
 }
 
+// ── Panel "Mi negocio" para socios (link privado) ───────────────────
+// Admin genera un token secreto por socio (panel_tokens/<id>, solo admin).
+// El socio abre index.html?socio=<token> y lee panel_socios/<token>: una copia
+// de su plan y métricas que la app del admin actualiza al entrar y al abrir el Reporte.
+function _nuevoTokenPanel() {
+  const a = new Uint8Array(18); crypto.getRandomValues(a);
+  return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function _linkPanel(token) { return location.origin + location.pathname + '?socio=' + token; }
+function _ultimosMeses(n) {
+  const d = new Date(), out = [];
+  for (let i = 0; i < n; i++) { const x = new Date(d.getFullYear(), d.getMonth() - i, 1); out.push(x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0')); }
+  return out;
+}
+function _snapshotPanel(s, met) {
+  const m = (met || {})[_idSeguro(s.id)] || {}, meses = {};
+  _ultimosMeses(6).forEach(k => { if (m[k]) meses[k] = { vistas: m[k].vistas || 0, whatsapp: m[k].whatsapp || 0 }; });
+  return { id: s.id, nombre: s.nombre || '', socio: s.socio || '', hasta: s.socio_hasta || FIN_TEMPORADA, actualizado: Date.now(), meses };
+}
+async function sincronizarPanelesSocios(met) {
+  if (!adminActivo || typeof firebase === 'undefined' || !firebase.apps.length) return;
+  try {
+    const db = firebase.database();
+    const tokens = (await db.ref('panel_tokens').once('value')).val() || {};
+    if (!Object.keys(tokens).length) return;
+    if (!met) met = (await db.ref('metricas_socios').once('value')).val() || {};
+    serviciosPins.forEach(s => {
+      const t = tokens[_idSeguro(s.id)];
+      if (t && socioActivo(s)) db.ref('panel_socios/' + t).set(_snapshotPanel(s, met));
+    });
+  } catch (e) { console.warn('Paneles socios:', e && e.message); }
+}
+async function _tokenPanel(s, nuevo) {
+  const db = firebase.database(), ref = db.ref('panel_tokens/' + _idSeguro(s.id));
+  let t = (await ref.once('value')).val();
+  if (t && nuevo) { await db.ref('panel_socios/' + t).remove(); t = null; }
+  if (!t) { t = _nuevoTokenPanel(); await ref.set(t); }
+  const met = (await db.ref('metricas_socios').once('value')).val() || {};
+  await db.ref('panel_socios/' + t).set(_snapshotPanel(s, met));
+  return t;
+}
+async function enviarLinkPanel(i) {
+  const r = (window._reporteSocios || [])[i];
+  if (!r) return;
+  try {
+    const link = _linkPanel(await _tokenPanel(r.s, false));
+    const numero = String(r.s.whatsapp || '').replace(/\D/g, '');
+    const texto = `Estimado(a), le comparto el link privado del panel de ${r.s.nombre} en Encuentra Aquí. ` +
+      `Ahí puede ver su plan, su vigencia y cuántas personas vieron su ficha y tocaron su WhatsApp cada mes:\n${link}\n` +
+      `Le recomiendo guardarlo y no compartirlo. Saludos, Miguel Torres, fundador de Encuentra Aquí.`;
+    if (numero) window.open(`https://wa.me/${numero}?text=${encodeURIComponent(texto)}`, '_blank');
+    else { try { await navigator.clipboard.writeText(link); } catch (e) {} mostrarToast('Link copiado (el socio no tiene WhatsApp registrado)'); }
+  } catch (e) { mostrarToast('No se pudo crear el link. Revisa que publicaste las reglas de Firebase.'); }
+}
+async function regenerarLinkPanel(i) {
+  const r = (window._reporteSocios || [])[i];
+  if (!r) return;
+  try { await _tokenPanel(r.s, true); mostrarToast('Link cambiado. El anterior ya no funciona: envíale el nuevo.'); }
+  catch (e) { mostrarToast('No se pudo cambiar el link.'); }
+}
+
+function _tileAccion(col, glifo, tam = 46) {
+  return `<svg width="${tam}" height="${Math.round(tam * 1.08)}" viewBox="0 0 52 56" style="overflow:visible" aria-hidden="true">
+    <ellipse cx="26" cy="53.5" rx="18" ry="2.6" fill="#000" opacity=".16"/>
+    <rect x="2" y="4" width="48" height="48" rx="13" fill="${_tonoColor(col, .72)}"/>
+    <rect x="2" y="1" width="48" height="47" rx="13" fill="${col}"/>
+    <path d="M50 14v21a13 13 0 0 1-13 13H15z" fill="#000" opacity=".13"/>
+    <path d="M8 10a9 9 0 0 1 8-6h18" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".35"/>
+    <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${glifo}</g></svg>`;
+}
+const GLIFOS_MN = {
+  visitas: '<path d="M15 36V27M23 36V19M31 36V23M39 36V14"/>',
+  ficha:   '<path d="M26 39s-10-9.5-10-17a10 10 0 0 1 20 0c0 7.5-10 17-10 17z"/><circle cx="26" cy="22" r="3.6"/>',
+  renovar: '<path d="M37 19a12 12 0 0 0-21 3M15 31a12 12 0 0 0 21-3"/><path d="M37 12v7h-7M15 38v-7h7"/>',
+  ayuda:   '<path d="M14 15h24a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H24l-7 6v-6h-3a3 3 0 0 1-3-3V18a3 3 0 0 1 3-3z"/><path d="M21.5 24h.01M26 24h.01M30.5 24h.01" stroke-width="3.6"/>',
+};
+let _mnDatos = null;
+function cerrarMiNegocio() {
+  document.getElementById('mn-pantalla').classList.remove('show');
+  if (location.search.includes('socio=')) history.replaceState(null, '', location.pathname);
+}
+function _abrirMiNegocioDesdeLink() {
+  const t = new URLSearchParams(location.search).get('socio');
+  if (!t || !/^[A-Za-z0-9_-]{16,40}$/.test(t)) return;
+  document.getElementById('mn-pantalla').classList.add('show');
+  document.getElementById('mn-cuerpo').innerHTML = '<div class="hosp-vacio">Cargando su panel…</div>';
+  const fallo = () => { document.getElementById('mn-cuerpo').innerHTML = '<div class="hosp-vacio">Este link no es válido o fue cambiado. Pídale uno nuevo a Encuentra Aquí por WhatsApp.</div>' + _botonAyudaMn(); };
+  if (typeof firebase === 'undefined' || !firebase.apps.length) return fallo();
+  firebase.database().ref('panel_socios/' + t).once('value').then(snap => {
+    _mnDatos = snap.val();
+    if (_mnDatos && _mnDatos.id) localStorage.setItem('socioPropio', _mnDatos.id);
+    _mnDatos ? renderMiNegocio() : fallo();
+  }).catch(fallo);
+}
+function _waAdmin(txt) { if (CONFIG_VENTAS.whatsappAdmin) window.open(`https://wa.me/${CONFIG_VENTAS.whatsappAdmin}?text=${encodeURIComponent(txt)}`, '_blank'); }
+function _botonAyudaMn() { return `<div style="text-align:center"><button class="rs-btn" style="width:auto;padding:10px 18px" onclick="_waAdmin('Hola, necesito ayuda con mi panel de Encuentra Aquí.')">Escribir por WhatsApp</button></div>`; }
+function _mnAccion(k) {
+  const d = _mnDatos || {};
+  if (k === 'visitas') return document.getElementById('mn-met')?.scrollIntoView({ behavior: 'smooth' });
+  if (k === 'ficha') { cerrarMiNegocio(); if (serviciosPins.some(s => s.id === d.id)) verDetalle(d.id); else mostrarToast('Su ficha aún está cargando, intente de nuevo en unos segundos'); return; }
+  if (k === 'renovar') return _waAdmin(`Hola, quiero renovar o cambiar el plan de "${d.nombre}" en Encuentra Aquí.`);
+  if (k === 'ayuda') return _waAdmin(`Hola, tengo una consulta sobre "${d.nombre}" en Encuentra Aquí.`);
+}
+function renderMiNegocio() {
+  const d = _mnDatos || {};
+  const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const nomMes = k => MESES[parseInt(k.slice(5), 10) - 1] || k;
+  const fecha = iso => { const [y, m, dd] = String(iso || '').split('-').map(Number); return y ? `${dd} de ${MESES[m - 1].toLowerCase()} de ${y}` : ''; };
+  const plan = (PLANES_SOCIO[d.socio] || {}).nombre || '';
+  const vencido = d.hasta && Date.now() > Date.parse(d.hasta + 'T23:59:59');
+  const meses = _ultimosMeses(6), m = d.meses || {}, act = m[meses[0]] || {};
+  const max = Math.max(1, ...meses.map(k => (m[k] || {}).vistas || 0));
+  const acciones = [['visitas', '#1F4E79', 'Mis visitas'], ['ficha', '#2F6B3A', 'Ver mi ficha'], ['renovar', '#C99A2E', 'Renovar o cambiar plan'], ['ayuda', '#1F8F4E', 'Ayuda']];
+  const act_ = new Date(d.actualizado || Date.now());
+  document.getElementById('mn-cuerpo').innerHTML = `
+    <div class="mn-card"><div class="mn-nom">${esc(d.nombre)}</div>
+      ${plan ? `<div class="mn-plan">${esc(plan)}</div>` : ''}
+      <div class="mn-hasta">${vencido ? 'Su plan venció el ' : 'Vigente hasta el '}${esc(fecha(d.hasta))}</div></div>
+    <div class="mn-grid">${acciones.map(([k, c, t]) => `<button class="mn-acc" onclick="_mnAccion('${k}')">${_tileAccion(c, GLIFOS_MN[k])}<span>${t}</span></button>`).join('')}</div>
+    <div class="mn-met" id="mn-met"><div class="mn-met-tit">${nomMes(meses[0])}, hasta ahora</div>
+      <div class="mn-nums"><div class="mn-num"><b>${act.vistas || 0}</b><span>personas vieron su ficha</span></div>
+        <div class="mn-num"><b>${act.whatsapp || 0}</b><span>tocaron su WhatsApp</span></div></div></div>
+    <div class="mn-met"><div class="mn-met-tit">Últimos meses (vistas de la ficha)</div>
+      ${meses.map(k => { const v = (m[k] || {}).vistas || 0, w = (m[k] || {}).whatsapp || 0;
+        return `<div class="mn-mes"><span class="mn-mes-n">${nomMes(k).slice(0, 3)}</span><span class="mn-barra"><i style="width:${Math.round(v / max * 100)}%"></i></span><span class="mn-mes-v">${v} · ${w} WA</span></div>`; }).join('')}</div>
+    <div class="mn-nota">Se cuentan solo las visitas y toques hechos desde la app Encuentra Aquí. Datos actualizados el ${act_.getDate()} de ${MESES[act_.getMonth()].toLowerCase()} a las ${String(act_.getHours()).padStart(2, '0')}:${String(act_.getMinutes()).padStart(2, '0')}. Este link es privado: no lo comparta.</div>`;
+}
+
 function abrirReporteSocios() {
   const socios = serviciosPins.filter(s => socioActivo(s));
   const mes = _mesActual();
@@ -5966,7 +6121,10 @@ function abrirReporteSocios() {
         <div class="rs-item-nombre">${esc(r.s.emoji)} ${esc(r.s.nombre)}</div>
         <div class="rs-item-datos">${socioActivo(r.s).nombre} · hasta ${esc(r.s.socio_hasta || FIN_TEMPORADA)}<br>👀 ${r.vistas} vistas de la ficha · 📲 ${r.whatsapp} toques en WhatsApp</div>
         ${r.s.whatsapp ? `<button class="rs-btn" onclick="enviarReporteSocio(${i})">Enviar reporte por WhatsApp</button>` : '<div class="rs-item-datos">Sin WhatsApp registrado</div>'}
+        <button class="rs-btn" style="background:#163A5C" onclick="enviarLinkPanel(${i})">Enviar link de su panel "Mi negocio"</button>
+        <button class="rs-btn" style="background:#fff;color:#A32D2D;border:1px solid #F3C4C4" onclick="regenerarLinkPanel(${i})">Cambiar link (si se filtró)</button>
       </div>`).join('');
+    sincronizarPanelesSocios(met);
   }).catch(() => {
     document.getElementById('rs-lista').textContent = 'No se pudieron leer las métricas. Revisa las reglas de Firebase para metricas_socios.';
   });
@@ -6093,6 +6251,7 @@ async function verificarPinAdmin() {
   } catch(e) { console.warn('Login admin falló:', e && e.code); }
   if (ok) {
     adminActivo = true;
+    setTimeout(sincronizarPanelesSocios, 4000);
     const btn = document.getElementById('btn-admin-mapa');
     if (btn) { btn.classList.add('activo'); btn.innerHTML = '🔓 Admin ON'; }
     const btnSembrar = document.getElementById('btn-sembrar-datos');
@@ -7779,6 +7938,7 @@ function cerrarFormNuevoPunto(e) {
 
 window.addEventListener('load', () => {
   pintarBaldosasCategorias();
+  _abrirMiNegocioDesdeLink();
   // Swipe-down para cerrar panel de notificaciones
   const notifSheet = document.querySelector('.notif-sheet');
   if (notifSheet) {
