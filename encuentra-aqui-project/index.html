@@ -2200,7 +2200,7 @@
       <button class="avt-volver" onclick="cerrarAventura()">← Volver</button>
       <div style="display:flex;align-items:center;gap:8px">
         <div class="avt-badge-villarrica" id="avt-badge-ciudad">Araucanía</div>
-        <button class="avt-btn-agregar" onclick="abrirFormNuevoPunto('aventura')">+ Agregar</button>
+        <button class="avt-btn-agregar solo-admin" style="display:none" onclick="abrirFormNuevoPunto('aventura')">+ Agregar</button>
       </div>
     </div>
     <div class="avt-titulo">Modo Aventura</div>
@@ -2260,7 +2260,7 @@
       <button class="gastro-volver" onclick="cerrarGastro()">← Volver</button>
       <div style="display:flex;align-items:center;gap:8px">
         <div class="gastro-badge">Araucanía</div>
-        <button class="gastro-btn-agregar" onclick="abrirFormNuevoPunto('gastro')">+ Agregar</button>
+        <button class="gastro-btn-agregar solo-admin" style="display:none" onclick="abrirFormNuevoPunto('gastro')">+ Agregar</button>
       </div>
     </div>
     <div class="gastro-titulo">Gastronomía Local</div>
@@ -6497,6 +6497,7 @@ function pedirPinAdmin() {
     document.getElementById('btn-sembrar-datos').style.display = 'none';
     document.getElementById('tip-dia-btn-edit').style.display = 'none';
     document.getElementById('volcan-btn-edit').style.display = 'none';
+    document.querySelectorAll('.solo-admin').forEach(b => b.style.display = 'none');
     mostrarToast('Modo admin desactivado');
     renderEventos();
     return;
@@ -6518,6 +6519,8 @@ async function verificarPinAdmin() {
   } catch(e) { console.warn('Login admin falló:', e && e.code); }
   if (ok) {
     adminActivo = true;
+    // Aventura y Gastronomía: solo el admin agrega puntos (las reglas de Firebase lo exigen)
+    document.querySelectorAll('.solo-admin').forEach(b => b.style.display = '');
     setTimeout(sincronizarPanelesSocios, 4000);
     const btn = document.getElementById('btn-admin-mapa');
     if (btn) { btn.classList.add('activo'); btn.innerHTML = '🔓 Admin ON'; }
