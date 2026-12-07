@@ -1679,6 +1679,53 @@
   .rs-sub { font-weight: 800; font-size: 14px; margin: 14px 0 8px; }
   .rs-btn + .rs-btn { margin-top: 6px; }
   .rs-btn { width: 100%; padding: 10px; border: none; border-radius: 10px; background: #25a550; color: white; font-weight: 700; cursor: pointer; }
+  /* ── Modo Aventura y Gastronomía con el mismo estilo v3 del Inicio ── */
+  #screen-aventura, #screen-gastro, body.dark #screen-aventura, body.dark #screen-gastro { background: var(--gris-bg); }
+  .avt-header, .gastro-header { position: relative; top: auto; min-height: 230px; display: flex; flex-direction: column; padding: 16px; border-bottom: none; background-size: cover; background-position: center 40%; }
+  .avt-header { background-image: linear-gradient(180deg, rgba(15,30,45,.45) 0%, rgba(15,30,45,0) 30%, rgba(15,30,45,0) 45%, rgba(22,58,92,.93) 100%), url('volcan_villarrica.jpg'); }
+  .gastro-header { background-image: linear-gradient(180deg, rgba(15,30,45,.45) 0%, rgba(15,30,45,0) 30%, rgba(15,30,45,0) 45%, rgba(22,58,92,.93) 100%), url('curarrehe.jpg'); }
+  .avt-header-top, .gastro-header-top { margin-bottom: 0; }
+  .avt-volver, .gastro-volver, .avt-badge-villarrica, .gastro-badge, .avt-btn-agregar, .gastro-btn-agregar { background: rgba(0,0,0,.28); border: none; color: #fff; border-radius: 999px; padding: 7px 13px; font-size: 13.5px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .avt-titulo, .gastro-titulo { margin-top: auto; font-size: 36px; font-weight: 900; letter-spacing: -1px; line-height: 1; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.25); }
+  .avt-titulo span, .gastro-titulo span { color: inherit; }
+  .avt-subtitulo, .gastro-subtitulo { text-transform: none; letter-spacing: 0; font-size: 15px; color: #DCE7F1; margin-top: 8px; }
+  .avt-bienvenida, .gastro-bienvenida:not(.con-imagen) { background: var(--gris-card); margin: 16px 16px 0; border-radius: 16px; min-height: 0; box-shadow: var(--shadow-sm); border: 0.5px solid var(--gris-borde); }
+  .gastro-bienvenida:not(.con-imagen) { padding: 16px; }
+  .avt-bienvenida-foto, .avt-bienvenida-overlay { display: none; }
+  .avt-bienvenida-contenido { padding: 16px; }
+  .avt-bienvenida-titulo, .gastro-bienvenida:not(.con-imagen) .gastro-bienvenida-titulo { color: var(--texto); text-shadow: none; font-size: 17px; font-weight: 800; line-height: 1.3; margin-bottom: 6px; }
+  .avt-bienvenida-desc, .gastro-bienvenida:not(.con-imagen) .gastro-bienvenida-desc { color: var(--gris-texto); text-shadow: none; font-size: 14px; line-height: 1.55; }
+  .avt-ciudad-highlight { color: inherit; text-shadow: none; font-weight: 700; }
+  .avt-seccion-titulo, .gastro-seccion-titulo, body.dark .gastro-seccion-titulo { font-size: 13px; font-weight: 600; color: var(--gris-texto); text-transform: uppercase; letter-spacing: .6px; padding: 22px 20px 10px; }
+  .gastro-sub-seccion { color: var(--gris-texto); font-size: 13px; margin: -4px 20px 10px; }
+  #avt-grid { display: block; padding: 0 16px; }
+  .avt-card.destacado { display: flex; align-items: flex-end; min-height: 190px; padding: 0; border: none; border-radius: 16px; margin-bottom: 12px; background: #163A5C; box-shadow: var(--shadow-sm); }
+  .avt-card.destacado::before { display: none; }
+  .avt-card.destacado::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(15,30,45,.88) 100%); }
+  .avt-dest-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
+  .avt-dest-txt { position: relative; z-index: 2; padding: 16px; }
+  .avt-card.destacado .avt-card-nombre { color: #fff; font-size: 22px; font-weight: 900; margin-bottom: 4px; }
+  .avt-card.destacado .avt-card-desc { color: rgba(255,255,255,.85); font-size: 13.5px; line-height: 1.45; }
+  .gastro-card, body.dark .gastro-card { background: var(--gris-card); border: 0.5px solid var(--gris-borde); box-shadow: var(--shadow-sm); }
+  .gastro-card::before { display: none; }
+  .gf-nom, body.dark .gf-nom { color: var(--texto); }
+  .gf-tipo { color: var(--gris-texto); }
+  .gf-meta, body.dark .gf-meta { color: var(--texto); }
+  .gf-tile, body.dark .gf-tile { background: var(--gris-bg); }
+  .avt-mapa-wrap, .gastro-mapa-wrap { border: 0.5px solid var(--gris-borde); border-radius: 16px; box-shadow: var(--shadow-sm); }
+  .avt-mapa-ubicacion, .gastro-mapa-ubicacion { background: #fff; color: var(--texto); border: 0.5px solid var(--gris-borde); box-shadow: var(--shadow-sm); }
+  .avt-proximamente, .gastro-proximamente { color: var(--gris-texto); letter-spacing: 0; }
+  .avt-detalle-sheet, .gastro-det-sheet, body.dark .gastro-det-sheet { background: var(--gris-card); }
+  .avt-detalle-nombre, .gastro-det-nombre { color: var(--texto); }
+  .avt-detalle-desc, .gastro-det-desc { color: var(--gris-texto); }
+  .avt-detalle-tag, .gastro-det-tag { background: var(--gris-bg); color: var(--texto); border: none; }
+  .avt-detalle-emoji, .gastro-det-emoji { background: var(--gris-bg); border: none; }
+  .avt-det-precio, .gastro-det-precio { color: var(--texto); }
+  .avt-btn-llegar, .gastro-btn-llegar { background: #1F4E79; color: #fff; border: none; box-shadow: none; }
+  .avt-detalle-handle, .gastro-det-handle { background: var(--gris-borde); }
+  .avt-detalle-emoji, .gastro-det-emoji { display: flex; align-items: center; justify-content: center; }
+  .avt-btn-cerrar, .gastro-btn-cerrar { background: var(--gris-bg); color: var(--texto); border: none; }
+
 </style>
 
 <div id="splash">
@@ -2152,27 +2199,27 @@
     <div class="avt-header-top">
       <button class="avt-volver" onclick="cerrarAventura()">← Volver</button>
       <div style="display:flex;align-items:center;gap:8px">
-        <div class="avt-badge-villarrica" id="avt-badge-ciudad">🌋 Villarrica</div>
+        <div class="avt-badge-villarrica" id="avt-badge-ciudad">Araucanía</div>
         <button class="avt-btn-agregar" onclick="abrirFormNuevoPunto('aventura')">+ Agregar</button>
       </div>
     </div>
-    <div class="avt-titulo">Modo <span>Aventura</span></div>
-    <div class="avt-subtitulo">Experiencias únicas · Naturaleza · Deporte</div>
+    <div class="avt-titulo">Modo Aventura</div>
+    <div class="avt-subtitulo">Naturaleza, adrenalina y deporte</div>
   </div>
 
   <div class="avt-bienvenida">
     <div class="avt-bienvenida-foto"></div>
     <div class="avt-bienvenida-overlay"></div>
     <div class="avt-bienvenida-contenido">
-      <div class="avt-bienvenida-titulo" id="avt-bienvenida-titulo">⛰️ Su próxima gran experiencia comienza aquí</div>
-      <div class="avt-bienvenida-desc" id="avt-bienvenida-desc"><span class="avt-ciudad-highlight">Villarrica</span> tiene mucho más que ofrecer. Descubra actividades únicas que lo conectarán con la naturaleza, la adrenalina y el deporte en uno de los destinos más extraordinarios de <span class="avt-ciudad-highlight">Chile</span>.</div>
+      <div class="avt-bienvenida-titulo" id="avt-bienvenida-titulo">Tu próxima gran experiencia comienza aquí</div>
+      <div class="avt-bienvenida-desc" id="avt-bienvenida-desc"><span class="avt-ciudad-highlight">Villarrica</span> tiene mucho más que ofrecer. Descubre actividades que te conectan con la naturaleza, la adrenalina y el deporte.</div>
     </div>
   </div>
 
   <div class="avt-seccion-titulo">Actividades destacadas</div>
   <div class="avt-grid" id="avt-grid"></div>
 
-  <div class="avt-seccion-titulo">📍 Mapa de actividades</div>
+  <div class="avt-seccion-titulo">Mapa de actividades</div>
   <div class="avt-mapa-wrap">
     <div id="mapa-aventura"></div>
     <button class="avt-mapa-ubicacion" onclick="centrarMapaAventura()">📍 Mi ubicación</button>
@@ -2192,7 +2239,7 @@
       <div class="avt-detalle-desc" id="avt-det-desc"></div>
       <div class="avt-det-precio" id="avt-det-precio"></div>
       <div class="avt-detalle-acciones" id="avt-det-acciones">
-        <button class="avt-btn-llegar" onclick="comoLlegarAventura()">🗺️ Cómo llegar</button>
+        <button class="avt-btn-llegar" onclick="comoLlegarAventura()">Cómo llegar</button>
         <button class="avt-btn-cerrar" onclick="cerrarDetalleAventura()">Cerrar</button>
       </div>
     </div>
@@ -2212,32 +2259,32 @@
     <div class="gastro-header-top">
       <button class="gastro-volver" onclick="cerrarGastro()">← Volver</button>
       <div style="display:flex;align-items:center;gap:8px">
-        <div class="gastro-badge">🍽️ Villarrica</div>
+        <div class="gastro-badge">Araucanía</div>
         <button class="gastro-btn-agregar" onclick="abrirFormNuevoPunto('gastro')">+ Agregar</button>
       </div>
     </div>
-    <div class="gastro-titulo">Gastronomía <span>Local</span></div>
-    <div class="gastro-subtitulo">Sabores auténticos · Cultura · Tradición mapuche</div>
+    <div class="gastro-titulo">Gastronomía Local</div>
+    <div class="gastro-subtitulo">Sabores, cultura y tradición mapuche</div>
   </div>
 
   <div class="gastro-bienvenida" id="gastro-bienvenida">
     <div class="gastro-bienvenida-overlay"></div>
     <div class="gastro-bienvenida-content">
-      <div class="gastro-bienvenida-titulo">🌿 La riqueza cultural en cada bocado</div>
-      <div class="gastro-bienvenida-desc">Descubra mercados artesanales, ferias costumbristas y espacios que celebran la gastronomía local y la tradición mapuche. Una experiencia cultural única de la Región de La Araucanía.</div>
+      <div class="gastro-bienvenida-titulo">La riqueza cultural en cada bocado</div>
+      <div class="gastro-bienvenida-desc">Descubre mercados, ferias costumbristas y espacios que celebran la cocina local y la tradición mapuche de La Araucanía.</div>
     </div>
     <button class="gastro-bg-admin-btn" id="gastro-bg-btn" title="Cambiar imagen de fondo" onclick="document.getElementById('gastro-bg-input').click()">📷</button>
     <input type="file" id="gastro-bg-input" accept="image/*" style="display:none" onchange="cambiarFondoGastro(this)">
   </div>
 
-  <div class="gastro-seccion-titulo" id="gastro-socios-titulo" style="display:none">☕ Cafeterías y restaurantes destacados</div>
+  <div class="gastro-seccion-titulo" id="gastro-socios-titulo" style="display:none">Cafeterías y restaurantes destacados</div>
   <div class="gastro-grid" id="gastro-socios-grid"></div>
 
-  <div class="gastro-seccion-titulo">🏛️ Centros gastronómicos locales</div>
+  <div class="gastro-seccion-titulo">Centros gastronómicos locales</div>
   <div class="gastro-sub-seccion">Mercados, ferias y espacios culturales de la zona</div>
   <div class="gastro-grid" id="gastro-grid"></div>
 
-  <div class="gastro-seccion-titulo">📍 Mapa gastronómico</div>
+  <div class="gastro-seccion-titulo">Mapa gastronómico</div>
   <div class="gastro-mapa-wrap">
     <div id="mapa-gastro"></div>
     <button class="gastro-mapa-ubicacion" onclick="centrarMapaGastro()">📍 Mi ubicación</button>
@@ -2257,7 +2304,7 @@
       <div class="gastro-det-desc" id="gastro-det-desc"></div>
       <div class="gastro-det-precio" id="gastro-det-precio"></div>
       <div class="gastro-det-acciones" id="gastro-det-acciones">
-        <button class="gastro-btn-llegar" onclick="comoLlegarGastro()">🗺️ Cómo llegar</button>
+        <button class="gastro-btn-llegar" onclick="comoLlegarGastro()">Cómo llegar</button>
         <button class="gastro-btn-cerrar" onclick="cerrarDetalleGastro()">Cerrar</button>
       </div>
     </div>
@@ -5708,8 +5755,30 @@ function _glifoPin(tipo, c) {
     case 'fotografia': return `<rect x="11" y="16" width="18" height="12" rx="2.5" fill="${c}"/><rect x="16" y="13.5" width="8" height="4" rx="1.5" fill="${c}"/><circle cx="20" cy="22" r="3.6" fill="#fff"/>`;
     case 'veterinario': return `<circle cx="20" cy="24" r="4" fill="${c}"/><circle cx="14.5" cy="19" r="2.2" fill="${c}"/><circle cx="18" cy="15.5" r="2.2" fill="${c}"/><circle cx="22" cy="15.5" r="2.2" fill="${c}"/><circle cx="25.5" cy="19" r="2.2" fill="${c}"/>`;
     case 'vulcanizacion': return `<circle cx="20" cy="20" r="7.5" fill="none" stroke="${c}" stroke-width="3.6"/><circle cx="20" cy="20" r="2" fill="${c}"/>`;
+    case 'av-agua': return `<path d="M10 18q2.5-3 5 0t5 0 5 0 5 0M10 24q2.5-3 5 0t5 0 5 0 5 0" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`;
+    case 'av-bici': return `<circle cx="13.5" cy="24" r="4.2" fill="none" stroke="${c}" stroke-width="2.2"/><circle cx="26.5" cy="24" r="4.2" fill="none" stroke="${c}" stroke-width="2.2"/><path d="M13.5 24l4-8h6l3 8M17.5 16l3 8h0M22 13.5h3" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    case 'av-golf': return `<path d="M17 28V11" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/><path d="M17 11.5l9 3.5-9 3.5z" fill="${c}"/><ellipse cx="20" cy="28" rx="8" ry="1.8" fill="${c}" opacity=".55"/>`;
+    case 'av-raqueta': return `<ellipse cx="17.5" cy="17" rx="6" ry="6.8" fill="none" stroke="${c}" stroke-width="2.4"/><path d="M21.6 22l5 6" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="13" r="2.4" fill="${c}"/>`;
+    case 'av-parapente': return `<path d="M9 17q11-9 22 0q-11-4-22 0z" fill="${c}"/><path d="M10.5 16.5L20 27l9.5-10.5M15 14.2L20 27l5-12.8" fill="none" stroke="${c}" stroke-width="1.3"/><circle cx="20" cy="27.5" r="1.8" fill="${c}"/>`;
+    case 'av-escalada': return `<path d="M10 29l9-17 11 17z" fill="${c}"/><circle cx="18" cy="22" r="1.6" fill="#fff"/><circle cx="22.5" cy="18.5" r="1.6" fill="#fff"/><circle cx="21" cy="25.5" r="1.6" fill="#fff"/>`;
+    case 'av-diana': return `<circle cx="20" cy="20" r="8.5" fill="none" stroke="${c}" stroke-width="2.4"/><circle cx="20" cy="20" r="4.4" fill="none" stroke="${c}" stroke-width="2.4"/><circle cx="20" cy="20" r="1.6" fill="${c}"/>`;
+    case 'av-termas': return `<path d="M11 22h18v2a5 5 0 0 1-5 5h-8a5 5 0 0 1-5-5z" fill="${c}"/><path d="M15.5 19q-2-2.5 0-5t0-5M20 19q-2-2.5 0-5t0-5M24.5 19q-2-2.5 0-5t0-5" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>`;
+    case 'av-montana': return _glifoPin('miradores', c);
     default: return null;
   }
+}
+Object.assign(PIN_COLOR_TIPO, { 'av-agua': PIN_AZUL, 'av-bici': PIN_VERDE, 'av-golf': PIN_VERDE, 'av-raqueta': PIN_AZUL, 'av-parapente': PIN_AZUL, 'av-escalada': PIN_CAFE, 'av-diana': PIN_COPIHUE, 'av-termas': PIN_COPIHUE, 'av-montana': PIN_VERDE });
+function _glifoAventura(p) {
+  const t = String((p.tag || '') + ' ' + (p.nombre || '') + ' ' + (p.tipo || '')).toLowerCase();
+  if (/bike|bici/.test(t)) return 'av-bici';
+  if (/rafting|kayak|r[ií]o|hidro|sup\b|lago|nado|cascada/.test(t)) return 'av-agua';
+  if (/golf/.test(t)) return 'av-golf';
+  if (/p[aá]del|tenis/.test(t)) return 'av-raqueta';
+  if (/parapente/.test(t)) return 'av-parapente';
+  if (/escalada|boulder|rappel/.test(t)) return 'av-escalada';
+  if (/paintball|canopy|tirolesa|tiro|arco/.test(t)) return 'av-diana';
+  if (/termas/.test(t)) return 'av-termas';
+  return 'av-montana';
 }
 function pinSvgHtml(s, destacado) {
   const tipo = s.tipo;
@@ -7278,10 +7347,7 @@ function iniciarMapaAventura() {
 
   // Pins hardcoded
   PUNTOS_AVENTURA.forEach(p => {
-    const icono = L.divIcon({
-      html: `<div style="background:#1E1E28;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;border:2.5px solid #FF6B00;box-shadow:0 3px 10px rgba(255,107,0,0.4);cursor:pointer">${p.emoji}</div>`,
-      className: '', iconSize: [44, 44], iconAnchor: [22, 22]
-    });
+    const icono = L.divIcon({ className: 'pin3d-wrap', html: pinSvgHtml({ tipo: _glifoAventura(p) }, false), iconSize: [40, 52], iconAnchor: [20, 50] });
     L.marker(p.coords, { icon: icono })
       .addTo(mapaAventuraObj)
       .on('click', () => abrirDetalleAventura(p));
@@ -7329,11 +7395,11 @@ const IMG_VOLCAN = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDABALD
 // ciudad conocida, muestra un texto para esa ciudad. Si está más lejos, nombra
 // su ciudad (detectada con Nominatim). Sin permiso de ubicación: texto genérico.
 const BIENVENIDA_AVT = {
-  villarrica: 'tiene mucho más que ofrecer. A pasos del lago y a la sombra del volcán, descubra actividades que lo conectarán con la naturaleza, la adrenalina y el deporte.',
-  pucon:      'es la capital de la aventura del sur de Chile. Volcán, rafting, kayak y canopy lo esperan a pocos minutos de donde está.',
-  licanray:   'lo recibe a orillas del lago Calafquén. Desde aquí, el volcán, los ríos y los parques de la zona quedan muy cerca.',
-  curarrehue: 'es la puerta a la cordillera. Termas, ríos y montaña lo esperan, y Pucón queda a pocos kilómetros.',
-  temuco:     'está a poco más de una hora de Villarrica y Pucón. Planifique su escapada: volcán, lagos y ríos lo esperan.',
+  villarrica: 'tiene mucho más que ofrecer. A pasos del lago y a la sombra del volcán, descubre actividades que te conectan con la naturaleza, la adrenalina y el deporte.',
+  pucon:      'es la capital de la aventura del sur de Chile. Volcán, rafting, kayak y canopy te esperan a pocos minutos de donde estás.',
+  licanray:   'te recibe a orillas del lago Calafquén. Desde aquí, el volcán, los ríos y los parques de la zona quedan muy cerca.',
+  curarrehue: 'es la puerta a la cordillera. Termas, ríos y montaña te esperan, y Pucón queda a pocos kilómetros.',
+  temuco:     'está a poco más de una hora de Villarrica y Pucón. Planifica tu escapada: volcán, lagos y ríos te esperan.',
 };
 let _avtCiudadMostrada;
 
@@ -7354,17 +7420,17 @@ function actualizarBienvenidaAventura() {
 
   if (key && CONTACTOS_LOCALES[key]) {
     const nombre = CONTACTOS_LOCALES[key].nombre;
-    titulo.textContent = `⛰️ ${nombre}: su próxima gran experiencia comienza aquí`;
+    titulo.textContent = `${nombre}: tu próxima gran experiencia comienza aquí`;
     desc.innerHTML = `${resaltar(nombre)} ${BIENVENIDA_AVT[key] || BIENVENIDA_AVT.villarrica}`;
-    if (badge) badge.textContent = `📍 ${nombre}`;
+    if (badge) badge.textContent = nombre;
   } else if (hay && lejana && lejana !== 'Mi ciudad') {
-    titulo.textContent = '⛰️ Su próxima gran experiencia comienza aquí';
-    desc.innerHTML = `¿Viene desde ${resaltar(lejana)}? ${resaltar('Villarrica')}, ${resaltar('Pucón')} y sus alrededores lo esperan con volcán, lagos, ríos y deporte en uno de los destinos más extraordinarios de ${resaltar('Chile')}.`;
-    if (badge) badge.textContent = '🌋 Araucanía';
+    titulo.textContent = 'Tu próxima gran experiencia comienza aquí';
+    desc.innerHTML = `¿Vienes desde ${resaltar(lejana)}? ${resaltar('Villarrica')}, ${resaltar('Pucón')} y sus alrededores te esperan con volcán, lagos, ríos y deporte.`;
+    if (badge) badge.textContent = 'Araucanía';
   } else {
-    titulo.textContent = '⛰️ Su próxima gran experiencia comienza aquí';
-    desc.innerHTML = `${resaltar('Villarrica')}, ${resaltar('Pucón')} y sus alrededores tienen mucho que ofrecer. Descubra actividades únicas que lo conectarán con la naturaleza, la adrenalina y el deporte en uno de los destinos más extraordinarios de ${resaltar('Chile')}.`;
-    if (badge) badge.textContent = '🌋 Araucanía';
+    titulo.textContent = 'Tu próxima gran experiencia comienza aquí';
+    desc.innerHTML = `${resaltar('Villarrica')}, ${resaltar('Pucón')} y sus alrededores tienen mucho que ofrecer. Descubre actividades que te conectan con la naturaleza, la adrenalina y el deporte.`;
+    if (badge) badge.textContent = 'Araucanía';
   }
 }
 
@@ -7403,13 +7469,9 @@ function tarjetaSocioAventura(s, i, exclusiva) {
   const desc = String(s.desc || '');
   const resumen = desc.length > 75 ? desc.substring(0, 75) + '…' : desc;
   const foto = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(s.foto || '') ? s.foto : '';
-  return `<div class="avt-card patrocinado ${exclusiva ? 'socio-exclusiva' : ''}" onclick="abrirTarjetaAventura(${i})">
-      <div class="avt-badge-patrocinado">⭐ Destacado</div>
-      ${foto ? `<div class="avt-card-foto" style="background-image:url('${foto}')"></div>` : `<span class="avt-card-emoji">${esc(s.emoji || tipo.emoji)}</span>`}
-      <div class="avt-card-nombre">${esc(s.nombre)}</div>
-      <div class="avt-card-desc">${esc(resumen)}</div>
-      <span class="avt-card-tag">${esc(tipo.emoji + ' ' + tipo.nombre + (s.ciudad ? ' · ' + s.ciudad : ''))}</span>
-    </div>`;
+  return `<div class="gastro-card gastro-fila" onclick="abrirTarjetaAventura(${i})">${filaGastroHtml(
+      { ...s, foto, tag: tipo.nombre + (s.ciudad ? ' · ' + s.ciudad : ''), precio: /\d/.test(s.precio || '') ? s.precio : '' },
+      { tile: _glifoAventura(s), etiqueta: exclusiva ? 'Exclusivo' : 'Destacado' })}</div>`;
 }
 
 function abrirTarjetaAventura(i) {
@@ -7448,23 +7510,14 @@ function renderGridAventura() {
     const esVolcan = p === volcan;
     const desc    = String(p.desc || '');
     const resumen = desc.length > 75 ? desc.substring(0, 75) + '…' : desc;
-    return `<div class="avt-card ${esVolcan ? 'destacado' : ''}"
-      ${esVolcan ? 'id="avt-card-volcan" style="position:relative;overflow:hidden;"' : ''}
-      onclick="abrirTarjetaAventura(${i})">
-      ${esVolcan ? '<div id="avt-volcan-bg" style="position:absolute;inset:0;z-index:0"></div><div style="position:absolute;inset:0;background:linear-gradient(160deg,rgba(0,0,0,0.55) 0%,rgba(120,40,0,0.45) 100%);z-index:1"></div>' : ''}
-      <div style="position:relative;z-index:2">
-        <span class="avt-card-emoji">${esc(p.emoji)}</span>
-        <div class="avt-card-nombre">${esc(p.nombre)}</div>
-        <div class="avt-card-desc">${esc(resumen)}</div>
-        <span class="avt-card-tag">${esc(p.tag || '')}</span>
-      </div>
-    </div>`;
+    if (esVolcan) return `<div class="avt-card destacado" id="avt-card-volcan" style="position:relative;overflow:hidden" onclick="abrirTarjetaAventura(${i})">
+      <div id="avt-volcan-bg" class="avt-dest-bg"></div>
+      <div class="avt-dest-txt"><div class="avt-card-nombre">${esc(p.nombre)}</div><div class="avt-card-desc">${esc(resumen)}</div></div></div>`;
+    return `<div class="gastro-card gastro-fila" onclick="abrirTarjetaAventura(${i})">${filaGastroHtml(p, { tile: _glifoAventura(p) })}</div>`;
   }).join('');
-  grid.innerHTML += `<div class="avt-card pronto">
-    <span class="avt-card-emoji">🏹</span>
-    <div class="avt-card-nombre">Tiro con arco</div>
-    <div class="avt-card-desc">Próximamente disponible...</div>
-    <span class="avt-card-tag">🔜 Muy pronto</span>
+  grid.innerHTML += `<div class="gastro-card gastro-fila pronto">
+    <div class="gf-img gf-tile">${tile3dHtml('av-diana', 46)}</div>
+    <div class="gf-txt"><div class="gf-nom">Tiro con arco</div><div class="gf-tipo">Muy pronto</div></div>
   </div>`;
   // Aplicar imagen del volcán directo al elemento (evita problema de base64 en innerHTML)
   const bgEl = document.getElementById('avt-volcan-bg');
@@ -7472,8 +7525,6 @@ function renderGridAventura() {
     bgEl.style.backgroundImage = 'url(' + IMG_VOLCAN + ')';
     bgEl.style.backgroundSize = 'cover';
     bgEl.style.backgroundPosition = 'center';
-    bgEl.style.animation = 'avt-zoom 9s ease-in-out infinite alternate';
-    bgEl.style.transformOrigin = 'center';
   }
 }
 
@@ -7484,11 +7535,11 @@ function abrirDetalleAventura(p) {
     emojiEl.style.padding = '0'; emojiEl.style.overflow = 'hidden'; emojiEl.style.position = 'relative';
     emojiEl.innerHTML = imgConFondo(p.foto, '14px');
   } else {
-    emojiEl.textContent = p.emoji;
+    emojiEl.innerHTML = tile3dHtml(_glifoAventura(p), 50);
     emojiEl.style.padding = ''; emojiEl.style.overflow = '';
   }
   document.getElementById('avt-det-nombre').textContent = p.nombre;
-  document.getElementById('avt-det-tag').textContent    = p.tag;
+  document.getElementById('avt-det-tag').textContent    = String(p.tag || '').replace(/^[^\p{L}]+/u, '');
   document.getElementById('avt-det-desc').textContent   = p.desc;
 
   const precioEl = document.getElementById('avt-det-precio');
@@ -7514,7 +7565,7 @@ function abrirDetalleAventura(p) {
       <button class="avt-btn-cerrar" onclick="cerrarDetalleAventura()" style="flex:1">✕</button>`;
   } else {
     accionesEl.innerHTML = `
-      <button class="avt-btn-llegar" onclick="comoLlegarAventura()">🗺️ Cómo llegar</button>
+      <button class="avt-btn-llegar" onclick="comoLlegarAventura()">Cómo llegar</button>
       <button class="avt-btn-cerrar" onclick="cerrarDetalleAventura()">Cerrar</button>`;
   }
 
@@ -7743,10 +7794,7 @@ function iniciarMapaGastro() {
   }
 
   PUNTOS_GASTRO.forEach((p, i) => {
-    const icono = L.divIcon({
-      html: `<div style="background:#2A1000;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;border:2.5px solid #E8A020;box-shadow:0 3px 10px rgba(232,160,32,0.4);cursor:pointer">${p.emoji}</div>`,
-      className: '', iconSize: [44, 44], iconAnchor: [22, 22]
-    });
+    const icono = L.divIcon({ className: 'pin3d-wrap', html: pinSvgHtml({ tipo: _glifoGastro(p) }, false), iconSize: [40, 52], iconAnchor: [20, 50] });
     L.marker(p.coords, { icon: icono })
       .addTo(mapaGastroObj)
       .on('click', () => abrirDetalleGastro(i));
@@ -7808,7 +7856,7 @@ function filaGastroHtml(p, extra = {}) {
   const meta = [dist ? `<b>${dist}</b>` : '', precio ? esc(precio) : ''].filter(Boolean).join(' · ');
   const thumb = fotoOk
     ? `<div class="gf-img" style="background-image:url('${fotoOk}')"></div>`
-    : `<div class="gf-img gf-tile">${tile3dHtml(_glifoGastro(p), 46)}</div>`;
+    : `<div class="gf-img gf-tile">${tile3dHtml(extra.tile || _glifoGastro(p), 46)}</div>`;
   return `${thumb}<div class="gf-txt"><div class="gf-nom">${esc(p.nombre)}</div>
     <div class="gf-tipo">${esc(tipo)}</div>${meta ? `<div class="gf-meta">${meta}</div>` : ''}
     ${extra.etiqueta ? `<span class="gf-etq">${extra.etiqueta}</span>` : ''}</div>`;
@@ -7923,11 +7971,11 @@ function abrirDetalleGastro(idx) {
     emojiEl.style.padding = '0'; emojiEl.style.overflow = 'hidden'; emojiEl.style.position = 'relative';
     emojiEl.innerHTML = imgConFondo(p.foto, '12px');
   } else {
-    emojiEl.textContent = p.emoji;
+    emojiEl.innerHTML = tile3dHtml(_glifoGastro(p), 50);
     emojiEl.style.padding = ''; emojiEl.style.overflow = '';
   }
   document.getElementById('gastro-det-nombre').textContent = p.nombre;
-  document.getElementById('gastro-det-tag').textContent    = p.tag;
+  document.getElementById('gastro-det-tag').textContent    = String(p.tag || '').replace(/^[^\p{L}]+/u, '');
   document.getElementById('gastro-det-desc').textContent   = p.desc;
 
   const precioEl = document.getElementById('gastro-det-precio');
@@ -7953,7 +8001,7 @@ function abrirDetalleGastro(idx) {
       <button class="gastro-btn-cerrar" onclick="cerrarDetalleGastro()" style="flex:1">✕</button>`;
   } else {
     accionesEl.innerHTML = `
-      <button class="gastro-btn-llegar" onclick="comoLlegarGastro()">🗺️ Cómo llegar</button>
+      <button class="gastro-btn-llegar" onclick="comoLlegarGastro()">Cómo llegar</button>
       <button class="gastro-btn-cerrar" onclick="cerrarDetalleGastro()">Cerrar</button>`;
   }
 
@@ -7979,10 +8027,7 @@ function renderPinsAventuraFirebase() {
   if (!capaPinsAventuraUser) return;
   capaPinsAventuraUser.clearLayers();
   puntosAventuraFirebase.forEach(p => {
-    const icono = L.divIcon({
-      html: `<div style="background:#1E1E28;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;border:2.5px solid #FFD700;box-shadow:0 3px 10px rgba(255,215,0,0.4);cursor:pointer">${p.emoji}</div>`,
-      className: '', iconSize: [44, 44], iconAnchor: [22, 22]
-    });
+    const icono = L.divIcon({ className: 'pin3d-wrap', html: pinSvgHtml({ tipo: _glifoAventura(p) }, false), iconSize: [40, 52], iconAnchor: [20, 50] });
     L.marker(p.coords, { icon: icono })
       .addTo(capaPinsAventuraUser)
       .on('click', () => abrirDetalleAventura(p));
@@ -7993,18 +8038,15 @@ function renderPinsGastroFirebase() {
   if (!capaPinsGastroUser) return;
   capaPinsGastroUser.clearLayers();
   puntosGastroFirebase.forEach((p, i) => {
-    const icono = L.divIcon({
-      html: `<div style="background:#2A1000;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;border:2.5px solid #FFD700;box-shadow:0 3px 10px rgba(255,215,0,0.4);cursor:pointer">${p.emoji}</div>`,
-      className: '', iconSize: [44, 44], iconAnchor: [22, 22]
-    });
+    const icono = L.divIcon({ className: 'pin3d-wrap', html: pinSvgHtml({ tipo: _glifoGastro(p) }, false), iconSize: [40, 52], iconAnchor: [20, 50] });
     L.marker(p.coords, { icon: icono })
       .addTo(capaPinsGastroUser)
       .on('click', () => {
         const idx = PUNTOS_GASTRO.length + i;
         gastroSeleccionada = p;
-        document.getElementById('gastro-det-emoji').textContent  = p.emoji;
+        document.getElementById('gastro-det-emoji').innerHTML = tile3dHtml(_glifoGastro(p), 50);
         document.getElementById('gastro-det-nombre').textContent = p.nombre;
-        document.getElementById('gastro-det-tag').textContent    = p.tag;
+        document.getElementById('gastro-det-tag').textContent    = String(p.tag || '').replace(/^[^\p{L}]+/u, '');
         document.getElementById('gastro-det-desc').textContent   = p.desc;
         document.getElementById('gastro-det-overlay').classList.add('show');
       });
