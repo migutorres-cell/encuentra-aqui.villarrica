@@ -234,7 +234,11 @@
   .nav-btns-row .nav-btn { flex: 1; }
   .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 10px 0 12px; cursor: pointer; transition: all 0.15s; gap: 3px; border: none; background: transparent; }
   .nav-btn.activo .nav-icon { font-size: 20px; }
-  .nav-icon { font-size: 20px; transition: transform 0.15s; }
+  .nav-icon { font-size: 20px; transition: transform 0.15s; color: #9AA3AB; line-height: 0; }
+  .nav-btn.activo .nav-icon { color: var(--verde); }
+  .pin3d-wrap { background: none; border: none; }
+  .pin3d-wrap svg { transition: transform .15s; transform-origin: 50% 100%; }
+  .pin3d-wrap:active svg { transform: translateY(-4px) scale(1.06); }
   .nav-label { font-size: 10px; color: var(--gris-texto); font-weight: 500; }
   .nav-btn.activo .nav-label { color: var(--verde); font-weight: 600; }
   .nav-btn:active .nav-icon { transform: scale(0.88); }
@@ -2778,23 +2782,23 @@
   <div class="nav-handle-bar"></div>
   <div class="nav-btns-row">
     <button class="nav-btn activo" id="nav-inicio" onclick="irPantalla('inicio')">
-      <span class="nav-icon">🏠</span>
+      <span class="nav-icon"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><path d="M4 12L14 4l10 8v11a1 1 0 0 1-1 1h-6v-7h-6v7H5a1 1 0 0 1-1-1z" fill="currentColor"/></svg></span>
       <span class="nav-label" data-i18n="nav_inicio">Inicio</span>
     </button>
     <button class="nav-btn" id="nav-mapa" onclick="irPantalla('mapa')">
-      <span class="nav-icon">🗺️</span>
+      <span class="nav-icon"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 7l7-3 8 3 7-3v18l-7 3-8-3-7 3z" fill="currentColor"/><path d="M10 4v18M18 7v18" stroke="#fff" stroke-width="1.6"/></svg></span>
       <span class="nav-label" data-i18n="nav_mapa">Mapa</span>
     </button>
     <button class="nav-btn" id="nav-agregar" onclick="irPantalla('agregar')">
-      <span class="nav-icon">➕</span>
+      <span class="nav-icon"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="currentColor"/><path d="M14 8v12M8 14h12" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span>
       <span class="nav-label" data-i18n="nav_agregar">Agregar</span>
     </button>
     <button class="nav-btn" id="nav-ranking" onclick="irPantalla('ranking')">
-      <span class="nav-icon">🏆</span>
+      <span class="nav-icon"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><path d="M8 4h12v6a6 6 0 0 1-12 0z" fill="currentColor"/><rect x="12.5" y="15" width="3" height="5" fill="currentColor"/><rect x="9" y="20" width="10" height="3" rx="1.5" fill="currentColor"/></svg></span>
       <span class="nav-label" data-i18n="nav_ranking">Ranking</span>
     </button>
     <button class="nav-btn" id="nav-perfil" onclick="irPantalla('perfil')">
-      <span class="nav-icon">👤</span>
+      <span class="nav-icon"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="9" r="5" fill="currentColor"/><path d="M4 24a10 8 0 0 1 20 0z" fill="currentColor"/></svg></span>
       <span class="nav-label" data-i18n="nav_perfil">Perfil</span>
     </button>
   </div>
@@ -5199,15 +5203,6 @@ function iniciarMapa() {
 
 }
 
-function atmPinHtml(color) {
-  return `<div style="background:${color};width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2.5px solid white;box-shadow:0 3px 8px rgba(0,0,0,0.35);cursor:pointer;overflow:hidden">
-    <div style="display:flex;flex-direction:column;align-items:center;gap:1.5px">
-      <div style="width:18px;height:9px;background:#22C55E;border-radius:1.5px;box-shadow:0 0 5px #22C55E"></div>
-      <div style="display:grid;grid-template-columns:repeat(3,4px);gap:1px">${Array(6).fill('<div style="width:4px;height:2.5px;background:rgba(255,255,255,0.65);border-radius:0.5px"></div>').join('')}</div>
-      <div style="width:14px;height:2px;background:rgba(255,255,255,0.4);border-radius:1px"></div>
-    </div>
-  </div>`;
-}
 
 // ── SOCIOS FUNDADORES / ZONAS DESTACADAS ───────────────────
 // Campos en servicios/<id>: socio ('basico' | 'destacada' | 'exclusiva') y socio_hasta ('AAAA-MM-DD').
@@ -5262,18 +5257,58 @@ function abrirWhatsappServicio(pinId) {
   window.open(`https://wa.me/${numero}?text=${msg}`, '_blank');
 }
 
+// ── Pines del mapa: diseño "3D suave" (v3) ──────────────────────────
+// Gota con volumen (mitad derecha en sombra), círculo blanco y glifo tipo señal.
+// Socios con plan destacado: 25% más grandes y borde dorado.
+const PIN_AZUL = '#1F4E79', PIN_VERDE = '#2F6B3A', PIN_LILA = '#5B3F8C', PIN_COPIHUE = '#B5172F', PIN_CAFE = '#5A3A22';
+const PIN_COLOR_TIPO = {
+  'baños': PIN_AZUL, cajeros: PIN_AZUL, parking: PIN_AZUL, farmacia: PIN_AZUL, combustible: PIN_AZUL,
+  barberia: PIN_AZUL, vulcanizacion: PIN_AZUL, agua: '#2B7BD3',
+  miradores: PIN_VERDE, reciclaje: PIN_VERDE, aventura: PIN_VERDE, turismo: PIN_VERDE, veterinario: PIN_VERDE,
+  hospedaje: PIN_LILA, gastronomia: PIN_COPIHUE, fotografia: PIN_CAFE
+};
+function _glifoPin(tipo, c) {
+  const txt = (t, fs, y) => `<text x="20" y="${y}" text-anchor="middle" font-family="Arial Narrow,Arial,sans-serif" font-weight="700" font-size="${fs}" fill="${c}">${t}</text>`;
+  switch (tipo) {
+    case 'baños': return txt('WC', 12.5, 24.5);
+    case 'cajeros': return txt('$', 17, 26);
+    case 'parking': return txt('P', 17, 26);
+    case 'agua': return `<path d="M20 12c4 5 6 8 6 10.5a6 6 0 0 1-12 0c0-2.5 2-5.5 6-10.5z" fill="${c}"/>`;
+    case 'miradores': case 'turismo': case 'aventura':
+      return `<path d="M11 27l6-10 3.5 5 2.5-3 6 8z" fill="${c}"/><path d="M15.6 19.3l1.4-2.3 1.6 2.3z" fill="#fff"/>`;
+    case 'hospedaje': return `<rect x="11" y="20" width="18" height="5" rx="1.5" fill="${c}"/><rect x="11" y="15" width="2.6" height="13" rx="1" fill="${c}"/><rect x="14.5" y="17" width="5" height="3" rx="1.5" fill="${c}"/><rect x="26.4" y="22" width="2.6" height="6" rx="1" fill="${c}"/>`;
+    case 'gastronomia': return `<rect x="12" y="17" width="12" height="10" rx="2.5" fill="${c}"/><path d="M24 19.5a3 3 0 0 1 0 6" fill="none" stroke="${c}" stroke-width="2.4"/>`;
+    case 'reciclaje': return `<path d="M20 13l4 7h-8zM13 27l3.5-6 3.5 6zM27 27h-7l3.5-6z" fill="${c}"/>`;
+    case 'combustible': return `<rect x="13" y="14" width="10" height="14" rx="1.5" fill="${c}"/><rect x="15" y="16" width="6" height="4" fill="#fff"/><path d="M23 18h2.5v7a1.5 1.5 0 0 0 3 0v-8l-2-2" fill="none" stroke="${c}" stroke-width="1.8"/>`;
+    case 'farmacia': return `<path d="M17.5 13h5v5h5v5h-5v5h-5v-5h-5v-5h5z" fill="${c}"/>`;
+    case 'barberia': return `<circle cx="15" cy="24" r="3" fill="none" stroke="${c}" stroke-width="2.2"/><circle cx="25" cy="24" r="3" fill="none" stroke="${c}" stroke-width="2.2"/><path d="M17 22l8-9M23 22l-8-9" stroke="${c}" stroke-width="2.2"/>`;
+    case 'fotografia': return `<rect x="11" y="16" width="18" height="12" rx="2.5" fill="${c}"/><rect x="16" y="13.5" width="8" height="4" rx="1.5" fill="${c}"/><circle cx="20" cy="22" r="3.6" fill="#fff"/>`;
+    case 'veterinario': return `<circle cx="20" cy="24" r="4" fill="${c}"/><circle cx="14.5" cy="19" r="2.2" fill="${c}"/><circle cx="18" cy="15.5" r="2.2" fill="${c}"/><circle cx="22" cy="15.5" r="2.2" fill="${c}"/><circle cx="25.5" cy="19" r="2.2" fill="${c}"/>`;
+    case 'vulcanizacion': return `<circle cx="20" cy="20" r="7.5" fill="none" stroke="${c}" stroke-width="3.6"/><circle cx="20" cy="20" r="2" fill="${c}"/>`;
+    default: return null;
+  }
+}
+function pinSvgHtml(s, destacado) {
+  const tipo = s.tipo;
+  const col = s.bloqueado ? '#8A939B' : (PIN_COLOR_TIPO[tipo] || s.color || PIN_AZUL);
+  const W = destacado ? 50 : 40, H = Math.round(W * 1.3);
+  const gota = 'M20 51C20 51 4 33 4 20a16 16 0 0 1 32 0c0 13-16 31-16 31z';
+  const glifo = s.bloqueado ? null : _glifoPin(tipo, col);
+  const centro = glifo
+    ? glifo
+    : `<text x="20" y="25" text-anchor="middle" font-size="13">${s.bloqueado ? '🚫' : (s.emoji || '📍')}</text>`;
+  const borde = destacado
+    ? `<path d="${gota}" fill="none" stroke="#C99A2E" stroke-width="3.2"/>`
+    : `<path d="${gota}" fill="none" stroke="#fff" stroke-width="2"/>`;
+  return `<svg class="pin3d" width="${W}" height="${H}" viewBox="0 0 40 53" style="overflow:visible;cursor:pointer;opacity:${s.bloqueado ? 0.7 : 1}">
+    <ellipse cx="20" cy="51.5" rx="8" ry="2.6" fill="#000" opacity=".25"/>
+    <path d="${gota}" fill="${col}"/><path d="M20 4a16 16 0 0 1 16 16c0 13-16 31-16 31z" fill="#000" opacity=".16"/>
+    ${borde}<circle cx="20" cy="20" r="11.5" fill="#fff"/>${centro}</svg>`;
+}
 function iconoServicio(s) {
   const destacado = esDestacado(s);
-  const tam   = destacado ? 46 : 38;
-  const borde = s.bloqueado ? '3px solid #E53935' : (destacado ? '3px solid #F5B301' : '2.5px solid white');
-  const sombra = destacado ? '0 0 0 3px rgba(245,179,1,0.35),0 4px 10px rgba(0,0,0,0.4)' : '0 3px 8px rgba(0,0,0,0.35)';
-  const estrella = destacado
-    ? '<div style="position:absolute;top:-6px;right:-6px;background:#F5B301;color:white;width:18px;height:18px;border-radius:50%;font-size:11px;display:flex;align-items:center;justify-content:center;border:1.5px solid white">★</div>'
-    : '';
-  const html = (s.tipo === 'cajeros' && !destacado)
-    ? atmPinHtml(s.color)
-    : `<div style="position:relative;background:${s.color};width:${tam}px;height:${tam}px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:${destacado ? 24 : 20}px;border:${borde};box-shadow:${sombra};cursor:pointer;opacity:${s.bloqueado ? 0.6 : 1}">${s.bloqueado ? '🚫' : s.emoji}${estrella}</div>`;
-  return L.divIcon({ className:'', html, iconSize:[tam,tam], iconAnchor:[tam/2,tam/2] });
+  const W = destacado ? 50 : 40, H = Math.round(W * 1.3);
+  return L.divIcon({ className: 'pin3d-wrap', html: pinSvgHtml(s, destacado), iconSize: [W, H], iconAnchor: [W / 2, H - 2] });
 }
 
 // Botón "Reporte socios": visible solo cuando el modo admin está activo
