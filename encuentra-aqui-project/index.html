@@ -848,6 +848,19 @@
   .gastro-card-foto { width: 100%; height: 90px; border-radius: 10px; background-size: cover; background-position: center; margin-bottom: 8px; }
   .gastro-card.socio-exclusiva .gastro-card-foto { height: 130px; }
   .gastro-sub-seccion { margin: -6px 16px 10px; font-size: 11px; color: #A07060; }
+  .gastro-grid.lista, #gastro-grid, #gastro-socios-grid { display: block; padding: 0 16px; }
+  .gastro-fila { display: flex !important; gap: 14px; align-items: center; padding: 12px !important; margin-bottom: 10px; text-align: left; }
+  .gastro-fila::before { display: none; }
+  .gf-img { width: 84px; height: 84px; border-radius: 12px; flex: none; background-size: cover; background-position: center; }
+  .gf-tile { background: #F5E8DF; display: flex; align-items: center; justify-content: center; }
+  body.dark .gf-tile { background: rgba(255,255,255,0.06); }
+  .gf-txt { flex: 1; min-width: 0; }
+  .gf-nom { font-size: 16px; font-weight: 800; color: #3A1A0A; line-height: 1.2; }
+  body.dark .gf-nom { color: #FFE8C0; }
+  .gf-tipo { font-size: 13px; color: #8B6050; margin-top: 2px; }
+  .gf-meta { font-size: 13px; color: #5C4030; margin-top: 5px; }
+  body.dark .gf-meta { color: rgba(255,220,180,.75); }
+  .gf-etq { display: inline-block; margin-top: 6px; font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: #FFF1C2; color: #6B4E00; }
   .gastro-card-emoji { font-size: 32px; margin-bottom: 8px; display: block; }
   .gastro-card.destcado .gastro-card-emoji { font-size: 40px; }
   .gastro-card-nombre {
@@ -5439,7 +5452,8 @@ const PIN_COLOR_TIPO = {
   'baños': PIN_AZUL, cajeros: PIN_AZUL, parking: PIN_AZUL, farmacia: PIN_AZUL, combustible: PIN_AZUL,
   barberia: PIN_AZUL, vulcanizacion: PIN_AZUL, agua: '#2B7BD3',
   miradores: PIN_VERDE, reciclaje: PIN_VERDE, aventura: PIN_VERDE, turismo: PIN_VERDE, veterinario: PIN_VERDE,
-  hospedaje: PIN_LILA, gastronomia: PIN_COPIHUE, fotografia: PIN_CAFE
+  hospedaje: PIN_LILA, gastronomia: PIN_COPIHUE, fotografia: PIN_CAFE,
+  mercado: PIN_COPIHUE, feria: PIN_COPIHUE, olla: PIN_COPIHUE
 };
 function _glifoPin(tipo, c) {
   const txt = (t, fs, y) => `<text x="20" y="${y}" text-anchor="middle" font-family="Arial Narrow,Arial,sans-serif" font-weight="700" font-size="${fs}" fill="${c}">${t}</text>`;
@@ -5452,6 +5466,9 @@ function _glifoPin(tipo, c) {
       return `<path d="M11 27l6-10 3.5 5 2.5-3 6 8z" fill="${c}"/><path d="M15.6 19.3l1.4-2.3 1.6 2.3z" fill="#fff"/>`;
     case 'hospedaje': return `<rect x="11" y="20" width="18" height="5" rx="1.5" fill="${c}"/><rect x="11" y="15" width="2.6" height="13" rx="1" fill="${c}"/><rect x="14.5" y="17" width="5" height="3" rx="1.5" fill="${c}"/><rect x="26.4" y="22" width="2.6" height="6" rx="1" fill="${c}"/>`;
     case 'gastronomia': return `<rect x="12" y="17" width="12" height="10" rx="2.5" fill="${c}"/><path d="M24 19.5a3 3 0 0 1 0 6" fill="none" stroke="${c}" stroke-width="2.4"/>`;
+    case 'mercado': return `<rect x="12" y="20" width="16" height="8" fill="${c}"/><path d="M10 20h20l-2.5-6h-15z" fill="${c}"/><rect x="17" y="22.5" width="6" height="5.5" fill="#fff"/>`;
+    case 'feria': return `<path d="M20 11l10 8H10z" fill="${c}"/><rect x="12" y="19" width="16" height="9" fill="${c}" opacity=".75"/><path d="M17 28v-5h6v5" fill="#fff"/>`;
+    case 'olla': return `<path d="M12 18h16v4a8 6 0 0 1-16 0z" fill="${c}"/><rect x="10.5" y="16" width="19" height="2.6" rx="1.3" fill="${c}"/><path d="M17 14q2-2 0-4M22 14q2-2 0-4" stroke="${c}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
     case 'reciclaje': return `<path d="M20 13l4 7h-8zM13 27l3.5-6 3.5 6zM27 27h-7l3.5-6z" fill="${c}"/>`;
     case 'combustible': return `<rect x="13" y="14" width="10" height="14" rx="1.5" fill="${c}"/><rect x="15" y="16" width="6" height="4" fill="#fff"/><path d="M23 18h2.5v7a1.5 1.5 0 0 0 3 0v-8l-2-2" fill="none" stroke="${c}" stroke-width="1.8"/>`;
     case 'farmacia': return `<path d="M17.5 13h5v5h5v5h-5v5h-5v-5h-5v-5h5z" fill="${c}"/>`;
@@ -7236,6 +7253,36 @@ function centrarMapaGastro() {
   }
 }
 
+// Fila de lista para Gastronomía (foto a la izquierda, datos al lado)
+function _glifoGastro(p) {
+  const t = String(p.tag || '');
+  if (/mercado/i.test(t)) return 'mercado';
+  if (/feria|muestra|tradici/i.test(t)) return 'feria';
+  if (/mapuche|cocina|autor/i.test(t)) return 'olla';
+  return 'gastronomia';
+}
+function _distTxtGastro(p) {
+  const lat = parseFloat(localStorage.getItem('userLat')), lng = parseFloat(localStorage.getItem('userLng'));
+  const plat = Array.isArray(p.coords) ? p.coords[0] : parseFloat(p.lat);
+  const plng = Array.isArray(p.coords) ? p.coords[1] : parseFloat(p.lng);
+  if (!lat || !lng || !isFinite(plat) || !isFinite(plng)) return '';
+  const d = distanciaKm(lat, lng, plat, plng);
+  return d < 1 ? Math.round(d * 1000) + ' m' : d.toFixed(1).replace('.', ',') + ' km';
+}
+function filaGastroHtml(p, extra = {}) {
+  const fotoOk = /^data:image\/(jpeg|png|webp);base64,/.test(p.foto || '') ? p.foto : '';
+  const tipo = String(extra.tipo || p.tag || '').replace(/^[^\p{L}]+/u, '').replace(/·\s*[^\p{L}]+/gu, '· ');
+  const dist = _distTxtGastro(p);
+  const precio = p.precio ? String(p.precio).split('—')[0].trim() : '';
+  const meta = [dist ? `<b>${dist}</b>` : '', precio ? esc(precio) : ''].filter(Boolean).join(' · ');
+  const thumb = fotoOk
+    ? `<div class="gf-img" style="background-image:url('${fotoOk}')"></div>`
+    : `<div class="gf-img gf-tile">${tile3dHtml(_glifoGastro(p), 46)}</div>`;
+  return `${thumb}<div class="gf-txt"><div class="gf-nom">${esc(p.nombre)}</div>
+    <div class="gf-tipo">${esc(tipo)}</div>${meta ? `<div class="gf-meta">${meta}</div>` : ''}
+    ${extra.etiqueta ? `<span class="gf-etq">${extra.etiqueta}</span>` : ''}</div>`;
+}
+
 function renderGridGastro() {
   const grid = document.getElementById('gastro-grid');
   if (!grid) return;
@@ -7248,35 +7295,18 @@ function renderGridGastro() {
   const restoSinFritz   = resto.filter(p => p !== fritz);
   const orden = [fritz, ...sponsorSinFritz, ...fbExtra, ...restoSinFritz].filter(Boolean);
 
-  grid.innerHTML = orden.map(p => {
-    const idx    = p._firebase ? -1 : PUNTOS_GASTRO.indexOf(p);
-    const onclick = p._firebase
-      ? `abrirDetalleGastro(${JSON.stringify(p).replace(/"/g, '&quot;')})`
-      : `abrirDetalleGastro(${idx})`;
-    const esFritz  = p === fritz;
-    const badge    = p.patrocinado
-      ? `<div class="gastro-badge-patrocinado">⭐ Destacado</div>` : '';
-    const resumen  = p.desc.length > 70 ? p.desc.substring(0, 70) + '…' : p.desc;
-    return `<div class="gastro-card ${esFritz ? 'destcado' : ''} ${p.patrocinado ? 'patrocinado' : ''}"
-      onclick="abrirDetalleGastro(${idx < 0 ? `Object.values((firebase.database().ref('puntos_gastro')))` : idx})">
-      ${badge}
-      <span class="gastro-card-emoji">${p.emoji}</span>
-      <div class="gastro-card-nombre">${p.nombre}</div>
-      <div class="gastro-card-desc">${resumen}</div>
-      <span class="gastro-card-tag">${p.tag}</span>
-    </div>`;
-  }).join('');
+  grid.innerHTML = orden.map(p =>
+    `<div class="gastro-card gastro-fila ${p.patrocinado ? 'patrocinado' : ''}">${filaGastroHtml(p, { etiqueta: p.patrocinado ? 'Destacado' : '' })}</div>`
+  ).join('');
 
   // Re-bind Firebase cards with direct object reference
   const cards = grid.querySelectorAll('.gastro-card');
   orden.forEach((p, i) => {
     if (cards[i]) cards[i].onclick = () => abrirDetalleGastro(p._firebase ? p : PUNTOS_GASTRO.indexOf(p));
   });
-  grid.insertAdjacentHTML('beforeend', `<div class="gastro-card pronto">
-    <span class="gastro-card-emoji">🍺</span>
-    <div class="gastro-card-nombre">Cervecerías artesanales</div>
-    <div class="gastro-card-desc">Próximamente disponible...</div>
-    <span class="gastro-card-tag">🔜 Muy pronto</span>
+  grid.insertAdjacentHTML('beforeend', `<div class="gastro-card gastro-fila pronto">
+    <div class="gf-img gf-tile">${tile3dHtml('gastronomia', 46)}</div>
+    <div class="gf-txt"><div class="gf-nom">Cervecerías artesanales</div><div class="gf-tipo">Muy pronto</div></div>
   </div>`);
   renderSociosGastro();
 }
@@ -7318,16 +7348,9 @@ function renderSociosGastro() {
   const fotoOk = f => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(f || '') ? f : '';
   grid.innerHTML = _gastroTarjetas.map((s, i) => {
     const exclusiva = s.socio === 'exclusiva';
-    const desc = String(s.desc || '');
-    const resumen = desc.length > 70 ? desc.substring(0, 70) + '…' : desc;
-    const foto = fotoOk(s.foto);
-    return `<div class="gastro-card patrocinado ${exclusiva ? 'socio-exclusiva' : ''}" onclick="abrirSocioGastro(${i})">
-      <div class="gastro-badge-patrocinado">⭐ Destacado</div>
-      ${foto ? `<div class="gastro-card-foto" style="background-image:url('${foto}')"></div>` : `<span class="gastro-card-emoji">${esc(s.emoji || '🍽️')}</span>`}
-      <div class="gastro-card-nombre">${esc(s.nombre)}</div>
-      <div class="gastro-card-desc">${esc(resumen)}</div>
-      <span class="gastro-card-tag">${esc('🍽️ Restaurante o cafetería' + (s.ciudad ? ' · ' + s.ciudad : ''))}</span>
-    </div>`;
+    return `<div class="gastro-card gastro-fila patrocinado" onclick="abrirSocioGastro(${i})">${filaGastroHtml(
+      { ...s, foto: fotoOk(s.foto), precio: (s.precio && s.precio !== 'Con costo') ? s.precio : '' },
+      { tipo: (s.subtipo || 'Restaurante o cafetería') + (s.ciudad ? ' · ' + s.ciudad : ''), etiqueta: exclusiva ? 'Exclusivo' : 'Destacado' })}</div>`;
   }).join('');
   const titulo = document.getElementById('gastro-socios-titulo');
   if (titulo) titulo.style.display = _gastroTarjetas.length ? '' : 'none';
