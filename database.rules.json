@@ -29,7 +29,7 @@
       ".read": true,
       "$id": {
         ".write": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'",
-        ".validate": "newData.child('nombre').isString() && newData.child('nombre').val().length <= 80 && newData.child('inicio').isString() && newData.child('inicio').val().matches(/^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) && (!newData.child('foto').exists() || (newData.child('foto').isString() && newData.child('foto').val().length <= 1500000))"
+        ".validate": "newData.child('nombre').isString() && newData.child('nombre').val().length <= 80 && newData.child('inicio').isString() && newData.child('inicio').val().matches(/^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) && (!newData.child('foto').exists() || (newData.child('foto').isString() && newData.child('foto').val().length <= 1500000)) && (!newData.child('logo').exists() || (newData.child('logo').isString() && newData.child('logo').val().length <= 600000)) && (!newData.child('organiza').exists() || (newData.child('organiza').isString() && newData.child('organiza').val().length <= 60))"
       }
     },
 

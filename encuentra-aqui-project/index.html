@@ -192,14 +192,19 @@
   .seccion-titulo { font-size: 13px; font-weight: 600; color: var(--gris-texto); text-transform: uppercase; letter-spacing: 0.6px; padding: 18px 20px 10px; }
 
   /* CATEGORÍAS */
-  .cats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 20px; }
+  .cats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 6px; padding: 0 14px; }
+  .cats-sub { font-size: 13px; color: var(--gris-texto); padding: 0 20px 12px; margin-top: -4px; }
+  .cats-grid .cat-card { background: transparent; border: none; box-shadow: none; padding: 2px 0 0; }
+  body.dark .cats-grid .cat-card { background: transparent; }
+  .cats-grid .cat-emoji { line-height: 0; margin-bottom: 5px; }
+  .cats-grid .cat-emoji svg { display: block; margin: 0 auto; }
   .cat-card { background: white; border-radius: var(--radio); padding: 14px 10px 12px; border: 0.5px solid var(--gris-borde); text-align: center; cursor: pointer; transition: all 0.18s; box-shadow: var(--shadow-sm); position: relative; }
   .cat-card:active { transform: scale(0.96); }
   .cat-card.activa { border-color: var(--verde); background: var(--verde-claro); }
   .cat-emoji { font-size: 24px; display: block; margin-bottom: 6px; }
   .cat-nombre { font-size: 12px; font-weight: 600; color: var(--texto); display: block; }
   .cat-count { font-size: 11px; color: var(--gris-texto); margin-top: 2px; display: block; }
-  .cat-ver-todo { grid-column: span 3; background: var(--verde); border-radius: var(--radio); padding: 14px; border: none; text-align: center; cursor: pointer; color: white; font-weight: 600; font-size: 14px; box-shadow: var(--shadow-sm); transition: all 0.18s; }
+  .cat-ver-todo { grid-column: span 4; background: var(--verde); border-radius: var(--radio); padding: 14px; border: none; text-align: center; cursor: pointer; color: white; font-weight: 600; font-size: 14px; box-shadow: var(--shadow-sm); transition: all 0.18s; }
   .cat-ver-todo:active { transform: scale(0.98); background: var(--verde-oscuro); }
 
   /* CERCA */
@@ -208,11 +213,28 @@
   .cerca-mapa { font-size: 13px; color: var(--verde); font-weight: 500; cursor: pointer; }
 
   /* CARDS SERVICIOS */
+  .ev-dest { display: flex; gap: 14px; background: #163A5C; color: #fff; border-radius: 16px; padding: 14px; margin-bottom: 12px; cursor: pointer; }
+  .ev-dest img { width: 118px; height: 118px; border-radius: 10px; object-fit: cover; flex: none; background: #fff; }
+  .ev-dest img.ev-logo, .ev-mini.ev-logo { object-fit: contain; padding: 8px; background: #fff; }
+  .ev-dest-lbl { font-size: 12px; opacity: .7; }
+  .ev-dest-tit { font-size: 19px; font-weight: 800; line-height: 1.15; margin: 3px 0 5px; }
+  .ev-dest-f { font-size: 12.5px; opacity: .9; }
+  .ev-dest .ev-org { color: rgba(255,255,255,.7); }
+  .ev-dest-btn { margin-top: 10px; background: #fff; color: #1B1F23; text-align: center; font-weight: 700; font-size: 13.5px; padding: 8px; border-radius: 8px; }
+  .ev-fila { display: flex; gap: 14px; align-items: center; background: white; border: 0.5px solid var(--gris-borde); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; box-shadow: var(--shadow-sm); cursor: pointer; }
+  body.dark .ev-fila { background: #2A2A2A; }
+  .ev-txt { flex: 1; min-width: 0; }
+  .ev-tit { font-size: 14.5px; font-weight: 700; color: var(--texto); line-height: 1.25; }
+  .ev-f { font-size: 12px; color: var(--gris-texto); margin-top: 2px; }
+  .ev-org { font-size: 11.5px; color: var(--gris-texto); margin-top: 2px; }
+  .ev-mas { font-size: 12px; font-weight: 700; color: var(--verde); margin-top: 5px; }
+  .ev-mini { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex: none; border: 0.5px solid var(--gris-borde); }
   .servicios-scroll { display: flex; gap: 12px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; padding-bottom: 4px; }
   .servicios-scroll::-webkit-scrollbar { display: none; }
-  .servicio-card { min-width: 160px; background: white; border-radius: var(--radio); border: 0.5px solid var(--gris-borde); padding: 14px; cursor: pointer; box-shadow: var(--shadow-sm); transition: all 0.18s; flex-shrink: 0; }
+  .servicio-dist { font-size: 20px; font-weight: 800; color: #1F4E79; letter-spacing: -0.3px; line-height: 1.1; margin-bottom: 2px; }
+  .servicio-card { min-width: 160px; width: calc(50% - 6px); background: white; border-radius: var(--radio); border: 0.5px solid var(--gris-borde); padding: 14px; cursor: pointer; box-shadow: var(--shadow-sm); transition: all 0.18s; flex-shrink: 0; }
   .servicio-card:active { transform: scale(0.96); }
-  .servicio-foto { width: 100%; height: 80px; border-radius: 8px; background: linear-gradient(135deg, #c8f0e0, #9FE1CB); display: flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 10px; overflow: hidden; }
+  .servicio-foto { width: 100%; height: 96px; border-radius: 8px; background: linear-gradient(135deg, #c8f0e0, #9FE1CB); display: flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 10px; overflow: hidden; }
   .servicio-nombre { font-size: 13px; font-weight: 600; color: var(--texto); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .servicio-dir { font-size: 11px; color: var(--gris-texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .servicio-badges { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
@@ -1779,21 +1801,22 @@
   </div>
   <div style="padding:0 16px 4px;display:flex;gap:12px;overflow-x:auto;scrollbar-width:none" id="eventos-lista"></div>
 
-  <div class="seccion-titulo">¿Qué buscas?</div>
+  <div class="seccion-titulo cats-titulo">¿Qué necesitas?</div>
+  <div class="cats-sub">Los 12 servicios esenciales para moverte por la ciudad</div>
 
   <div class="cats-grid">
-    <div class="cat-card" onclick="irCategoria('cajeros')"><span class="cat-emoji"><span class="ico-atm"><span class="ico-atm-screen"></span><span class="ico-atm-keys"><span class="ico-atm-key"></span><span class="ico-atm-key"></span><span class="ico-atm-key"></span><span class="ico-atm-key"></span><span class="ico-atm-key"></span><span class="ico-atm-key"></span></span><span class="ico-atm-slot"></span></span></span><span class="cat-nombre" data-i18n="cajeros">Cajeros</span><span class="cat-count" data-cat-count="cajeros"></span></div>
-    <div class="cat-card" onclick="irCategoria('veterinario')"><span class="cat-emoji">🐾</span><span class="cat-nombre" data-i18n="veterinario">Veterinarios</span><span class="cat-count" data-cat-count="veterinario"></span></div>
-    <div class="cat-card" onclick="irCategoria('miradores')"><span class="cat-emoji">🏞️</span><span class="cat-nombre" data-i18n="miradores">Miradores</span><span class="cat-count" data-cat-count="miradores"></span></div>
-    <div class="cat-card" onclick="irCategoria('barberia')"><span class="cat-emoji">💈</span><span class="cat-nombre" data-i18n="barberia">Barbería</span><span class="cat-count" data-cat-count="barberia"></span></div>
-    <div class="cat-card" onclick="irCategoria('baños')"><span class="cat-emoji">🚻</span><span class="cat-nombre" data-i18n="baños">Baños</span><span class="cat-count" data-cat-count="baños"></span></div>
-    <div class="cat-card" onclick="irCategoria('estacionamiento')"><span class="cat-emoji">🅿️</span><span class="cat-nombre" data-i18n="estacionamiento">Estacionamiento</span><span class="cat-count" data-cat-count="estacionamiento"></span></div>
-    <div class="cat-card" onclick="irCategoria('fotografia')"><span class="cat-emoji">📷</span><span class="cat-nombre" data-i18n="fotografia">Fotografía</span><span class="cat-count" data-cat-count="fotografia"></span></div>
-    <div class="cat-card" onclick="irCategoria('agua')"><span class="cat-emoji">💧</span><span class="cat-nombre" data-i18n="agua">Agua gratis</span><span class="cat-count" data-cat-count="agua"></span></div>
-    <div class="cat-card" onclick="irCategoria('reciclaje')"><span class="cat-emoji">♻️</span><span class="cat-nombre" data-i18n="reciclaje">Reciclaje</span><span class="cat-count" data-cat-count="reciclaje"></span></div>
-    <div class="cat-card" onclick="irCategoria('hospedaje')"><span class="cat-emoji">🏨</span><span class="cat-nombre">Hospedaje</span><span class="cat-count" data-cat-count="hospedaje"></span></div>
-    <div class="cat-card" onclick="irCategoria('farmacia')"><span class="cat-emoji">💊</span><span class="cat-nombre">Farmacias</span><span class="cat-count" data-cat-count="farmacia"></span></div>
-    <div class="cat-card" onclick="irCategoria('combustible')"><span class="cat-emoji">⛽</span><span class="cat-nombre">Combustible</span><span class="cat-count" data-cat-count="combustible"></span></div>
+    <div class="cat-card" onclick="irCategoria('baños')"><span class="cat-emoji" data-tile="baños"></span><span class="cat-nombre" data-i18n="baños">Baños</span><span class="cat-count" data-cat-count="baños"></span></div>
+    <div class="cat-card" onclick="irCategoria('cajeros')"><span class="cat-emoji" data-tile="cajeros"></span><span class="cat-nombre" data-i18n="cajeros">Cajeros</span><span class="cat-count" data-cat-count="cajeros"></span></div>
+    <div class="cat-card" onclick="irCategoria('estacionamiento')"><span class="cat-emoji" data-tile="estacionamiento"></span><span class="cat-nombre" data-i18n="estacionamiento">Estacionamiento</span><span class="cat-count" data-cat-count="estacionamiento"></span></div>
+    <div class="cat-card" onclick="irCategoria('agua')"><span class="cat-emoji" data-tile="agua"></span><span class="cat-nombre" data-i18n="agua">Agua gratis</span><span class="cat-count" data-cat-count="agua"></span></div>
+    <div class="cat-card" onclick="irCategoria('combustible')"><span class="cat-emoji" data-tile="combustible"></span><span class="cat-nombre">Combustible</span><span class="cat-count" data-cat-count="combustible"></span></div>
+    <div class="cat-card" onclick="irCategoria('farmacia')"><span class="cat-emoji" data-tile="farmacia"></span><span class="cat-nombre">Farmacias</span><span class="cat-count" data-cat-count="farmacia"></span></div>
+    <div class="cat-card" onclick="irCategoria('reciclaje')"><span class="cat-emoji" data-tile="reciclaje"></span><span class="cat-nombre" data-i18n="reciclaje">Reciclaje</span><span class="cat-count" data-cat-count="reciclaje"></span></div>
+    <div class="cat-card" onclick="irCategoria('miradores')"><span class="cat-emoji" data-tile="miradores"></span><span class="cat-nombre" data-i18n="miradores">Miradores</span><span class="cat-count" data-cat-count="miradores"></span></div>
+    <div class="cat-card" onclick="irCategoria('hospedaje')"><span class="cat-emoji" data-tile="hospedaje"></span><span class="cat-nombre">Hospedaje</span><span class="cat-count" data-cat-count="hospedaje"></span></div>
+    <div class="cat-card" onclick="irCategoria('barberia')"><span class="cat-emoji" data-tile="barberia"></span><span class="cat-nombre" data-i18n="barberia">Barbería</span><span class="cat-count" data-cat-count="barberia"></span></div>
+    <div class="cat-card" onclick="irCategoria('fotografia')"><span class="cat-emoji" data-tile="fotografia"></span><span class="cat-nombre" data-i18n="fotografia">Fotografía</span><span class="cat-count" data-cat-count="fotografia"></span></div>
+    <div class="cat-card" onclick="irCategoria('veterinario')"><span class="cat-emoji" data-tile="veterinario"></span><span class="cat-nombre" data-i18n="veterinario">Veterinarios</span><span class="cat-count" data-cat-count="veterinario"></span></div>
     <div class="cat-ver-todo" id="cat-ver-todo" onclick="irCategoria('todo')">🗺️ Ver todos los puntos</div>
   </div>
 
@@ -2829,9 +2852,13 @@
     <textarea class="tv-modal-campo" id="evento-desc" rows="3" maxlength="200" placeholder="Descripción corta (lugar, hora, precio)" style="resize:none"></textarea>
     <input class="tv-modal-campo" id="evento-emoji" placeholder="Emoji (ej: 🎵)" maxlength="4" />
     <input class="tv-modal-campo" id="evento-link" type="url" placeholder="Link de la fuente (https://...)" maxlength="300" />
-    <label style="font-size:12px;color:var(--gris-texto);display:block;text-align:left">Foto o flyer (opcional)</label>
+    <input class="tv-modal-campo" id="evento-organiza" placeholder="Quién organiza (ej: Municipalidad de Villarrica)" maxlength="60" />
+    <label style="font-size:12px;color:var(--gris-texto);display:block;text-align:left">Foto o afiche del evento (opcional)</label>
     <input class="tv-modal-campo" id="evento-foto" type="file" accept="image/*" />
     <img id="evento-foto-prev" style="display:none;width:100%;border-radius:10px;margin-bottom:10px" />
+    <label style="font-size:12px;color:var(--gris-texto);display:block;text-align:left">Logo de quien organiza (se muestra si no hay foto)</label>
+    <input class="tv-modal-campo" id="evento-logo" type="file" accept="image/*" />
+    <img id="evento-logo-prev" style="display:none;max-width:140px;border-radius:10px;margin:0 auto 10px" />
     <button class="btn-primario" onclick="guardarEvento()" style="margin-bottom:10px">✅ Guardar</button>
     <button class="btn-secundario" id="evento-btn-borrar" onclick="borrarEvento()" style="margin-bottom:10px;display:none;color:#c0392b">🗑️ Borrar evento</button>
     <button class="btn-secundario" onclick="cerrarModalEvento()">Cancelar</button>
@@ -4047,7 +4074,7 @@ function pedirUbicacion() {
 // Esta lista solo se usa si Firebase está vacío o sin conexión.
 // Fechas en formato AAAA-MM-DD. Un evento se oculta solo al día siguiente de terminar.
 const EVENTOS_LOCALES = [
-  { id:'ironman-2027', ciudad:'Pucón', emoji:'🏊', nombre:'Itaú Ironman 70.3 Pucón', inicio:'2027-01-10',
+  { id:'ironman-2027', ciudad:'Pucón', emoji:'🏊', nombre:'Itaú Ironman 70.3 Pucón', inicio:'2027-01-10', organiza:'Ironman',
     desc:'Triatlón internacional en el lago Villarrica. Habrá cortes de calles en Pucón ese domingo.',
     link:'https://www.biobiochile.cl/noticias/deportes/mas-deportes/2026/07/21/ironman-de-pucon-abre-sus-cupos-para-edicion-2027.shtml' },
 ];
@@ -4056,6 +4083,7 @@ let eventosFirebase = null;   // null = aún no carga
 let dbEventosRef = null;
 let eventoEditandoId = null;
 let eventoFotoNueva = null;
+let eventoLogoNuevo = null;
 
 function _hoyISO() {
   const d = new Date();
@@ -4082,9 +4110,15 @@ function eventosVigentes() {
     .sort((a,b) => (a.inicio || '9999').localeCompare(b.inicio || '9999'));
 }
 
+function _imgEvento(e) {
+  const ok = v => (typeof v === 'string' && v.startsWith('data:image/')) ? v : '';
+  return ok(e.foto) || ok(e.logo);
+}
 function renderEventos() {
   const cont = document.getElementById('eventos-lista');
   if (!cont) return;
+  cont.style.display = 'block';
+  cont.style.overflowX = 'visible';
   const btnAdd = document.getElementById('eventos-btn-agregar');
   if (btnAdd) btnAdd.style.display = adminActivo ? 'inline-block' : 'none';
   const lista = eventosVigentes();
@@ -4092,28 +4126,40 @@ function renderEventos() {
     cont.innerHTML = `<div style="font-size:12px;color:var(--gris-texto);padding:8px 0">Pronto publicaremos los eventos de la temporada 🌞</div>`;
     return;
   }
-  cont.innerHTML = lista.map((e, i) => {
-    const color = /^#[0-9a-fA-F]{6}$/.test(e.color || '') ? e.color : EVENTO_COLORES[i % EVENTO_COLORES.length];
-    const foto = (typeof e.foto === 'string' && e.foto.startsWith('data:image/')) ? e.foto : '';
+  const accion = e => {
     const link = _linkSeguro(e.link);
-    const clic = adminActivo && e._fb ? `onclick="abrirModalEvento('${esc(e.id)}')"`
-               : link ? `onclick="window.open('${esc(link)}','_blank','noopener')"` : '';
-    return `
-    <div ${clic} style="min-width:200px;max-width:220px;background:white;border-radius:14px;border:0.5px solid var(--gris-borde);overflow:hidden;box-shadow:var(--shadow-sm);flex-shrink:0;${clic ? 'cursor:pointer' : ''}">
-      ${foto ? `<img src="${foto}" alt="" style="width:100%;height:120px;object-fit:cover;display:block" loading="lazy">` : ''}
-      <div style="background:${color};padding:12px 14px;display:flex;align-items:center;gap:8px">
-        <span style="font-size:24px">${esc(e.emoji || '📅')}</span>
-        <div>
-          <div style="font-size:12px;font-weight:700;color:white">${esc(e.nombre)}</div>
-          <div style="font-size:10px;color:rgba(255,255,255,0.85)">${esc(e.ciudad || '')} · ${esc(_fechaEventoTexto(e))}</div>
-        </div>
-      </div>
-      <div style="padding:10px 14px;font-size:11px;color:var(--gris-texto);line-height:1.4">${esc(e.desc || '')}
-        ${adminActivo && e._fb ? '<div style="margin-top:6px;font-weight:700;color:var(--verde)">✏️ Tocar para editar</div>'
-          : link ? '<div style="margin-top:6px;font-weight:700;color:var(--verde)">Ver más →</div>' : ''}
-      </div>
+    if (adminActivo && e._fb) return { clic: `onclick="abrirModalEvento('${esc(e.id)}')"`, txt: 'Editar' };
+    if (link) return { clic: `onclick="window.open('${esc(link)}','_blank','noopener')"`, txt: 'Ver evento' };
+    return { clic: '', txt: '' };
+  };
+  const organiza = e => e.organiza ? `<div class="ev-org">Organiza: ${esc(e.organiza)}</div>` : '';
+  let html = '';
+  let resto = lista;
+  const dest = lista[0];
+  const imgDest = _imgEvento(dest);
+  if (imgDest) {
+    const a = accion(dest);
+    html += `<div class="ev-dest" ${a.clic}>
+      <img src="${imgDest}" alt="" loading="lazy" class="${dest.foto ? '' : 'ev-logo'}">
+      <div class="ev-dest-txt"><div class="ev-dest-lbl">Evento destacado</div>
+        <div class="ev-dest-tit">${esc(dest.nombre)}</div>
+        <div class="ev-dest-f">${esc(dest.ciudad || '')} · ${esc(_fechaEventoTexto(dest))}</div>${organiza(dest)}
+        ${a.txt ? `<div class="ev-dest-btn">${a.txt}</div>` : ''}</div></div>`;
+    resto = lista.slice(1);
+  }
+  html += resto.map((e, i) => {
+    const color = /^#[0-9a-fA-F]{6}$/.test(e.color || '') ? e.color : EVENTO_COLORES[i % EVENTO_COLORES.length];
+    const a = accion(e);
+    const img = _imgEvento(e);
+    return `<div class="ev-fila" ${a.clic}>
+      ${calendarioHtml(e.inicio, color)}
+      <div class="ev-txt"><div class="ev-tit">${esc(e.nombre)}</div>
+        <div class="ev-f">${esc(e.ciudad || '')} · ${esc(_fechaEventoTexto(e))}</div>${organiza(e)}
+        ${a.txt ? `<div class="ev-mas">${a.txt === 'Editar' ? '✏️ Tocar para editar' : 'Ver más →'}</div>` : ''}</div>
+      ${img ? `<img src="${img}" alt="" loading="lazy" class="ev-mini ${e.foto ? '' : 'ev-logo'}">` : ''}
     </div>`;
   }).join('');
+  cont.innerHTML = html;
 }
 
 function cargarEventos() {
@@ -4132,10 +4178,15 @@ function abrirModalEvento(id) {
   if (!adminActivo) { mostrarToast('🔒 Necesitas modo admin'); return; }
   eventoEditandoId = id || null;
   eventoFotoNueva = null;
+  eventoLogoNuevo = null;
   const e = (id && eventosFirebase) ? (eventosFirebase.find(x => x.id === id) || {}) : {};
   const v = (campo, val) => { document.getElementById(campo).value = val || ''; };
   v('evento-nombre', e.nombre); v('evento-ciudad', e.ciudad); v('evento-inicio', e.inicio);
-  v('evento-fin', e.fin); v('evento-desc', e.desc); v('evento-emoji', e.emoji); v('evento-link', e.link);
+  v('evento-fin', e.fin); v('evento-desc', e.desc); v('evento-emoji', e.emoji); v('evento-link', e.link); v('evento-organiza', e.organiza);
+  document.getElementById('evento-logo').value = '';
+  const prevLogo = document.getElementById('evento-logo-prev');
+  prevLogo.style.display = e.logo ? 'block' : 'none';
+  prevLogo.src = e.logo || '';
   document.getElementById('evento-foto').value = '';
   const prev = document.getElementById('evento-foto-prev');
   prev.style.display = e.foto ? 'block' : 'none';
@@ -4150,6 +4201,13 @@ function cerrarModalEvento() {
 }
 
 document.addEventListener('change', ev => {
+  if (ev.target && ev.target.id === 'evento-logo' && ev.target.files[0]) {
+    comprimirFoto(ev.target.files[0], dataUrl => {
+      eventoLogoNuevo = dataUrl;
+      const prev = document.getElementById('evento-logo-prev');
+      prev.src = dataUrl; prev.style.display = 'block';
+    });
+  }
   if (ev.target && ev.target.id === 'evento-foto' && ev.target.files[0]) {
     comprimirFoto(ev.target.files[0], dataUrl => {
       eventoFotoNueva = dataUrl;
@@ -4165,12 +4223,13 @@ function guardarEvento() {
   const ev = {
     nombre: g('evento-nombre'), ciudad: g('evento-ciudad'), inicio: g('evento-inicio'),
     fin: g('evento-fin') || null, desc: g('evento-desc'), emoji: g('evento-emoji') || '📅',
-    link: _linkSeguro(g('evento-link')) || null, ts: Date.now()
+    link: _linkSeguro(g('evento-link')) || null, organiza: g('evento-organiza') || null, ts: Date.now()
   };
   if (!ev.nombre || !ev.ciudad || !ev.inicio) { mostrarToast('Falta nombre, ciudad o fecha'); return; }
   if (ev.fin && ev.fin < ev.inicio) { mostrarToast('La fecha de término es antes del inicio'); return; }
   if (g('evento-link') && !ev.link) { mostrarToast('El link debe empezar con https://'); return; }
   if (eventoFotoNueva) ev.foto = eventoFotoNueva;
+  if (eventoLogoNuevo) ev.logo = eventoLogoNuevo;
   const ref = eventoEditandoId ? dbEventosRef.child(eventoEditandoId) : dbEventosRef.push();
   const op = eventoEditandoId ? ref.update(ev) : ref.set(ev);
   op.then(() => { mostrarToast('✅ Evento guardado'); cerrarModalEvento(); })
@@ -4968,12 +5027,13 @@ function _renderCercaSlice() {
     const distTxt = (userLat && s._dist != null)
       ? (s._dist < 1 ? Math.round(s._dist * 1000) + ' m' : s._dist.toFixed(1) + ' km')
       : '';
-    const fotoHTML = s.foto ? imgConFondo(s.foto, '8px') : s.emoji;
-    const fotoStyle = s.foto ? 'padding:0;overflow:hidden;position:relative' : '';
+    const fotoHTML = s.foto ? imgConFondo(s.foto, '8px') : tile3dHtml(s.tipo, 46);
+    const fotoStyle = s.foto ? 'padding:0;overflow:hidden;position:relative' : 'background:#EEF2F5';
     return `<div class="servicio-card" onclick="verDetalle('${s.id}')">
       <div class="servicio-foto" style="${fotoStyle}">${fotoHTML}</div>
+      ${distTxt ? `<div class="servicio-dist">${distTxt}</div>` : ''}
       <div class="servicio-nombre">${esc(s.nombre)}</div>
-      <div class="servicio-dir"><i class="pin"></i> ${distTxt ? distTxt + ' · ' : ''}${esc(s.dir)}</div>
+      <div class="servicio-dir">${esc(s.dir || '')}</div>
       <div class="servicio-badges">
         <span class="badge ${s.precio === 'Gratis' || !s.precio ? 'badge-gratis' : ''}">${s.precio === 'Gratis' || !s.precio ? 'Gratis' : esc(s.precio)}</span>
         <span class="badge badge-abierto">${esc(s.estado || 'Abierto')}</span>
@@ -5305,6 +5365,42 @@ function pinSvgHtml(s, destacado) {
     <path d="${gota}" fill="${col}"/><path d="M20 4a16 16 0 0 1 16 16c0 13-16 31-16 31z" fill="#000" opacity=".16"/>
     ${borde}<circle cx="20" cy="20" r="11.5" fill="#fff"/>${centro}</svg>`;
 }
+// Baldosa 3D suave (mismo dibujo y color que los pines) para categorías y tarjetas.
+function _tonoColor(hex, f) {
+  const n = parseInt(String(hex).replace('#', ''), 16);
+  const c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * f))));
+  return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+}
+function tile3dHtml(tipo, tam = 52) {
+  if (tipo === 'estacionamiento') tipo = 'parking';
+  const col = PIN_COLOR_TIPO[tipo] || PIN_AZUL;
+  const glifo = _glifoPin(tipo, col) || '';
+  return `<svg width="${tam}" height="${Math.round(tam * 1.08)}" viewBox="0 0 52 56" style="overflow:visible" aria-hidden="true">
+    <ellipse cx="26" cy="53.5" rx="18" ry="2.6" fill="#000" opacity=".18"/>
+    <rect x="2" y="4" width="48" height="48" rx="13" fill="${_tonoColor(col, .72)}"/>
+    <rect x="2" y="1" width="48" height="47" rx="13" fill="${col}"/>
+    <path d="M50 14v21a13 13 0 0 1-13 13H15z" fill="#000" opacity=".13"/>
+    <path d="M8 10a9 9 0 0 1 8-6h18" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".35"/>
+    <circle cx="26" cy="24.5" r="14" fill="#fff"/><g transform="translate(6 4.5)">${glifo}</g></svg>`;
+}
+function pintarBaldosasCategorias() {
+  document.querySelectorAll('[data-tile]').forEach(el => { el.innerHTML = tile3dHtml(el.dataset.tile); });
+}
+// Hoja de calendario 3D para la fecha de un evento (AAAA-MM-DD)
+function calendarioHtml(iso, color, tam = 54) {
+  const MES = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+  const [, m, d] = String(iso || '').split('-').map(Number);
+  const mes = MES[(m || 1) - 1] || '', dia = d || '';
+  return `<svg width="${tam}" height="${Math.round(tam * 1.12)}" viewBox="0 0 58 65" style="overflow:visible;flex:none" aria-label="${dia} ${mes}">
+    <ellipse cx="29" cy="62.5" rx="20" ry="2.6" fill="#000" opacity=".18"/>
+    <rect x="3" y="8" width="52" height="52" rx="9" fill="#D5DADF"/>
+    <rect x="3" y="5" width="52" height="52" rx="9" fill="#fff"/>
+    <path d="M3 14a9 9 0 0 1 9-9h34a9 9 0 0 1 9 9v6H3z" fill="${color}"/>
+    <rect x="15" y="1" width="5" height="11" rx="2.5" fill="#1B1F23"/><rect x="38" y="1" width="5" height="11" rx="2.5" fill="#1B1F23"/>
+    <text x="29" y="18.5" text-anchor="middle" font-family="Arial Narrow,Arial,sans-serif" font-weight="700" font-size="11.5" fill="#fff" letter-spacing="1">${mes}</text>
+    <text x="29" y="48" text-anchor="middle" font-family="Arial Narrow,Arial,sans-serif" font-weight="700" font-size="27" fill="#1B1F23">${dia}</text></svg>`;
+}
+
 function iconoServicio(s) {
   const destacado = esDestacado(s);
   const W = destacado ? 50 : 40, H = Math.round(W * 1.3);
@@ -7372,6 +7468,7 @@ function cerrarFormNuevoPunto(e) {
 // ── FIN MODO GASTRONOMÍA ───────────────────────────────────
 
 window.addEventListener('load', () => {
+  pintarBaldosasCategorias();
   // Swipe-down para cerrar panel de notificaciones
   const notifSheet = document.querySelector('.notif-sheet');
   if (notifSheet) {
