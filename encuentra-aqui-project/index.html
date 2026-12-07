@@ -2776,7 +2776,7 @@
     <div class="menu-item" onclick="irPantalla('ranking')">
       <div class="menu-item-left">
         <div class="menu-ico rojo">🏆</div>
-        <div><div class="menu-nombre">Ranking colaboradores</div><div class="menu-desc" id="ranking-menu-desc">Top 10 de Villarrica</div></div>
+        <div><div class="menu-nombre">Ranking colaboradores</div><div class="menu-desc" id="ranking-menu-desc">Tus puntos como colaborador</div></div>
       </div>
       <div class="menu-arrow">›</div>
     </div>
@@ -2859,7 +2859,7 @@
     <div class="puntos-item"><span class="puntos-accion">👍 Tu lugar fue útil</span><span class="puntos-valor">+5 pts</span></div>
   </div>
 
-  <div style="padding:0 16px 8px;font-size:13px;font-weight:700;color:var(--gris-texto);text-transform:uppercase;letter-spacing:0.5px">Top 10</div>
+  <div style="padding:0 16px 8px;font-size:13px;font-weight:700;color:var(--gris-texto);text-transform:uppercase;letter-spacing:0.5px">Ranking</div>
   <div class="ranking-list" id="ranking-lista"></div>
 </div>
 
@@ -2880,7 +2880,6 @@
     <div id="detalle-badges" class="detalle-badges">
       <span class="detalle-badge badge-gratis">Gratis</span>
       <span class="detalle-badge badge-abierto">Abierto ahora</span>
-      <span class="detalle-badge badge-verif">✓ Verificado</span>
     </div>
     <div class="info-grid">
       <div class="info-chip"><div class="info-chip-label">Precio</div><div class="info-chip-val" id="det-chip-precio">Gratis</div></div>
@@ -3141,19 +3140,10 @@ function getNivel(pts) {
 
 function getNivelNombre(pts) { return getNivel(pts).nombre; }
 
-// Datos simulados del ranking (en producción vendrían de la base de datos)
-let rankingData = JSON.parse(localStorage.getItem('rankingData') || 'null') || [
-  { id:'u1', nombre:'Javier M.',    avatar:'👨', pts:420, agregados:7, resenas:8  },
-  { id:'u2', nombre:'Valentina R.', avatar:'👩', pts:310, agregados:5, resenas:9  },
-  { id:'u3', nombre:'Sebastián P.', avatar:'🧑', pts:290, agregados:4, resenas:11 },
-  { id:'u4', nombre:'Catalina L.',  avatar:'👩', pts:215, agregados:3, resenas:5  },
-  { id:'u5', nombre:'Matías O.',    avatar:'👨', pts:180, agregados:2, resenas:8  },
-  { id:'u6', nombre:'Isidora F.',   avatar:'👩', pts:140, agregados:2, resenas:4  },
-  { id:'u7', nombre:'Felipe C.',    avatar:'🧑', pts:110, agregados:2, resenas:1  },
-  { id:'u8', nombre:'Antonia V.',   avatar:'👩', pts:95,  agregados:1, resenas:4  },
-  { id:'u9', nombre:'Rodrigo T.',   avatar:'👨', pts:80,  agregados:1, resenas:3  },
-  { id:'u10',nombre:'Paula S.',     avatar:'👩', pts:60,  agregados:1, resenas:1  },
-];
+// Ranking: solo personas reales. Aún no hay ranking compartido entre teléfonos,
+// así que se muestra solo tu propio puntaje (sin usuarios de ejemplo inventados).
+localStorage.removeItem('rankingData');
+let rankingData = [];
 
 let miPerfil = JSON.parse(localStorage.getItem('miPerfil') || 'null') || {
   id: 'yo', nombre: 'Tú', avatar: '👤', pts: 0, agregados: 0, resenas: 0
@@ -3191,9 +3181,10 @@ function actualizarPerfil() {
   document.getElementById('desc-mis-resenas').textContent = miPerfil.resenas + ' reseña' + (miPerfil.resenas !== 1 ? 's' : '') + ' escrita' + (miPerfil.resenas !== 1 ? 's' : '');
   const todos = [...rankingData, miPerfil].sort((a, b) => b.pts - a.pts);
   const pos = todos.findIndex(u => u.id === 'yo') + 1;
-  document.getElementById('perfil-rango-txt').textContent = pos <= 10 ? '🏆 #' + pos + ' en el ranking' : '📊 Posición #' + pos;
+  const hayOtros = rankingData.some(u => u.id !== 'yo');
+  document.getElementById('perfil-rango-txt').textContent = !hayOtros ? '📊 ' + miPerfil.pts + ' puntos' : pos <= 10 ? '🏆 #' + pos + ' en el ranking' : '📊 Posición #' + pos;
   document.getElementById('ranking-yo-pts').textContent = miPerfil.pts + ' pts';
-  document.getElementById('ranking-yo-pos').textContent = '#' + pos + ' del ranking';
+  document.getElementById('ranking-yo-pos').textContent = hayOtros ? '#' + pos + ' del ranking' : nivel.ico + ' ' + nivel.nombre;
   renderInsignias();
 }
 
@@ -3203,7 +3194,8 @@ function renderRanking() {
   const todos  = [...sinYo, miPerfil].sort((a, b) => b.pts - a.pts).slice(0, 10);
   const lista  = document.getElementById('ranking-lista');
   const medallas = ['🥇', '🥈', '🥉'];
-  lista.innerHTML = todos.map((u, i) => {
+  const aviso = sinYo.length ? '' : `<div style="padding:12px 16px;font-size:12px;color:var(--gris-texto);line-height:1.5">Por ahora el ranking muestra solo tus puntos. Cuando más exploradores se sumen, aquí verás a los demás.</div>`;
+  lista.innerHTML = aviso + todos.map((u, i) => {
     const esYo = u.id === 'yo';
     const cls  = esYo ? 'yo' : i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
     const pos  = medallas[i] || (i + 1);
@@ -3514,7 +3506,7 @@ function marcarUtil() {
   dbRef.child(safeId).child('util_count').transaction(v => (v || 0) + 1).then(res => {
     const nuevo = res.snapshot.val() || 1;
     sumarPuntos('util');
-    agregarNotif('util', '👍', `¡El punto <b>${currentDetallePinNombre}</b> fue marcado como útil! +5 pts`);
+    agregarNotif('util', '👍', `¡El punto <b>${esc(currentDetallePinNombre)}</b> fue marcado como útil! +5 pts`);
     mostrarToast('👍 ¡Gracias! +5 puntos');
 
     const btn  = document.getElementById('btn-util');
@@ -3684,7 +3676,7 @@ function verDetalle(id) {
       emoji: pinData.emoji, nombre: pinData.nombre,
       dir: pinData.dir || '', desc: pinData.desc || '',
       precio: pinData.precio || 'Gratis', estado: pinData.estado || 'Abierto',
-      bgGrad: `linear-gradient(135deg,${pinData.color}88,${pinData.color})`
+      bgGrad: `linear-gradient(135deg,${colorSeguro(pinData.color)}88,${colorSeguro(pinData.color)})`
     };
   }
   const d = datos[id] || datos['baño-plaza'];
@@ -3706,7 +3698,7 @@ function verDetalle(id) {
     hero.innerHTML = imgConFondo(pinData.foto, '0px') + '<div style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.45);color:white;font-size:11px;padding:3px 8px;border-radius:10px">🔍 Toca para ampliar</div>';
     hero.onclick = () => abrirFotoFullscreen(pinData.foto);
   } else {
-    hero.innerHTML = d.emoji;
+    hero.textContent = d.emoji || '';
     hero.style.background = d.bgGrad;
     hero.style.cursor = '';
     hero.onclick = null;
@@ -3766,7 +3758,7 @@ function verDetalle(id) {
         ? `<span class="detalle-badge badge-abierto">Abierto ahora</span>`
         : `<span class="detalle-badge" style="background:#FEECEC;color:#A32D2D">Cerrado</span>`;
     }
-    b += `<span class="detalle-badge badge-verif">✓ Verificado</span>`;
+    if (pinData?.verificado === true) b += `<span class="detalle-badge badge-verif">✓ Verificado</span>`; // solo si el admin lo revisó en terreno
     const planSocio = socioActivo(pinData);
     if (planSocio) b = `<span class="detalle-badge sello-socio">⭐ ${planSocio.nombre}</span>` + b;
     badgesEl.innerHTML = b;
@@ -3898,6 +3890,8 @@ function comprimirFoto(file, callback) {
 // Genera HTML con blur fill + imagen sin recorte para pantallas de display
 function imgConFondo(src, radio) {
   const r = radio || '0px';
+  src = fotoSegura(src);
+  if (!src) return '';
   return `<div style="position:absolute;inset:0;overflow:hidden;border-radius:${r}">` +
     `<div style="position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);background:url('${src}') center/cover no-repeat;filter:blur(18px);opacity:0.6"></div>` +
     `<img src="${src}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none" />` +
@@ -3949,7 +3943,7 @@ function publicarServicio() {
     const tipoReal = tipo === 'caja_vecina' ? 'cajeros' : tipo;
     miPerfil.tiposAgregados[tipoReal] = (miPerfil.tiposAgregados[tipoReal] || 0) + 1;
     sumarPuntos('agregar');
-    agregarNotif('nuevo_pin', emoji, `Nuevo punto agregado: <b>${nombre}</b>`);
+    agregarNotif('nuevo_pin', emoji, `Nuevo punto agregado: <b>${esc(nombre)}</b>`);
     _escribirNotifAdmin({ tipo: 'nuevo_pin', nombre, emoji, tipo_pin: tipo });
     mostrarToast('✅ ¡Punto publicado en el mapa para todos!');
     simularNotifUso(nombre);
@@ -4021,8 +4015,8 @@ function renderTodosServicios(query) {
     return;
   }
   lista.innerHTML = resultados.map(s => `
-    <div class="busq-resultado-item" onclick="irDesdeResultado('${s.id}')">
-      <div class="busq-res-ico" style="background:${s.color}22">${s.emoji}</div>
+    <div class="busq-resultado-item" onclick="irDesdeResultado(${jsq(s.id)})">
+      <div class="busq-res-ico" style="background:${colorSeguro(s.color)}22">${esc(s.emoji)}</div>
       <div class="busq-res-info">
         <div class="busq-res-nombre">${resaltarTexto(s.nombre, query)}</div>
         <div class="busq-res-dir"><i class="pin" style="width:10px;height:13px"></i> ${resaltarTexto(s.dir || 'Villarrica', query)}</div>
@@ -4317,8 +4311,8 @@ function renderEventos() {
   }
   const accion = e => {
     const link = _linkSeguro(e.link);
-    if (adminActivo && e._fb) return { clic: `onclick="abrirModalEvento('${esc(e.id)}')"`, txt: 'Editar' };
-    if (link) return { clic: `onclick="window.open('${esc(link)}','_blank','noopener')"`, txt: 'Ver evento' };
+    if (adminActivo && e._fb) return { clic: `onclick="abrirModalEvento(${jsq(e.id)})"`, txt: 'Editar' };
+    if (link) return { clic: `onclick="window.open(${jsq(link)},'_blank','noopener')"`, txt: 'Ver evento' };
     return { clic: '', txt: '' };
   };
   const organiza = e => e.organiza ? `<div class="ev-org">Organiza: ${esc(e.organiza)}</div>` : '';
@@ -4423,25 +4417,25 @@ function renderPantallaHospedaje() {
     return;
   }
   cuerpo.innerHTML = lista.map(s => {
-    const id = esc(s.id), fotos = fotosHospedaje(s);
+    const id = s.id, fotos = fotosHospedaje(s);
     const galeria = fotos.length
-      ? `<div class="hosp-fotos" onscroll="_hospContador(this)" onclick="verHospedaje('${id}')">${fotos.map(f => `<img src="${f}" alt="" loading="lazy">`).join('')}</div>`
-      : `<div class="hosp-fotos" onclick="verHospedaje('${id}')"><div class="hosp-sinfoto">${tile3dHtml('hospedaje', 76)}</div></div>`;
+      ? `<div class="hosp-fotos" onscroll="_hospContador(this)" onclick="verHospedaje(${jsq(id)})">${fotos.map(f => `<img src="${f}" alt="" loading="lazy">`).join('')}</div>`
+      : `<div class="hosp-fotos" onclick="verHospedaje(${jsq(id)})"><div class="hosp-sinfoto">${tile3dHtml('hospedaje', 76)}</div></div>`;
     const km = dist(s), d = km === 9999 ? '' : (km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(1).replace('.', ',') + ' km');
     const tipo = [_subtipoHosp(s), s.ciudad].filter(Boolean).map(esc).join(' · ');
     const precio = /\d/.test(s.precio || '') ? `<div class="hosp-precio">Desde <b>${esc(String(s.precio).replace(/^\s*desde\s*/i, ''))}</b></div>` : '';
     const plan = esDestacado(s) ? `<div class="hosp-etq">${s.socio === 'exclusiva' ? 'Exclusivo' : 'Destacado'}</div>` : '';
     return `<div class="hosp-card">${galeria}
       ${fotos.length > 1 ? `<div class="hosp-cont">1 / ${fotos.length}</div>` : ''}${plan}
-      <button class="hosp-cor ${guard.includes(s.id) ? 'on' : ''}" aria-label="Guardar" onclick="toggleGuardarHosp('${id}', this)">
+      <button class="hosp-cor ${guard.includes(s.id) ? 'on' : ''}" aria-label="Guardar" onclick="toggleGuardarHosp(${jsq(id)}, this)">
         <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" stroke-width="2" stroke-linejoin="round"/></svg></button>
-      <div class="hosp-info" onclick="verHospedaje('${id}')">
+      <div class="hosp-info" onclick="verHospedaje(${jsq(id)})">
         ${tipo ? `<div class="hosp-tipo">${tipo}</div>` : ''}
         <div class="hosp-nom">${esc(s.nombre)}</div>
         ${d ? `<div class="hosp-dist">A ${d} de ti</div>` : ''}${precio}
       </div>
-      <div class="hosp-btns"><button onclick="verHospedaje('${id}')">Ver ficha</button>
-        ${s.whatsapp ? `<button class="hosp-wa" onclick="abrirWhatsappServicio('${id}')">WhatsApp</button>` : ''}</div>
+      <div class="hosp-btns"><button onclick="verHospedaje(${jsq(id)})">Ver ficha</button>
+        ${s.whatsapp ? `<button class="hosp-wa" onclick="abrirWhatsappServicio(${jsq(id)})">WhatsApp</button>` : ''}</div>
     </div>`;
   }).join('');
 }
@@ -4515,7 +4509,7 @@ function renderPantallaEventos() {
   const d = new Date();
   const chips = [['todos', 'Todos'], ['semana', 'Esta semana'], ['mes', MESES[d.getMonth()]], ['prox', MESES[(d.getMonth() + 1) % 12]]];
   document.getElementById('evp-chips').innerHTML = chips.map(([k, t]) =>
-    `<button class="chip-ev ${k === _evpFiltro ? 'on' : ''}" onclick="_evpFiltro='${k}';renderPantallaEventos()">${t}</button>`).join('');
+    `<button class="chip-ev ${k === _evpFiltro ? 'on' : ''}" onclick="_evpFiltro=${jsq(k)};renderPantallaEventos()">${t}</button>`).join('');
   const lista = _evpFiltrar(eventosVigentes(), _evpFiltro);
   const cuerpo = document.getElementById('evp-cuerpo');
   if (!lista.length) {
@@ -4532,8 +4526,8 @@ function renderPantallaEventos() {
   };
   const accion = e => {
     const link = _linkSeguro(e.link);
-    if (adminActivo && e._fb) return { clic: `onclick="abrirModalEvento('${esc(e.id)}')"`, txt: 'Editar' };
-    if (link) return { clic: `onclick="window.open('${esc(link)}','_blank','noopener')"`, txt: 'Ver evento' };
+    if (adminActivo && e._fb) return { clic: `onclick="abrirModalEvento(${jsq(e.id)})"`, txt: 'Editar' };
+    if (link) return { clic: `onclick="window.open(${jsq(link)},'_blank','noopener')"`, txt: 'Ver evento' };
     return { clic: '', txt: '' };
   };
   const org = e => e.organiza ? `<div class="evp-org">Organiza: ${esc(e.organiza)}</div>` : '';
@@ -4740,7 +4734,7 @@ function abrirNotificaciones() {
     lista.innerHTML = notificaciones.map(n => {
       const t = NOTIF_TIPOS[n.tipo] || NOTIF_TIPOS.sistema;
       return `<div class="notif-item ${n.leida ? '' : 'no-leida'}" onclick="leerNotif('${n.id}')">
-        <div class="notif-ico" style="background:${t.bg}">${n.emoji}</div>
+        <div class="notif-ico" style="background:${t.bg}">${esc(n.emoji)}</div>
         <div class="notif-contenido">
           <div class="notif-texto">${n.texto}</div>
           <div class="notif-tiempo">Hoy · ${n.tiempo}</div>
@@ -4929,6 +4923,11 @@ function cerrarGaleriaAv(e) {
 function esc(v) {
   return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+// Seguridad: solo colores hex y fotos base64 válidas (los puntos los puede crear cualquiera).
+// Para pasar un texto como argumento dentro de onclick="..." sin que una comilla rompa el código.
+function jsq(v) { return esc(JSON.stringify(String(v ?? ''))); }
+function colorSeguro(c, def = '#1F4E79') { return /^#[0-9a-fA-F]{3,8}$/.test(String(c || '')) ? c : def; }
+function fotoSegura(f) { return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(String(f || '')) ? f : ''; }
 
 // ── FIREBASE ──────────────────────────────────────────────
 const firebaseConfig = {
@@ -5347,7 +5346,7 @@ function revisarPinsEnLago() {
   ov.className = 'rs-overlay';
   ov.onclick = e => { if (e.target === ov) ov.remove(); };
   const lista = enLago.length
-    ? enLago.map(s => `<div class="rs-item" style="cursor:pointer" onclick="irAPinEnLago('${esc(s.id)}')"><div class="rs-item-nombre">${esc(s.emoji || '')} ${esc(s.nombre || '')}</div><div style="font-size:12px;color:#666">${esc(s.ciudad || '')} · ${esc(puntoEnLago(s.lat, s.lng))} · toca para corregir</div></div>`).join('')
+    ? enLago.map(s => `<div class="rs-item" style="cursor:pointer" onclick="irAPinEnLago(${jsq(s.id)})"><div class="rs-item-nombre">${esc(s.emoji || '')} ${esc(s.nombre || '')}</div><div style="font-size:12px;color:#666">${esc(s.ciudad || '')} · ${esc(puntoEnLago(s.lat, s.lng))} · toca para corregir</div></div>`).join('')
     : '<div style="padding:16px 0;color:#0F6E56;font-weight:700">✅ No hay puntos dentro de los lagos Villarrica ni Calafquén.</div>';
   ov.innerHTML = `<div class="rs-sheet"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:16px">🌊 Puntos en el lago (${enLago.length})</b><button onclick="document.getElementById('overlay-pins-lago').remove()" style="background:#eee;border:none;border-radius:50%;width:32px;height:32px;cursor:pointer">✕</button></div>${lista}</div>`;
   document.body.appendChild(ov);
@@ -5434,7 +5433,7 @@ function _renderCercaSlice() {
       : '';
     const fotoHTML = s.foto ? imgConFondo(s.foto, '8px') : tile3dHtml(s.tipo, 46);
     const fotoStyle = s.foto ? 'padding:0;overflow:hidden;position:relative' : 'background:#EEF2F5';
-    return `<div class="servicio-card" onclick="verDetalle('${s.id}')">
+    return `<div class="servicio-card" onclick="verDetalle(${jsq(s.id)})">
       <div class="servicio-foto" style="${fotoStyle}">${fotoHTML}</div>
       ${distTxt ? `<div class="servicio-dist">${distTxt}</div>` : ''}
       <div class="servicio-nombre">${esc(s.nombre)}</div>
@@ -5782,13 +5781,13 @@ function _glifoAventura(p) {
 }
 function pinSvgHtml(s, destacado) {
   const tipo = s.tipo;
-  const col = s.bloqueado ? '#8A939B' : (PIN_COLOR_TIPO[tipo] || s.color || PIN_AZUL);
+  const col = s.bloqueado ? '#8A939B' : (PIN_COLOR_TIPO[tipo] || colorSeguro(s.color, PIN_AZUL));
   const W = destacado ? 50 : 40, H = Math.round(W * 1.3);
   const gota = 'M20 51C20 51 4 33 4 20a16 16 0 0 1 32 0c0 13-16 31-16 31z';
   const glifo = s.bloqueado ? null : _glifoPin(tipo, col);
   const centro = glifo
     ? glifo
-    : `<text x="20" y="25" text-anchor="middle" font-size="13">${s.bloqueado ? '🚫' : (s.emoji || '📍')}</text>`;
+    : `<text x="20" y="25" text-anchor="middle" font-size="13">${s.bloqueado ? '🚫' : esc(s.emoji || '📍')}</text>`;
   const borde = destacado
     ? `<path d="${gota}" fill="none" stroke="#C99A2E" stroke-width="3.2"/>`
     : `<path d="${gota}" fill="none" stroke="#fff" stroke-width="2"/>`;
@@ -5891,7 +5890,7 @@ let _dsPlan = 'destacada', _dsFoto = null, _dsCoords = null, _dsUltima = null;
 
 function abrirDestacaNegocio() {
   document.getElementById('ds-planes').innerHTML = Object.keys(PRECIOS_SOCIO).map(k => `
-    <div class="ds-plan ${k === _dsPlan ? 'sel' : ''}" onclick="dsElegirPlan('${k}')">
+    <div class="ds-plan ${k === _dsPlan ? 'sel' : ''}" onclick="dsElegirPlan(${jsq(k)})">
       <div class="ds-plan-top"><span>${PLANES_SOCIO[k].nombre}${k === 'destacada' ? ' · recomendado' : ''}</span><span>${_fmtCLP(PRECIOS_SOCIO[k].precio)}</span></div>
       <div class="ds-plan-desc">${PRECIOS_SOCIO[k].desc}. Temporada hasta el 31 de marzo.</div>
     </div>`).join('');
@@ -6051,8 +6050,8 @@ function _cargarSolicitudesSocios() {
         ${s.foto ? `<img src="${esc(s.foto)}" alt="" style="width:100%;height:110px;object-fit:cover;border-radius:8px;margin-bottom:8px" />` : ''}
         <div class="rs-item-nombre">${esc((TIPOS_NEGOCIO[s.tipo] || {}).emoji || '')} ${esc(s.nombre)}</div>
         <div class="rs-item-datos">${esc((PLANES_SOCIO[s.plan] || {}).nombre || '')} · ${_fmtCLP(s.precio || 0)} · ${esc(s.zona)}<br>${esc(s.dir)}<br>${esc(s.contacto)} · WhatsApp ${esc(s.whatsapp)} · ${esc(s.email)}<br>${esc(s.desc)}</div>
-        <button class="rs-btn" onclick="aprobarSolicitudSocio('${esc(k)}')">✅ Pago recibido: publicar</button>
-        <button class="rs-btn" style="background:#eee;color:#A32D2D;margin-top:6px" onclick="rechazarSolicitudSocio('${esc(k)}')">Rechazar</button>
+        <button class="rs-btn" onclick="aprobarSolicitudSocio(${jsq(k)})">✅ Pago recibido: publicar</button>
+        <button class="rs-btn" style="background:#eee;color:#A32D2D;margin-top:6px" onclick="rechazarSolicitudSocio(${jsq(k)})">Rechazar</button>
       </div>`;
     }).join('') : '<div class="rs-item-datos">No hay solicitudes pendientes.</div>';
   }).catch(() => { cont.textContent = 'No se pudieron leer las solicitudes. Revisa las reglas de Firebase.'; });
@@ -6181,7 +6180,7 @@ function renderMiNegocio() {
     <div class="mn-card"><div class="mn-nom">${esc(d.nombre)}</div>
       ${plan ? `<div class="mn-plan">${esc(plan)}</div>` : ''}
       <div class="mn-hasta">${vencido ? 'Su plan venció el ' : 'Vigente hasta el '}${esc(fecha(d.hasta))}</div></div>
-    <div class="mn-grid">${acciones.map(([k, c, t]) => `<button class="mn-acc" onclick="_mnAccion('${k}')">${_tileAccion(c, GLIFOS_MN[k])}<span>${t}</span></button>`).join('')}</div>
+    <div class="mn-grid">${acciones.map(([k, c, t]) => `<button class="mn-acc" onclick="_mnAccion(${jsq(k)})">${_tileAccion(c, GLIFOS_MN[k])}<span>${t}</span></button>`).join('')}</div>
     <div class="mn-met" id="mn-met"><div class="mn-met-tit">${nomMes(meses[0])}, hasta ahora</div>
       <div class="mn-nums"><div class="mn-num"><b>${act.vistas || 0}</b><span>personas vieron su ficha</span></div>
         <div class="mn-num"><b>${act.whatsapp || 0}</b><span>tocaron su WhatsApp</span></div></div></div>
@@ -6223,7 +6222,7 @@ function renderOpinionesMirador(pin, data) {
   const ops = Object.values(data).filter(o => o && CRITERIOS_MIRADOR.every(([k]) => o[k] >= 1 && o[k] <= 5)).sort((a, b) => (b.ts || 0) - (a.ts || 0));
   const yaEnvio = localStorage.getItem('opinion_' + pin.id);
   const boton = yaEnvio ? '<div class="op-item-f" style="margin-top:10px;text-align:center">Ya enviaste tu opinión de este mirador. ¡Gracias!</div>'
-                        : `<button class="op-btn" onclick="abrirFormOpinion('${esc(pin.id)}')">Dejar mi opinión</button>`;
+                        : `<button class="op-btn" onclick="abrirFormOpinion(${jsq(pin.id)})">Dejar mi opinión</button>`;
   if (!ops.length) {
     box.innerHTML = `<div class="op-tit">Opiniones de visitantes</div>
       <div class="op-vacio">Aún no hay opiniones de este mirador. Si ya lo visitaste, cuéntale a otros cómo es la vista y cómo se llega.</div>${boton}`;
@@ -6484,7 +6483,7 @@ function confirmarNuevoPin() {
   if (dbRef) dbRef.child(nuevo.id).set(nuevo);
   cerrarModalPin();
   sumarPuntos('agregar');
-  agregarNotif('nuevo_pin', pinSelEmoji, `Nuevo punto agregado: <b>${nombre}</b>`);
+  agregarNotif('nuevo_pin', pinSelEmoji, `Nuevo punto agregado: <b>${esc(nombre)}</b>`);
   mostrarToast('✅ Punto agregado al mapa');
   simularNotifUso(nombre);
 }
@@ -6570,7 +6569,7 @@ function abrirEditarPin(s, marker) {
   const emoji = document.getElementById('edit-foto-emoji');
   if (s.foto) { img.src = s.foto; img.style.display = 'block'; emoji.style.display = 'none'; }
   else { img.style.display = 'none'; emoji.style.display = 'block'; emoji.textContent = s.emoji; }
-  document.getElementById('edit-foto-preview').style.background = `linear-gradient(135deg,${s.color}88,${s.color})`;
+  document.getElementById('edit-foto-preview').style.background = `linear-gradient(135deg,${colorSeguro(s.color)}88,${colorSeguro(s.color)})`;
 
   // Tipo
   document.querySelectorAll('#edit-tipos-mini .tipo-mini').forEach(b => {
@@ -6964,7 +6963,7 @@ function aplicarCiudad() {
   if (rankingSub) rankingSub.textContent = 'Los más activos de ' + c.nombre;
 
   const rankingMenuDesc = document.getElementById('ranking-menu-desc');
-  if (rankingMenuDesc) rankingMenuDesc.textContent = 'Top 10 de ' + c.nombre;
+  if (rankingMenuDesc) rankingMenuDesc.textContent = 'Tus puntos como colaborador';
 }
 
 // ── CLIMA ─────────────────────────────────────────────────
@@ -7849,7 +7848,7 @@ function _distTxtGastro(p) {
   return d < 1 ? Math.round(d * 1000) + ' m' : d.toFixed(1).replace('.', ',') + ' km';
 }
 function filaGastroHtml(p, extra = {}) {
-  const fotoOk = /^data:image\/(jpeg|png|webp);base64,/.test(p.foto || '') ? p.foto : '';
+  const fotoOk = fotoSegura(p.foto);
   const tipo = String(extra.tipo || p.tag || '').replace(/^[^\p{L}]+/u, '').replace(/·\s*[^\p{L}]+/gu, '· ');
   const dist = _distTxtGastro(p);
   const precio = p.precio ? String(p.precio).split('—')[0].trim() : '';
