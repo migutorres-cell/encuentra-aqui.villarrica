@@ -2322,7 +2322,6 @@
   <div class="mapa-container">
     <div id="mapa-real"></div>
     <button class="fab-admin-mapa" id="btn-admin-mapa" onclick="pedirPinAdmin()">🔒 Admin</button>
-    <button class="fab-sembrar" id="btn-cargar-avatares" onclick="document.getElementById('av-carga-input').click()" style="bottom:136px;background:#7C3AED">🧗 Cargar avatares</button>
     <button class="fab-sembrar fab-reporte-socios" id="btn-reporte-socios" onclick="abrirReporteSocios()">📊 Reporte socios</button>
     <button class="fab-sembrar fab-revisar-lago" id="btn-revisar-lago" onclick="revisarPinsEnLago()">🌊 Puntos en el lago</button>
     <div class="barra-mover-pin" id="barra-mover-pin">
@@ -2334,7 +2333,6 @@
         <button onclick="guardarUbicacionMovida()" style="background:var(--verde);color:white">✅ Guardar ubicación</button>
       </div>
     </div>
-    <input type="file" id="av-carga-input" accept="image/*" multiple style="display:none" onchange="cargarImagenesAvatares(this)">
     <button class="fab-mi-ubicacion" onclick="centrarEnMiUbicacion()">📍 Mi ubicación</button>
     <button class="fab-falta" onclick="abrirFaltaAlgo()"><span class="fab-falta-ico">❓</span> ¿Falta algo aquí?</button>
   </div>
@@ -2847,8 +2845,8 @@
     <button class="btn-back" onclick="volverAtras()">←</button>
     <div style="font-size:15px;font-weight:600" id="detalle-header-nombre">Detalle</div>
     <div style="margin-left:auto;display:flex;gap:8px">
-      <button class="btn-back" onclick="editarDesdeDetalle()">✏️</button>
-      <button class="btn-back" onclick="eliminarDesdeDetalle()">🗑️</button>
+      <button class="btn-back solo-admin" style="display:none" onclick="editarDesdeDetalle()">✏️</button>
+      <button class="btn-back solo-admin" style="display:none" onclick="eliminarDesdeDetalle()">🗑️</button>
     </div>
   </div>
   <div id="detalle-hero" class="detalle-hero">🚻</div>
@@ -4898,13 +4896,13 @@ function _escenaAvatar(av, size) {
 
 
 function _caraFace(av, size=60){
-  const imgSrc = av.img || localStorage.getItem('av_img_' + av.id);
+  const imgSrc = av.img;
   if (imgSrc) return `<img src="${imgSrc}" style="width:${size}px;height:${size}px;object-fit:cover;object-position:top center;display:block;" />`;
   return _escenaAvatar(av, size);
 }
 
 function _cuerpoSVG(av){
-  const imgSrc = av.img || localStorage.getItem('av_img_' + av.id);
+  const imgSrc = av.img;
   if (imgSrc) return `<div style="animation:flotarGrande 3s ease-in-out infinite;filter:drop-shadow(0 14px 32px rgba(0,0,0,0.55))">
     <img src="${imgSrc}" style="width:min(260px,72vw);height:auto;display:block;margin:0 auto;" />
   </div>`;
@@ -5034,55 +5032,8 @@ let serviciosPins = [];
 
 
 
-function cargarImagenesAvatares(input) {
-  const files = Array.from(input.files);
-  if (!files.length) { mostrarToast('⚠️ No se seleccionaron archivos'); return; }
-  const total = Math.min(files.length, 12);
-  mostrarToast(`⏳ Cargando ${total} imágenes...`);
-  files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-  let procesadas = 0;
-  files.slice(0, 12).forEach((file, index) => {
-    const id = 'av' + (index + 1);
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const img = new Image();
-      img.onload = function() {
-        const canvas = document.createElement('canvas');
-        const MAX = 420;
-        let w = img.width, h = img.height;
-        if (w > MAX) { h = Math.round(h * MAX / w); w = MAX; }
-        canvas.width = w; canvas.height = h;
-        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        const comprimida = canvas.toDataURL('image/jpeg', 0.82);
-        localStorage.setItem('av_img_' + id, comprimida);
-        procesadas++;
-        mostrarToast(`⏳ Cargando ${procesadas} de ${total}...`);
-        if (procesadas === total) {
-          setTimeout(() => {
-            mostrarToast(`✅ ${procesadas} avatares cargados`);
-            if (document.getElementById('modal-avatares').classList.contains('show')) abrirGaleriaAv();
-            renderAvatar();
-          }, 300);
-        }
-      };
-      img.onerror = () => {
-        procesadas++;
-        if (procesadas === total) {
-          setTimeout(() => { mostrarToast(`✅ ${procesadas} avatares cargados`); renderAvatar(); }, 300);
-        }
-      };
-      img.src = e.target.result;
-    };
-    reader.onerror = () => {
-      procesadas++;
-      if (procesadas === total) {
-        setTimeout(() => { mostrarToast(`✅ ${procesadas} avatares cargados`); renderAvatar(); }, 300);
-      }
-    };
-    reader.readAsDataURL(file);
-  });
-  input.value = '';
-}
+// Limpia imágenes de avatares antiguos guardadas en el teléfono (función ya retirada)
+try { Object.keys(localStorage).filter(k => k.startsWith('av_img_')).forEach(k => localStorage.removeItem(k)); } catch(e) {}
 
 
 
@@ -6372,8 +6323,6 @@ async function verificarPinAdmin() {
     setTimeout(sincronizarPanelesSocios, 4000);
     const btn = document.getElementById('btn-admin-mapa');
     if (btn) { btn.classList.add('activo'); btn.innerHTML = '🔓 Admin ON'; }
-    const btnAv = document.getElementById('btn-cargar-avatares');
-    if (btnAv) btnAv.style.display = 'flex';
     cerrarModalAdmin();
     mostrarToast('🔓 Modo admin activado');
     verificarNotifAdmin();
