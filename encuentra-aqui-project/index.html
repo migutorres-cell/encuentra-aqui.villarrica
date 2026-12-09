@@ -11,6 +11,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Encuentra Aquí" />
 <title>Encuentra Aquí — Villarrica</title>
+<meta name="description" content="Mapa gratuito de servicios para turistas en Villarrica, Pucón, Licán Ray y alrededores: cajeros, farmacias, agua, miradores, comida y aventura. Sin descargar nada." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Encuentra Aquí" />
+<meta property="og:title" content="Encuentra Aquí — Mapa para turistas en Villarrica y alrededores" />
+<meta property="og:description" content="Cajeros, farmacias, agua, miradores, comida y aventura en un mapa gratis. Planifica tu viaje al sur sin descargar nada." />
+<meta property="og:url" content="https://migutorres-cell.github.io/encuentra-aqui.villarrica/encuentra-aqui-project/" />
+<meta property="og:image" content="https://migutorres-cell.github.io/encuentra-aqui.villarrica/encuentra-aqui-project/og-imagen.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content="es_CL" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.3.0/model-viewer.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -422,6 +433,24 @@
   .mapa-container { flex: 1; position: relative; overflow: hidden; }
   #mapa-real { width: 100%; height: calc(100vh - 145px); }
   .leaflet-container { background: #e8eef0; }
+  /* PLANIFICA TU VIAJE: destinos y aviso para quien está lejos de la zona */
+  .fab-destinos { position: absolute; top: 12px; left: 12px; z-index: 999; background: white; color: #1a1a1a; border: none; border-radius: 20px; padding: 9px 14px; font-size: 13px; font-weight: 700; box-shadow: var(--shadow-md); cursor: pointer; }
+  .aviso-planifica { position: absolute; top: 58px; left: 12px; right: 58px; z-index: 999; background: white; border-radius: 14px; padding: 12px 36px 12px 14px; box-shadow: var(--shadow-md); display: none; font-size: 13px; line-height: 1.4; color: #333; }
+  .aviso-planifica.show { display: block; }
+  .aviso-planifica b { display: block; font-size: 14px; color: #1a1a1a; margin-bottom: 2px; }
+  .aviso-planifica .ap-cerrar { position: absolute; top: 6px; right: 8px; background: none; border: none; font-size: 18px; color: #888; cursor: pointer; padding: 4px; }
+  .aviso-planifica .ap-acciones { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .aviso-planifica .ap-acciones button { border: 1.5px solid var(--verde); background: white; color: var(--verde); border-radius: 16px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .aviso-planifica .ap-acciones button.ap-prim { background: var(--verde); color: white; }
+  .panel-destinos { position: absolute; top: 58px; left: 12px; z-index: 1000; background: white; border-radius: 14px; padding: 12px; box-shadow: var(--shadow-md); display: none; width: 230px; max-width: calc(100% - 80px); }
+  .panel-destinos.show { display: block; }
+  .panel-destinos .pd-tit { font-size: 13px; font-weight: 800; margin-bottom: 8px; color: #1a1a1a; }
+  .panel-destinos .pd-lista { display: flex; flex-wrap: wrap; gap: 6px; }
+  .panel-destinos .pd-lista button { border: none; background: var(--verde-claro, #e6f4ea); color: var(--verde-oscuro, #1b5e20); border-radius: 14px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .panel-destinos .pd-pronto { margin-top: 10px; font-size: 11px; color: #777; }
+  body.dark .fab-destinos, body.dark .aviso-planifica, body.dark .panel-destinos { background: #1e1e1e; color: #eee; }
+  body.dark .aviso-planifica b, body.dark .panel-destinos .pd-tit, body.dark .fab-destinos { color: #fff; }
+  body.dark .aviso-planifica .ap-acciones button:not(.ap-prim) { background: #1e1e1e; }
   .fab-admin-mapa { position: absolute; bottom: 20px; right: 14px; z-index: 999; background: white; border: none; border-radius: 20px; padding: 9px 14px; font-size: 13px; font-weight: 700; box-shadow: var(--shadow-md); cursor: pointer; display: flex; align-items: center; gap: 5px; }
   .fab-admin-mapa.activo { background: var(--verde); color: white; }
   .fab-sembrar { position: absolute; bottom: 60px; right: 14px; z-index: 999; background: #F59E0B; color: white; border: none; border-radius: 20px; padding: 8px 12px; font-size: 12px; font-weight: 700; box-shadow: var(--shadow-md); cursor: pointer; display: none; align-items: center; gap: 4px; }
@@ -2321,6 +2350,9 @@
   </div>
   <div class="mapa-container">
     <div id="mapa-real"></div>
+    <button class="fab-destinos" onclick="toggleDestinos()">🧭 <span data-i18n="destinos">Destinos</span></button>
+    <div class="panel-destinos" id="panel-destinos"></div>
+    <div class="aviso-planifica" id="aviso-planifica"></div>
     <button class="fab-admin-mapa" id="btn-admin-mapa" onclick="pedirPinAdmin()">🔒 Admin</button>
     <button class="fab-sembrar fab-reporte-socios" id="btn-reporte-socios" onclick="abrirReporteSocios()">📊 Reporte socios</button>
     <button class="fab-sembrar fab-revisar-lago" id="btn-revisar-lago" onclick="revisarPinsEnLago()">🌊 Puntos en el lago</button>
@@ -4343,7 +4375,7 @@ function pedirUbicacion() {
       const lng = pos.coords.longitude;
       localStorage.setItem('userLat', lat);
       localStorage.setItem('userLng', lng);
-      if (mapaLeaflet) mapaLeaflet.setView([lat, lng], 15);
+      if (mapaLeaflet && estaEnZona(lat, lng)) mapaLeaflet.setView([lat, lng], 15);
       actualizarCiudadUsuario(lat, lng);
     },
     () => mostrarToast('📍 Activa el GPS para ver servicios cerca de ti'),
@@ -5397,6 +5429,74 @@ const FONDOS_MAPA = [
 const ZONA_ACTIVA = 'villarrica';
 const ZONA_MAPA = ZONAS_MAPA[ZONA_ACTIVA];
 
+// ── PLANIFICA TU VIAJE ──────────────────────────────────────────────────
+// Si la persona está lejos de la zona con datos (ej. en Santiago o Antofagasta),
+// el mapa NO se centra en ella (vería un mapa vacío): se queda en Villarrica y
+// muestra un aviso con la distancia para que planifique su viaje.
+function estaEnZona(lat, lng) {
+  if (isNaN(lat) || isNaN(lng) || !lat || !lng) return false;
+  const [[s, o], [n, e]] = ZONA_MAPA.limites;
+  const mLat = (n - s) * 0.5, mLng = (e - o) * 0.5;   // margen de media zona
+  return lat >= s - mLat && lat <= n + mLat && lng >= o - mLng && lng <= e + mLng;
+}
+function estaLejosDeZona(lat, lng) {
+  return !isNaN(lat) && !isNaN(lng) && !!lat && !!lng && !estaEnZona(lat, lng);
+}
+
+// Destinos que ya tienen datos en el mapa (los mismos de ZONAS_SOCIO).
+const DESTINOS_CUBIERTOS = [
+  { nombre: 'Villarrica', coords: [-39.2833, -72.2273], zoom: 14 },
+  { nombre: 'Pucón',      coords: [-39.2720, -71.9770], zoom: 14 },
+  { nombre: 'Licán Ray',  coords: [-39.4870, -72.1510], zoom: 14 },
+  { nombre: 'Coñaripe',   coords: [-39.5640, -72.0240], zoom: 14 },
+  { nombre: 'Caburgua',   coords: [-39.1990, -71.8180], zoom: 13 },
+  { nombre: 'Curarrehue', coords: [-39.3590, -71.5890], zoom: 14 },
+];
+
+function irADestino(i) {
+  const d = DESTINOS_CUBIERTOS[i];
+  if (!d || !mapaLeaflet) return;
+  mapaLeaflet.setView(d.coords, d.zoom);
+  document.getElementById('panel-destinos')?.classList.remove('show');
+  document.getElementById('aviso-planifica')?.classList.remove('show');
+}
+
+function toggleDestinos() {
+  const p = document.getElementById('panel-destinos');
+  if (!p) return;
+  if (p.classList.contains('show')) { p.classList.remove('show'); return; }
+  document.getElementById('aviso-planifica')?.classList.remove('show');
+  p.innerHTML = `<div class="pd-tit">${esc(tr('destinos_tit'))}</div>
+    <div class="pd-lista">${DESTINOS_CUBIERTOS.map((d, i) =>
+      `<button onclick="irADestino(${i})">${esc(d.nombre)}</button>`).join('')}</div>
+    <div class="pd-pronto">🔜 ${esc(tr('destinos_pronto'))}</div>`;
+  p.classList.add('show');
+}
+
+let _avisoPlanificaCerrado = false;
+function mostrarAvisoPlanifica(lat, lng) {
+  const a = document.getElementById('aviso-planifica');
+  if (!a || _avisoPlanificaCerrado) return;
+  const c = DESTINOS_CUBIERTOS[0].coords;
+  const km = Math.round(distanciaKm(lat, lng, c[0], c[1]) / 10) * 10;
+  a.innerHTML = `<button class="ap-cerrar" onclick="cerrarAvisoPlanifica()" aria-label="Cerrar">×</button>
+    <b>✈️ ${esc(tr('plan_tit').replace('{km}', km.toLocaleString('es-CL')))}</b>
+    ${esc(tr('plan_desc'))}
+    <div class="ap-acciones">
+      <button class="ap-prim" onclick="toggleDestinos()">🧭 ${esc(tr('plan_destinos'))}</button>
+      <button onclick="verDondeEstoy()">📍 ${esc(tr('plan_donde'))}</button>
+    </div>`;
+  a.classList.add('show');
+}
+function cerrarAvisoPlanifica() {
+  _avisoPlanificaCerrado = true;
+  document.getElementById('aviso-planifica')?.classList.remove('show');
+}
+function verDondeEstoy() {
+  cerrarAvisoPlanifica();
+  centrarEnMiUbicacion();
+}
+
 
 // Crea un mapa Leaflet acotado a la zona activa, con fondo garantizado
 function crearMapaBase(idContenedor, zoomInicial) {
@@ -5449,8 +5549,10 @@ function iniciarMapa() {
 
   mapaLeaflet = crearMapaBase('mapa-real');
   if (!mapaLeaflet) return;
-  // Si el usuario dio permiso de ubicación, el mapa parte centrado en él
-  if (initLat && initLng) mapaLeaflet.setView([initLat, initLng], 14);
+  // Si el usuario dio permiso de ubicación y está en la zona, el mapa parte
+  // centrado en él. Si está lejos, se queda en Villarrica (planifica tu viaje).
+  if (initLat && initLng && estaEnZona(initLat, initLng)) mapaLeaflet.setView([initLat, initLng], 14);
+  if (estaLejosDeZona(initLat, initLng)) mostrarAvisoPlanifica(initLat, initLng);
   serviciosPins.forEach(s => agregarPinMapa(s));
 
   if (initLat && initLng) {
@@ -5466,7 +5568,8 @@ function iniciarMapa() {
     if (!marcadorUsuario) {
       marcadorUsuario = L.circleMarker([lat, lng], { radius:10, fillColor:'#FF4444', color:'white', weight:3, fillOpacity:1 })
         .addTo(mapaLeaflet).bindPopup('📍 Tú estás aquí');
-      mapaLeaflet.setView([lat, lng], 14);
+      if (estaEnZona(lat, lng)) mapaLeaflet.setView([lat, lng], 14);
+      else mostrarAvisoPlanifica(lat, lng);
     } else {
       marcadorUsuario.setLatLng([lat, lng]);
     }
@@ -6609,6 +6712,7 @@ function cerrarEditarPin() {
 // ── SISTEMA DE IDIOMAS ─────────────────────────────────────
 const TRADUCCIONES = {
   es: {
+    destinos:'Destinos', destinos_tit:'Destinos con mapa completo', destinos_pronto:'Próximamente: más destinos de La Araucanía', plan_tit:'Estás a {km} km de Villarrica', plan_desc:'Te mostramos la zona para que planifiques tu viaje antes de llegar.', plan_destinos:'Ver destinos', plan_donde:'Ver dónde estoy',
     nav_inicio:'Inicio', nav_mapa:'Mapa', nav_agregar:'Agregar', nav_ranking:'Ranking', nav_perfil:'Perfil',
     cajeros:'Cajeros', estacionamiento:'Estacionamiento', baños:'Baños', miradores:'Miradores',
     barberia:'Barbería', agua:'Agua gratis', veterinario:'Veterinarios', fotografia:'Fotografía', reciclaje:'Reciclaje',
@@ -6636,6 +6740,7 @@ const TRADUCCIONES = {
     foto_sin_personas:"Fotografía solo el lugar: sin rostros ni personas. Si la foto muestra personas, el punto se eliminará al ser revisado.",
   },
   en: {
+    destinos:'Destinations', destinos_tit:'Destinations with full map', destinos_pronto:'Coming soon: more destinations in La Araucanía', plan_tit:'You are {km} km from Villarrica', plan_desc:'Here is the area so you can plan your trip before you arrive.', plan_destinos:'See destinations', plan_donde:'Show where I am',
     nav_inicio:'Home', nav_mapa:'Map', nav_agregar:'Add', nav_ranking:'Ranking', nav_perfil:'Profile',
     cajeros:'ATMs', estacionamiento:'Parking', baños:'Restrooms', miradores:'Viewpoints',
     barberia:'Barbershop', agua:'Free water', veterinario:'Veterinary', fotografia:'Photography', reciclaje:'Recycling',
@@ -6663,6 +6768,7 @@ const TRADUCCIONES = {
     foto_sin_personas:"Photograph only the place: no faces or people. If the photo shows people, the spot will be removed when reviewed.",
   },
   pt: {
+    destinos:'Destinos', destinos_tit:'Destinos com mapa completo', destinos_pronto:'Em breve: mais destinos em La Araucanía', plan_tit:'Você está a {km} km de Villarrica', plan_desc:'Mostramos a região para você planejar sua viagem antes de chegar.', plan_destinos:'Ver destinos', plan_donde:'Ver onde estou',
     nav_inicio:'Início', nav_mapa:'Mapa', nav_agregar:'Adicionar', nav_ranking:'Ranking', nav_perfil:'Perfil',
     cajeros:'Caixas eletrônicos', estacionamiento:'Estacionamento', baños:'Banheiros', miradores:'Mirantes',
     barberia:'Barbearia', agua:'Água grátis', veterinario:'Veterinários', fotografia:'Fotografia', reciclaje:'Reciclagem',
@@ -6690,6 +6796,7 @@ const TRADUCCIONES = {
     foto_sin_personas:"Fotografe só o lugar: sem rostos nem pessoas. Se a foto mostrar pessoas, o ponto será removido na revisão.",
   },
   de: {
+    destinos:'Reiseziele', destinos_tit:'Reiseziele mit vollständiger Karte', destinos_pronto:'Demnächst: weitere Ziele in La Araucanía', plan_tit:'Du bist {km} km von Villarrica entfernt', plan_desc:'Hier ist die Region, damit du deine Reise vor der Ankunft planen kannst.', plan_destinos:'Reiseziele ansehen', plan_donde:'Meinen Standort zeigen',
     nav_inicio:'Start', nav_mapa:'Karte', nav_agregar:'Hinzufügen', nav_ranking:'Rangliste', nav_perfil:'Profil',
     cajeros:'Geldautomaten', estacionamiento:'Parkplätze', baños:'Toiletten', miradores:'Aussichtspunkte',
     barberia:'Friseur', agua:'Gratis Wasser', veterinario:'Tierärzte', fotografia:'Fotografie', reciclaje:'Recycling',
@@ -6717,6 +6824,7 @@ const TRADUCCIONES = {
     foto_sin_personas:"Fotografiere nur den Ort: keine Gesichter oder Personen. Zeigt das Foto Personen, wird der Punkt bei der Prüfung gelöscht.",
   },
   fr: {
+    destinos:'Destinations', destinos_tit:'Destinations avec carte complète', destinos_pronto:'Bientôt : plus de destinations en Araucanie', plan_tit:'Vous êtes à {km} km de Villarrica', plan_desc:'Voici la zone pour préparer votre voyage avant d\'arriver.', plan_destinos:'Voir les destinations', plan_donde:'Voir où je suis',
     nav_inicio:'Accueil', nav_mapa:'Carte', nav_agregar:'Ajouter', nav_ranking:'Classement', nav_perfil:'Profil',
     cajeros:'Distributeurs', estacionamiento:'Parkings', baños:'Toilettes', miradores:'Points de vue',
     barberia:'Barbier', agua:'Eau gratuite', veterinario:'Vétérinaires', fotografia:'Photographie', reciclaje:'Recyclage',
@@ -7210,7 +7318,7 @@ function iniciarMapaAventura() {
   const userLng = parseFloat(localStorage.getItem('userLng'));
   mapaAventuraObj = crearMapaBase('mapa-aventura', 11);
   if (!mapaAventuraObj) return;
-  if (userLat && userLng) mapaAventuraObj.setView([userLat, userLng], 13);
+  if (userLat && userLng && estaEnZona(userLat, userLng)) mapaAventuraObj.setView([userLat, userLng], 13);
 
   // Marcador de usuario
   if (userLat && userLng) {
@@ -7658,7 +7766,7 @@ function iniciarMapaGastro() {
   const userLng = parseFloat(localStorage.getItem('userLng'));
   mapaGastroObj = crearMapaBase('mapa-gastro', 11);
   if (!mapaGastroObj) return;
-  if (userLat && userLng) mapaGastroObj.setView([userLat, userLng], 13);
+  if (userLat && userLng && estaEnZona(userLat, userLng)) mapaGastroObj.setView([userLat, userLng], 13);
 
   if (userLat && userLng) {
     marcadorUsuarioGastro = L.circleMarker([userLat, userLng], {
