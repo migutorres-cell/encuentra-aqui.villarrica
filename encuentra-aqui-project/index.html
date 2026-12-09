@@ -2365,6 +2365,7 @@
       <img id="pin-foto-img" src="" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain" />
     </label>
     <input type="file" id="pin-foto-file" accept="image/*" capture="environment" style="display:none" onchange="previewFotoNuevoPin(event)" />
+    <div style="display:flex;gap:8px;align-items:flex-start;background:#FFF4E5;border:1px solid #F5C27A;border-radius:10px;padding:9px 11px;margin:0 0 12px;font-size:12px;line-height:1.4;color:#7A4A00"><span style="font-size:16px">📵</span><span data-i18n="foto_sin_personas">Fotografía solo el lugar: sin rostros ni personas. Si la foto muestra personas, el punto se eliminará al ser revisado.</span></div>
     <div style="display:flex;gap:10px">
       <button class="favz-btn-limpiar" onclick="cerrarModalPin()">Cancelar</button>
       <button class="favz-btn-aplicar" onclick="confirmarNuevoPin()">Agregar</button>
@@ -2540,6 +2541,16 @@
       <button onclick="ubicarPinConMiGps()" style="flex:1;padding:11px;border:1.5px solid var(--gris-borde);border-radius:var(--radio-sm);background:white;font-weight:700;cursor:pointer;font-size:13px">📡 Estoy aquí (GPS)</button>
     </div>
 
+    <!-- PUNTO NUEVO SIN REVISAR (solo admin) -->
+    <div id="edit-revision-aviso" style="display:none;background:#FDECEC;border:1.5px solid #D62828;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#8B1414;line-height:1.45">
+      🔴 <strong>Punto nuevo sin revisar</strong>, agregado por un usuario.<br>
+      Revisa: ¿el lugar es real? ¿el nombre o la descripción tienen lenguaje inapropiado? ¿la foto muestra rostros o personas?<br>
+      <div style="display:flex;gap:8px;margin-top:9px">
+        <button onclick="aprobarPinRevision()" style="flex:1;padding:9px;background:#1D9E75;color:white;border:none;border-radius:8px;font-weight:700;cursor:pointer">✅ Está bien, aprobar</button>
+        <button onclick="eliminarPinAdmin()" style="flex:1;padding:9px;background:#A32D2D;color:white;border:none;border-radius:8px;font-weight:700;cursor:pointer">🗑️ Eliminar</button>
+      </div>
+    </div>
+
     <!-- AVISO BLOQUEO (solo si está bloqueado) -->
     <div id="edit-bloqueo-aviso" style="display:none;background:#FEECEC;border:1px solid #FFBDBD;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#A32D2D">
       🚫 <strong>Punto bloqueado</strong> por 3 o más reportes. No es visible para usuarios.<br>
@@ -2688,6 +2699,7 @@
         <img id="agr-foto-img" src="" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain" />
       </label>
       <input type="file" id="agr-foto-file" accept="image/*" capture="environment" style="display:none" onchange="previewFotoAgregar(event)" />
+      <div style="display:flex;gap:8px;align-items:flex-start;background:#FFF4E5;border:1px solid #F5C27A;border-radius:10px;padding:9px 11px;margin:8px 0 0;font-size:12px;line-height:1.4;color:#7A4A00"><span style="font-size:16px">📵</span><span data-i18n="foto_sin_personas">Fotografía solo el lugar: sin rostros ni personas. Si la foto muestra personas, el punto se eliminará al ser revisado.</span></div>
     </div>
     <div class="form-group">
       <label class="form-label">WhatsApp para reservas <span style="font-weight:400;color:var(--gris-texto)">(opcional)</span></label>
@@ -3544,16 +3556,21 @@ function _escribirNotifAdmin(datos) {
   } catch(e) {}
 }
 
+let _notifAdminEnCurso = false;
 function verificarNotifAdmin() {
+  if (_notifAdminEnCurso) return; // evita avisos duplicados si se llama dos veces seguidas
+  _notifAdminEnCurso = true;
   const lastCheck = parseInt(localStorage.getItem('admin_notif_last') || '0');
   try {
     firebase.database().ref('admin_notifs')
       .orderByChild('ts').startAt(lastCheck + 1)
       .once('value', snap => {
+        _notifAdminEnCurso = false;
         if (!snap.exists()) return;
         Object.values(snap.val()).forEach(item => {
           if (item.tipo === 'nuevo_pin') {
-            agregarNotif('admin', item.emoji || '📍', `Nuevo servicio agregado: <b>${esc(item.nombre)}</b>`);
+            if (item.pinId && notificaciones.some(n => n.pinId === item.pinId)) return;
+            agregarNotif('por_revisar', '🔴', `Punto nuevo por revisar: <b>${esc(item.nombre)}</b>. Toca para verlo en el mapa.`, item.pinId);
           } else if (item.tipo === 'reporte') {
             agregarNotif('admin', '⚠️', `Punto reportado: <b>${esc(item.pinNombre)}</b> — ${esc(item.razon)}`);
           } else if (item.tipo === 'util') {
@@ -3561,8 +3578,9 @@ function verificarNotifAdmin() {
           }
         });
         localStorage.setItem('admin_notif_last', Date.now());
-      });
-  } catch(e) {}
+        if (document.getElementById('modal-notif')?.classList.contains('show')) abrirNotificaciones();
+      }, () => { _notifAdminEnCurso = false; }); // sin permiso (no es admin): no hace nada
+  } catch(e) { _notifAdminEnCurso = false; }
 }
 
 function abrirModalReporte() {
@@ -4007,6 +4025,7 @@ function publicarServicio() {
     ciudad:   localStorage.getItem('ciudadUsuario') || 'Chile',
     foto:     (fotoImg?.style?.display !== 'none' && fotoImg?.src) ? fotoImg.src : null,
     whatsapp: agWa || null,
+    revisado: adminActivo ? true : null, // solo el admin puede escribir este campo
   };
   // Firebase rechaza campos "undefined" o null en set(): se quitan antes de guardar
   Object.keys(nuevo).forEach(k => { if (nuevo[k] === undefined || nuevo[k] === null || nuevo[k] === '') delete nuevo[k]; });
@@ -4026,7 +4045,7 @@ function publicarServicio() {
     miPerfil.tiposAgregados[tipoReal] = (miPerfil.tiposAgregados[tipoReal] || 0) + 1;
     sumarPuntos('agregar');
     agregarNotif('nuevo_pin', emoji, `Nuevo punto agregado: <b>${esc(nombre)}</b>`);
-    _escribirNotifAdmin({ tipo: 'nuevo_pin', nombre, emoji, tipo_pin: tipo });
+    if (!adminActivo) _escribirNotifAdmin({ tipo: 'nuevo_pin', nombre, emoji, tipo_pin: tipo, pinId: nuevo.id });
     mostrarToast('✅ ¡Punto publicado en el mapa para todos!');
     document.getElementById('agr-nombre').value = '';
     document.getElementById('agr-dir').value = '';
@@ -4776,14 +4795,16 @@ let notificaciones = JSON.parse(localStorage.getItem('notificaciones') || '[]');
 
 const NOTIF_TIPOS = {
   nuevo_pin:   { bg:'#E1F5EE', color:'#0F6E56' },
+  por_revisar: { bg:'#FDECEC', color:'#D62828' },
   verificado:  { bg:'#E6F1FB', color:'#185FA5' },
   bienvenida:  { bg:'#FAEEDA', color:'#854F0B' },
   sistema:     { bg:'#F5F5F5', color:'#555'    },
 };
 
-function agregarNotif(tipo, emoji, texto) {
+function agregarNotif(tipo, emoji, texto, pinId) {
   const notif = {
-    id: Date.now(), tipo, emoji, texto,
+    id: Date.now() + Math.random().toString(36).slice(2, 6), tipo, emoji, texto,
+    pinId: typeof pinId === 'string' && /^[\w-]{1,40}$/.test(pinId) ? pinId : undefined,
     tiempo: new Date().toLocaleTimeString('es-CL', { hour:'2-digit', minute:'2-digit' }),
     leida: false
   };
@@ -4834,6 +4855,7 @@ function leerNotif(id) {
   const n = notificaciones.find(n => n.id == id);
   if (n) { n.leida = true; localStorage.setItem('notificaciones', JSON.stringify(notificaciones)); }
   actualizarBadge();
+  if (n && n.pinId) { abrirPinDesdeNotif(n.pinId); return; }
   abrirNotificaciones();
 }
 
@@ -5188,6 +5210,7 @@ function iniciarFirebase() {
       renderServiciosCercanos();
       actualizarStats();
       renderSociosGastro();
+      if (adminActivo) verificarNotifAdmin(); // un punto nuevo llega al instante a la campanita del admin
     }, () => {
       const cached = JSON.parse(localStorage.getItem('ea_cache_servicios') || 'null');
       if (cached && cached.length) {
@@ -5492,6 +5515,44 @@ function esDestacado(s) {
   return !!(plan && plan.destacado && !s.bloqueado);
 }
 
+// ── REVISIÓN DE PUNTOS NUEVOS (solo admin) ─────────────────
+// Un punto está "por revisar" si lo agregó un usuario (id pin-<fecha>) desde que existe esta revisión
+// y el admin aún no lo aprueba. Los puntos antiguos no se marcan. Solo el admin puede escribir "revisado".
+const REVISION_DESDE = Date.parse('2026-12-09T00:00:00-03:00');
+function pendienteRevision(s) {
+  if (!s || s.revisado === true) return false;
+  const m = /^pin-(\d{10,16})$/.exec(String(s.id || ''));
+  // Un id con fecha anterior al inicio de la app (abr 2026) es falso: también se revisa
+  return !!m && (Number(m[1]) >= REVISION_DESDE || Number(m[1]) < 1776500000000);
+}
+function pinesPorRevisar() { return serviciosPins.filter(pendienteRevision); }
+function aprobarPinRevision() {
+  if (!pinEditando || !dbRef || !adminActivo) return;
+  dbRef.child(_idSeguro(pinEditando.s.id)).update({ revisado: true })
+    .then(() => mostrarToast('✅ Punto aprobado'))
+    .catch(() => mostrarToast('No se pudo aprobar: revisa tu sesión de admin'));
+  pinEditando.s.revisado = true;
+  if (pinEditando.marker) pinEditando.marker.setIcon(iconoServicio(pinEditando.s));
+  cerrarEditarPin();
+}
+function avisarPinesPorRevisar() {
+  if (!adminActivo) return;
+  const n = pinesPorRevisar().length;
+  if (n) mostrarToast(`🔴 ${n} punto${n > 1 ? 's' : ''} nuevo${n > 1 ? 's' : ''} por revisar (en rojo en el mapa)`);
+}
+// Al tocar una notificación de punto nuevo: ir al mapa y abrir la ficha de revisión
+function abrirPinDesdeNotif(pinId) {
+  const s = serviciosPins.find(p => p.id === pinId);
+  if (!s) { mostrarToast('Ese punto ya no existe (quizás fue eliminado)'); return; }
+  document.getElementById('modal-notif').classList.remove('show');
+  irPantalla('mapa');
+  setTimeout(() => {
+    if (mapaLeaflet) mapaLeaflet.setView([s.lat, s.lng], 17);
+    if (adminActivo) abrirEditarPin(s, s._marker); else verDetalle(s.id);
+  }, 500);
+}
+// ── FIN REVISIÓN DE PUNTOS NUEVOS ──────────────────────────
+
 function pinSinCamposInternos(s) {
   const limpio = {};
   Object.keys(s).forEach(k => { if (k[0] !== '_') limpio[k] = s[k]; });
@@ -5581,14 +5642,17 @@ function _glifoAventura(p) {
 }
 function pinSvgHtml(s, destacado) {
   const tipo = s.tipo;
-  const col = s.bloqueado ? '#8A939B' : (PIN_COLOR_TIPO[tipo] || colorSeguro(s.color, PIN_AZUL));
+  const porRevisar = adminActivo && pendienteRevision(s);
+  const col = s.bloqueado ? '#8A939B' : porRevisar ? '#D62828' : (PIN_COLOR_TIPO[tipo] || colorSeguro(s.color, PIN_AZUL));
   const W = destacado ? 50 : 40, H = Math.round(W * 1.3);
   const gota = 'M20 51C20 51 4 33 4 20a16 16 0 0 1 32 0c0 13-16 31-16 31z';
   const glifo = s.bloqueado ? null : _glifoPin(tipo, col);
   const centro = glifo
     ? glifo
     : `<text x="20" y="25" text-anchor="middle" font-size="13">${s.bloqueado ? '🚫' : esc(s.emoji || '📍')}</text>`;
-  const borde = destacado
+  const borde = porRevisar
+    ? `<path d="${gota}" fill="none" stroke="#7A0E0E" stroke-width="2.6"/><circle cx="33" cy="6" r="6" fill="#fff" stroke="#D62828" stroke-width="1.6"/><text x="33" y="9.6" text-anchor="middle" font-size="10" font-weight="700" fill="#D62828">!</text>`
+    : destacado
     ? `<path d="${gota}" fill="none" stroke="#C99A2E" stroke-width="3.2"/>`
     : `<path d="${gota}" fill="none" stroke="#fff" stroke-width="2"/>`;
   return `<svg class="pin3d" width="${W}" height="${H}" viewBox="0 0 40 53" style="overflow:visible;cursor:pointer;opacity:${s.bloqueado ? 0.7 : 1}">
@@ -6211,7 +6275,7 @@ function agregarPinMapa(s) {
   if (!mapaLeaflet) return;
   if (s.bloqueado && !adminActivo) return; // invisible para usuarios normales
   const icon = iconoServicio(s);
-  const marker = L.marker([s.lat, s.lng], { icon, zIndexOffset: esDestacado(s) ? 1000 : 0 });
+  const marker = L.marker([s.lat, s.lng], { icon, zIndexOffset: (adminActivo && pendienteRevision(s)) ? 2000 : esDestacado(s) ? 1000 : 0 });
   if (pinPasaFiltro(s)) marker.addTo(mapaLeaflet);
   marker.on('click', () => {
     if (adminActivo) { abrirEditarPin(s, marker); }
@@ -6278,10 +6342,13 @@ function confirmarNuevoPin() {
     lat: pinTempLat, lng: pinTempLng, tipo: pinSelTipo, color: pinSelColor,
     ciudad: localStorage.getItem('ciudadUsuario') || 'Chile',
     subtipos: pinSubtiposSeleccionados.length ? pinSubtiposSeleccionados.join(', ') : null,
-    foto: (fotoImg.style.display !== 'none' && fotoImg.src) ? fotoImg.src : null
+    foto: (fotoImg.style.display !== 'none' && fotoImg.src) ? fotoImg.src : null,
+    revisado: adminActivo ? true : null // solo el admin puede escribir este campo
   };
   Object.keys(nuevo).forEach(k => { if (nuevo[k] === undefined || nuevo[k] === null) delete nuevo[k]; });
-  if (dbRef) dbRef.child(nuevo.id).set(nuevo).catch(e => { console.warn(e); mostrarToast('No se pudo publicar el punto'); });
+  if (dbRef) dbRef.child(nuevo.id).set(nuevo)
+    .then(() => { if (!adminActivo) _escribirNotifAdmin({ tipo: 'nuevo_pin', nombre, emoji: nuevo.emoji, tipo_pin: nuevo.tipo, pinId: nuevo.id }); })
+    .catch(e => { console.warn(e); mostrarToast('No se pudo publicar el punto'); });
   cerrarModalPin();
   sumarPuntos('agregar');
   agregarNotif('nuevo_pin', pinSelEmoji, `Nuevo punto agregado: <b>${esc(nombre)}</b>`);
@@ -6299,6 +6366,10 @@ function pedirPinAdmin() {
     document.querySelectorAll('.solo-admin').forEach(b => b.style.display = 'none');
     mostrarToast('Modo admin desactivado');
     renderEventos();
+    if (mapaLeaflet) {
+      mapaLeaflet.eachLayer(l => { if (l instanceof L.Marker && serviciosPins.some(s => s._marker === l)) mapaLeaflet.removeLayer(l); });
+      serviciosPins.forEach(s => agregarPinMapa(s));
+    }
     return;
   }
   if (_esSesionAdmin()) { verificarPinAdmin(); return; }
@@ -6326,6 +6397,7 @@ async function verificarPinAdmin() {
     cerrarModalAdmin();
     mostrarToast('🔓 Modo admin activado');
     verificarNotifAdmin();
+    setTimeout(avisarPinesPorRevisar, 1500);
     document.getElementById('tip-dia-btn-edit').style.display = 'block';
     document.getElementById('volcan-btn-edit').style.display = 'block';
     renderEventos();
@@ -6386,6 +6458,8 @@ function abrirEditarPin(s, marker) {
 
   const avisoBloqueo = document.getElementById('edit-bloqueo-aviso');
   if (avisoBloqueo) avisoBloqueo.style.display = s.bloqueado ? 'block' : 'none';
+  const avisoRevision = document.getElementById('edit-revision-aviso');
+  if (avisoRevision) avisoRevision.style.display = pendienteRevision(s) ? 'block' : 'none';
 
   const lagoPin = puntoEnLago(s.lat, s.lng);
   const avisoLago = document.getElementById('edit-aviso-lago');
@@ -6559,6 +6633,7 @@ const TRADUCCIONES = {
     av_cambiar:'✏️ Cambiar avatar',
     av_av1:'Volcanista', av_av2:'Kayakista', av_av3:'Pescador', av_av4:'Ciclista', av_av5:'Senderista', av_av6:'Esquiador',
     av_av7:'Fotógrafo', av_av8:'Termas', av_av9:'Playero', av_av10:'Rafting', av_av11:'Parapente', av_av12:'Pudú',
+    foto_sin_personas:"Fotografía solo el lugar: sin rostros ni personas. Si la foto muestra personas, el punto se eliminará al ser revisado.",
   },
   en: {
     nav_inicio:'Home', nav_mapa:'Map', nav_agregar:'Add', nav_ranking:'Ranking', nav_perfil:'Profile',
@@ -6585,6 +6660,7 @@ const TRADUCCIONES = {
     av_cambiar:'✏️ Change avatar',
     av_av1:'Volcano climber', av_av2:'Kayaker', av_av3:'Angler', av_av4:'Cyclist', av_av5:'Hiker', av_av6:'Skier',
     av_av7:'Photographer', av_av8:'Hot springs', av_av9:'Beachgoer', av_av10:'Rafting', av_av11:'Paraglider', av_av12:'Pudú',
+    foto_sin_personas:"Photograph only the place: no faces or people. If the photo shows people, the spot will be removed when reviewed.",
   },
   pt: {
     nav_inicio:'Início', nav_mapa:'Mapa', nav_agregar:'Adicionar', nav_ranking:'Ranking', nav_perfil:'Perfil',
@@ -6611,6 +6687,7 @@ const TRADUCCIONES = {
     av_cambiar:'✏️ Trocar avatar',
     av_av1:'Vulcanista', av_av2:'Caiaquista', av_av3:'Pescador', av_av4:'Ciclista', av_av5:'Trilheiro', av_av6:'Esquiador',
     av_av7:'Fotógrafo', av_av8:'Termas', av_av9:'Praiano', av_av10:'Rafting', av_av11:'Parapente', av_av12:'Pudú',
+    foto_sin_personas:"Fotografe só o lugar: sem rostos nem pessoas. Se a foto mostrar pessoas, o ponto será removido na revisão.",
   },
   de: {
     nav_inicio:'Start', nav_mapa:'Karte', nav_agregar:'Hinzufügen', nav_ranking:'Rangliste', nav_perfil:'Profil',
@@ -6637,6 +6714,7 @@ const TRADUCCIONES = {
     av_cambiar:'✏️ Avatar ändern',
     av_av1:'Vulkanbesteiger', av_av2:'Kajakfahrer', av_av3:'Angler', av_av4:'Radfahrer', av_av5:'Wanderer', av_av6:'Skifahrer',
     av_av7:'Fotograf', av_av8:'Thermalbad', av_av9:'Strandfan', av_av10:'Rafting', av_av11:'Gleitschirm', av_av12:'Pudú',
+    foto_sin_personas:"Fotografiere nur den Ort: keine Gesichter oder Personen. Zeigt das Foto Personen, wird der Punkt bei der Prüfung gelöscht.",
   },
   fr: {
     nav_inicio:'Accueil', nav_mapa:'Carte', nav_agregar:'Ajouter', nav_ranking:'Classement', nav_perfil:'Profil',
@@ -6663,6 +6741,7 @@ const TRADUCCIONES = {
     av_cambiar:'✏️ Changer d’avatar',
     av_av1:'Volcaniste', av_av2:'Kayakiste', av_av3:'Pêcheur', av_av4:'Cycliste', av_av5:'Randonneur', av_av6:'Skieur',
     av_av7:'Photographe', av_av8:'Thermes', av_av9:'Plagiste', av_av10:'Rafting', av_av11:'Parapentiste', av_av12:'Pudú',
+    foto_sin_personas:"Photographiez seulement le lieu : ni visages ni personnes. Si la photo montre des personnes, le point sera supprimé lors de la vérification.",
   }
 };
 
