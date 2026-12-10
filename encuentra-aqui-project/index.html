@@ -412,6 +412,9 @@
   .info-chip { background: var(--gris-bg); border-radius: var(--radio-sm); padding: 12px; }
   .info-chip-label { font-size: 11px; color: var(--gris-texto); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.4px; }
   .info-chip-val { font-size: 15px; font-weight: 600; }
+  .detalle-redes { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
+  .red-btn { display:inline-flex; align-items:center; gap:6px; padding:8px 13px; border-radius:20px; border:1.5px solid var(--gris-borde); background:white; color:var(--texto); font-size:13px; font-weight:700; text-decoration:none; }
+  .red-btn i { width:9px; height:9px; border-radius:50%; display:inline-block; }
   .desc-box { background: var(--gris-bg); border-radius: var(--radio-sm); padding: 14px; margin-bottom: 16px; }
   .desc-box p { font-size: 14px; color: var(--gris-texto); line-height: 1.6; }
   .stars-row { display: flex; gap: 4px; align-items: center; }
@@ -2663,6 +2666,12 @@
       <div class="ds-lbl">WhatsApp de contacto</div>
       <input type="tel" class="form-input" id="ds-whatsapp" maxlength="15" placeholder="Ej: 56912345678 (sin + ni espacios)" />
 
+      <div class="ds-lbl">Redes sociales y web <span style="font-weight:400;text-transform:none">(opcional)</span></div>
+      <input type="text" class="form-input" id="ds-instagram" maxlength="120" placeholder="Instagram: @tunegocio o link" />
+      <input type="text" class="form-input" id="ds-facebook" maxlength="160" placeholder="Facebook: link de tu página" style="margin-top:8px" />
+      <input type="text" class="form-input" id="ds-tiktok" maxlength="120" placeholder="TikTok: @tunegocio o link" style="margin-top:8px" />
+      <input type="url" class="form-input" id="ds-web" maxlength="200" placeholder="Sitio web: https://…" style="margin-top:8px" />
+
       <div class="ds-lbl">Nombre de quien inscribe</div>
       <input type="text" class="form-input" id="ds-contacto" maxlength="60" placeholder="Tu nombre" />
 
@@ -2938,6 +2947,7 @@
       <div class="info-chip"><div class="info-chip-label" id="det-chip-reserva-lbl">Reserva</div><div class="info-chip-val" id="det-chip-reserva">⏱️ 15 min</div></div>
       <div class="info-chip"><div class="info-chip-label">Distancia</div><div class="info-chip-val" id="det-chip-dist">—</div></div>
     </div>
+    <div id="detalle-redes" class="detalle-redes" style="display:none"></div>
     <div class="desc-box"><p id="detalle-desc">Baños públicos disponibles durante el horario comercial. Limpios y con papel. Accesibles para personas con movilidad reducida.</p></div>
     <div id="det-calif-tit" style="font-size:13px;font-weight:600;margin-bottom:8px">Calificación de usuarios</div>
     <div class="stars-row" id="stars-detalle"></div>
@@ -3869,6 +3879,11 @@ function verDetalle(id) {
     const planSocio = socioActivo(pinData);
     if (planSocio) b = `<span class="detalle-badge sello-socio">⭐ ${planSocio.nombre}</span>` + b;
     badgesEl.innerHTML = b;
+  }
+  const redesEl = document.getElementById('detalle-redes');
+  if (redesEl) {
+    const h = redesHtml(pinData?.redes);
+    redesEl.innerHTML = h; redesEl.style.display = h ? 'flex' : 'none';
   }
 
   // ── Botón de acción ──────────────────────────────
@@ -6031,6 +6046,36 @@ function abrirDestacaNegocio() {
   document.getElementById('ds-overlay').classList.add('show');
 }
 
+// ── Redes sociales del negocio ──────────────────────────────
+// Se guardan normalizadas (usuario o link https) y se arman los enlaces solo con formatos seguros.
+function normalizarRedes(r) {
+  const out = {}, t = v => String(v || '').trim();
+  const usuario = (v, dominio) => {
+    v = t(v); if (!v) return '';
+    const m = v.match(new RegExp(dominio + '\\/@?([A-Za-z0-9._]+)', 'i'));
+    if (m) v = m[1];
+    v = v.replace(/^@/, '');
+    return /^[A-Za-z0-9._]{2,30}$/.test(v) ? v : '';
+  };
+  const ig = usuario(r.instagram, 'instagram\\.com'); if (ig) out.instagram = ig;
+  const tk = usuario(r.tiktok, 'tiktok\\.com'); if (tk) out.tiktok = tk;
+  let fb = t(r.facebook).replace(/^https?:\/\/(www\.|m\.|web\.)?(facebook|fb)\.com\//i, '').replace(/^@/, '');
+  if (/^[A-Za-z0-9._\-\/?=&]{3,120}$/.test(fb)) out.facebook = fb;
+  let web = t(r.web);
+  if (web && !/^https?:\/\//i.test(web)) web = 'https://' + web;
+  try { const u = new URL(web); if (/^https?:$/.test(u.protocol) && u.hostname.includes('.') && web.length <= 200 && !/["'<>\s]/.test(web)) out.web = u.href; } catch (e) {}
+  return out;
+}
+function redesHtml(redes) {
+  const r = normalizarRedes(redes || {}), a = [];
+  const btn = (href, txt, col) => `<a class="red-btn" href="${esc(href)}" target="_blank" rel="noopener nofollow"><i style="background:${col}"></i>${txt}</a>`;
+  if (r.instagram) a.push(btn('https://www.instagram.com/' + r.instagram + '/', 'Instagram', '#C13584'));
+  if (r.facebook) a.push(btn('https://www.facebook.com/' + r.facebook, 'Facebook', '#1877F2'));
+  if (r.tiktok) a.push(btn('https://www.tiktok.com/@' + r.tiktok, 'TikTok', '#111'));
+  if (r.web) a.push(btn(r.web, 'Sitio web', 'var(--verde)'));
+  return a.join('');
+}
+
 function dsTextoConfianza() {
   const c = CONFIG_CONFIANZA;
   const garantia = [];
@@ -6147,6 +6192,8 @@ function enviarSolicitudSocio() {
     dir: val('ds-dir'), desc: val('ds-desc'), horario: val('ds-horario'),
     whatsapp: val('ds-whatsapp').replace(/\D/g, ''), contacto: val('ds-contacto'), email: val('ds-email'),
   };
+  const redes = normalizarRedes({ instagram: val('ds-instagram'), facebook: val('ds-facebook'), tiktok: val('ds-tiktok'), web: val('ds-web') });
+  if (Object.keys(redes).length) datos.redes = redes;
   if (!_dsFoto) return mostrarToast('Sube una foto de tu negocio');
   if (!datos.nombre) return mostrarToast('Escribe el nombre del negocio');
   if (!datos.dir) return mostrarToast('Escribe la dirección');
@@ -6204,6 +6251,7 @@ function aprobarSolicitudSocio(key) {
     lat: typeof sol.lat === 'number' ? sol.lat : centro[0], lng: typeof sol.lng === 'number' ? sol.lng : centro[1],
     ciudad: sol.zona, precio: 'Con costo', estado: 'Abierto',
     socio: PLANES_SOCIO[sol.plan] ? sol.plan : 'basico', socio_hasta: proximoVencimiento(),
+    ...(sol.redes && Object.keys(normalizarRedes(sol.redes)).length ? { redes: normalizarRedes(sol.redes) } : {}),
   };
   dbRef.child(id).set(pin).then(() => {
     firebase.database().ref('solicitudes_socios/' + key).update({ estado: 'aprobada', servicio_id: id });
