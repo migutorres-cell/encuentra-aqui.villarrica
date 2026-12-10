@@ -107,6 +107,17 @@
       }
     },
 
+    "estadisticas": {
+      ".read": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'",
+      "$dia": {
+        ".validate": "$dia.matches(/^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/)",
+        "$campo": {
+          ".write": "$campo.matches(/^(visitas|visitantes_nuevos|apertura_app|instalaciones|qr)$/)",
+          ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+        }
+      }
+    },
+
     "ranking": {
       ".read": true,
       ".indexOn": ["pts"],
