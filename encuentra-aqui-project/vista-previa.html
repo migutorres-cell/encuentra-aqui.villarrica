@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex, nofollow" />
 <title>Vista previa · Encuentra Aquí</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   :root { --verde:#0F6E56; --dorado:#F5B301; --texto:#1c2b25; --gris:#6b7a74; --borde:#e3e8e5; }
   * { box-sizing: border-box; }
@@ -18,29 +20,38 @@
   .plan.rec { border-color: var(--dorado); box-shadow: 0 0 0 3px rgba(245,179,1,0.18); }
   .plan-top { display:flex; justify-content:space-between; align-items:baseline; }
   .plan-nombre { font-weight:800; font-size:16px; }
-  .plan-precio { font-weight:800; color: var(--verde); }
+  .plan-precio { font-weight:800; color: var(--verde); white-space:nowrap; }
   .plan-nota { font-size:12px; color: var(--gris); margin:2px 0 10px; }
-  .tel { border:8px solid #1d1d1f; border-radius:26px; overflow:hidden; background:white; }
-  .mapa { position:relative; height:170px; background:
-      radial-gradient(ellipse 60% 45% at 35% 70%, #9fd3ec 0 60%, transparent 61%),
-      linear-gradient(135deg,#e8f1e4,#dfeadb); }
-  .calle { position:absolute; background:#fff; opacity:.9; }
-  .pin { position:absolute; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px; border:2px solid white; box-shadow:0 2px 6px rgba(0,0,0,.3); }
-  .pin.gris { opacity:.55; }
-  .pin.tuyo { width:38px; height:38px; font-size:19px; }
-  .pin.dorado { width:46px; height:46px; font-size:23px; border:3px solid var(--dorado); box-shadow:0 0 0 4px rgba(245,179,1,.35),0 4px 10px rgba(0,0,0,.35); }
-  .estrella { position:absolute; top:-6px; right:-6px; background:var(--dorado); color:white; width:17px; height:17px; border-radius:50%; font-size:10px; display:flex; align-items:center; justify-content:center; border:1.5px solid white; }
-  .etq { position:absolute; max-width:52%; overflow:hidden; text-overflow:ellipsis; background:white; border-radius:8px; padding:2px 7px; font-size:10px; font-weight:700; white-space:nowrap; box-shadow:0 1px 4px rgba(0,0,0,.2); }
-  .ficha { padding:10px 12px 12px; }
-  .foto { height:110px; border-radius:10px; background:linear-gradient(135deg,#9FE1CB,#1D9E75); display:flex; align-items:center; justify-content:center; font-size:44px; overflow:hidden; }
+  .tel { border:8px solid #1d1d1f; border-radius:28px; overflow:hidden; background:#F7F8F6; position:relative; }
+  .tel-barra { display:flex; justify-content:space-between; font-size:10px; font-weight:700; color:#1c2b25; padding:5px 14px 3px; background:white; }
+  .tel-buscar { margin:0 10px 6px; background:#F1F4F2; border-radius:10px; padding:7px 10px; font-size:11px; color:#8a958f; }
+  .mapa { position:relative; height:210px; background:#E9EDE6; overflow:hidden; }
+  .mapa .leaflet-control-attribution { font-size:8px; }
+  .pin-wrap { background:none; border:none; }
+  .pin-wrap .etq { position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap; background:white; border-radius:8px; padding:2px 7px; font-size:10px; font-weight:800; color:#1c2b25; box-shadow:0 1px 4px rgba(0,0,0,.25); max-width:150px; overflow:hidden; text-overflow:ellipsis; }
+  .pin-wrap .etq.oro { border:1.5px solid #C99A2E; }
+  .pin-vecino { opacity:.8; }
+  .simul { position:absolute; left:8px; top:6px; z-index:500; background:rgba(255,255,255,.92); border-radius:6px; padding:2px 6px; font-size:9px; color:#6b7a74; }
+  .ficha { background:white; border-radius:16px 16px 0 0; margin-top:-12px; position:relative; z-index:600; padding:12px 12px 12px; box-shadow:0 -3px 10px rgba(0,0,0,.08); }
+  .ficha-asa { width:34px; height:4px; border-radius:2px; background:#d6dcd8; margin:0 auto 9px; }
+  .foto { height:118px; border-radius:12px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
   .foto img { width:100%; height:100%; object-fit:cover; }
-  .ficha-nombre { font-weight:800; font-size:15px; margin:8px 0 2px; }
-  .ficha-dir { font-size:12px; color:var(--gris); }
-  .badges { display:flex; gap:5px; flex-wrap:wrap; margin:7px 0; }
+  .ficha-nombre { font-weight:800; font-size:16px; margin:9px 0 2px; }
+  .ficha-dir { font-size:12px; color:var(--gris); display:flex; align-items:center; gap:4px; }
+  .badges { display:flex; gap:5px; flex-wrap:wrap; margin:8px 0; }
   .badge { font-size:11px; padding:3px 8px; border-radius:20px; background:#E1F5EE; color:#0F6E56; font-weight:600; }
   .sello { background:linear-gradient(135deg,#FFF4D1,#FFE08A); color:#7A5300; border:1px solid var(--dorado); font-weight:700; }
-  .wa { background:linear-gradient(135deg,#1a7a40,#25a550); color:white; text-align:center; border-radius:10px; padding:8px; font-size:13px; font-weight:700; }
-  .vitrina { margin:0 12px 12px; border:1px dashed var(--dorado); border-radius:10px; padding:8px; font-size:12px; background:#FFFBF0; }
+  .wa { background:#1a7a40; color:white; text-align:center; border-radius:12px; padding:9px; font-size:13px; font-weight:700; }
+  .vitrina { margin:0; padding:10px 12px 12px; background:#F7F8F6; border-top:1px solid var(--borde); }
+  .vitrina-tit { font-size:12px; font-weight:800; margin-bottom:7px; }
+  .vit-fila { display:flex; gap:8px; }
+  .vit-card { flex:1; background:white; border-radius:10px; padding:6px; border:1px solid var(--borde); min-width:0; }
+  .vit-card.tuya { border:1.5px solid #C99A2E; box-shadow:0 0 0 3px rgba(245,179,1,.15); }
+  .vit-card.otra { opacity:.45; }
+  .vit-img { height:44px; border-radius:7px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .vit-img img { width:100%; height:100%; object-fit:cover; }
+  .vit-nom { font-size:10px; font-weight:800; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .vit-nota { font-size:9px; color:#7A5300; font-weight:700; }
   .incluye { font-size:13px; line-height:1.5; margin:10px 0 12px; padding-left:18px; }
   .btn { display:block; width:100%; border:none; border-radius:12px; padding:12px; font-weight:800; font-size:14px; cursor:pointer; text-align:center; text-decoration:none; }
   .btn-oro { background:var(--dorado); color:#3d2a00; margin-top:auto; }
@@ -71,11 +82,11 @@ const CONFIG = {
   garantiaDias: 14,
 };
 const PLANES = [
-  { k: 'basico',    nombre: 'Socio Fundador',           precio: 29990,
+  { k: 'basico',    nombre: 'Socio Fundador',           alta: 14990, baja: 7990,
     incluye: ['Ficha con foto, horario y botón directo a su WhatsApp', 'Sello "Socio Fundador"', 'Código QR para su vitrina'] },
-  { k: 'destacada', nombre: 'Zona Destacada',           precio: 59990, rec: true,
+  { k: 'destacada', nombre: 'Zona Destacada',           alta: 29990, baja: 14990, rec: true,
     incluye: ['Todo lo del Socio Fundador', 'Pin dorado más grande, siempre encima en el mapa', 'Primer lugar en búsquedas y "Cerca de ti" en su zona', 'Presencia rotativa en la vitrina de destacados', 'Reporte mensual de vistas y toques en WhatsApp'] },
-  { k: 'exclusiva', nombre: 'Zona Destacada Exclusiva', precio: 99990,
+  { k: 'exclusiva', nombre: 'Zona Destacada Exclusiva', alta: 49990, baja: 24990,
     incluye: ['Todo lo de Zona Destacada', 'Puesto fijo arriba en la vitrina de destacados', 'Único destacado de su rubro en su zona'] },
 ];
 const TIPOS = {
@@ -83,6 +94,9 @@ const TIPOS = {
   gastronomia: ['Restaurante o cafetería', '🍽️', '#BA7517'], aventura: ['Aventura o arriendo', '🚣', '#D85A30'],
   vulcanizacion: ['Vulcanización', '🔧', '#185FA5'],
 };
+// Precios mensuales, IVA incluido: temporada alta (diciembre a marzo) y baja (abril a noviembre).
+const esAlta = () => [12, 1, 2, 3].includes(new Date().getMonth() + 1);
+const precioHoy = plan => esAlta() ? plan.alta : plan.baja;
 const ZONAS = ['Villarrica', 'Pucón', 'Licán Ray', 'Coñaripe', 'Caburgua', 'Curarrehue'];
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -91,58 +105,128 @@ const fotoSegura = u => /^https:\/\/[^\s"'<>()]+$/i.test(u || '') ? u : '';
 const params = new URLSearchParams(location.search);
 const app = document.getElementById('app');
 
+// ── Dibujo de pines y baldosas: el mismo de la app (diseño "3D suave") ──
+const PIN_COLOR = { turismo:'#2F6B3A', aventura:'#2F6B3A', hospedaje:'#5B3F8C', gastronomia:'#B5172F', vulcanizacion:'#1F4E79',
+  cajeros:'#1F4E79', farmacia:'#1F4E79', 'baños':'#1F4E79', parking:'#1F4E79', agua:'#2B7BD3', miradores:'#2F6B3A' };
+function glifo(tipo, c) {
+  const txt = (t, fs, y) => `<text x="20" y="${y}" text-anchor="middle" font-family="Arial Narrow,Arial,sans-serif" font-weight="700" font-size="${fs}" fill="${c}">${t}</text>`;
+  switch (tipo) {
+    case 'baños': return txt('WC', 12.5, 24.5);
+    case 'cajeros': return txt('$', 17, 26);
+    case 'parking': return txt('P', 17, 26);
+    case 'agua': return `<path d="M20 12c4 5 6 8 6 10.5a6 6 0 0 1-12 0c0-2.5 2-5.5 6-10.5z" fill="${c}"/>`;
+    case 'farmacia': return `<path d="M17.5 13h5v5h5v5h-5v5h-5v-5h-5v-5h5z" fill="${c}"/>`;
+    case 'hospedaje': return `<rect x="11" y="20" width="18" height="5" rx="1.5" fill="${c}"/><rect x="11" y="15" width="2.6" height="13" rx="1" fill="${c}"/><rect x="14.5" y="17" width="5" height="3" rx="1.5" fill="${c}"/><rect x="26.4" y="22" width="2.6" height="6" rx="1" fill="${c}"/>`;
+    case 'gastronomia': return `<rect x="12" y="17" width="12" height="10" rx="2.5" fill="${c}"/><path d="M24 19.5a3 3 0 0 1 0 6" fill="none" stroke="${c}" stroke-width="2.4"/>`;
+    case 'vulcanizacion': return `<circle cx="20" cy="20" r="7.5" fill="none" stroke="${c}" stroke-width="3.6"/><circle cx="20" cy="20" r="2" fill="${c}"/>`;
+    default: return `<path d="M11 27l6-10 3.5 5 2.5-3 6 8z" fill="${c}"/><path d="M15.6 19.3l1.4-2.3 1.6 2.3z" fill="#fff"/>`;
+  }
+}
+function pinSvg(tipo, destacado) {
+  const col = PIN_COLOR[tipo] || '#1F4E79';
+  const W = destacado ? 50 : 40, H = Math.round(W * 1.3);
+  const gota = 'M20 51C20 51 4 33 4 20a16 16 0 0 1 32 0c0 13-16 31-16 31z';
+  const borde = destacado ? `<path d="${gota}" fill="none" stroke="#C99A2E" stroke-width="3.2"/>` : `<path d="${gota}" fill="none" stroke="#fff" stroke-width="2"/>`;
+  return `<svg width="${W}" height="${H}" viewBox="0 0 40 53" style="overflow:visible">
+    <ellipse cx="20" cy="51.5" rx="8" ry="2.6" fill="#000" opacity=".25"/>
+    <path d="${gota}" fill="${col}"/><path d="M20 4a16 16 0 0 1 16 16c0 13-16 31-16 31z" fill="#000" opacity=".16"/>
+    ${borde}<circle cx="20" cy="20" r="11.5" fill="#fff"/>${glifo(tipo, col)}</svg>`;
+}
+function baldosa(tipo, tam = 52) {
+  const col = PIN_COLOR[tipo] || '#1F4E79';
+  return `<svg width="${tam}" height="${Math.round(tam * 1.08)}" viewBox="0 0 52 56" style="overflow:visible" aria-hidden="true">
+    <ellipse cx="26" cy="53.5" rx="18" ry="2.6" fill="#000" opacity=".18"/>
+    <rect x="2" y="4" width="48" height="48" rx="13" fill="#000" opacity=".25"/>
+    <rect x="2" y="1" width="48" height="47" rx="13" fill="${col}"/>
+    <path d="M50 14v21a13 13 0 0 1-13 13H15z" fill="#000" opacity=".13"/>
+    <circle cx="26" cy="24.5" r="14" fill="#fff"/><g transform="translate(6 4.5)">${glifo(tipo, col)}</g></svg>`;
+}
+const ICO_PIN = '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s-7-7.6-7-13a7 7 0 0 1 14 0c0 5.4-7 13-7 13z" fill="#6b7a74"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>';
+const ICO_CANDADO = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px"><rect x="5" y="10" width="14" height="11" rx="2" fill="#6b4b00"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#6b4b00" stroke-width="2.2"/></svg>';
+
+// Centro de cada zona (las mismas coordenadas que "Destinos" en la app)
+const CENTRO_ZONA = { 'Villarrica':[-39.2833,-72.2273], 'Pucón':[-39.2720,-71.9770], 'Licán Ray':[-39.4870,-72.1510],
+  'Coñaripe':[-39.5640,-72.0240], 'Caburgua':[-39.1990,-71.8180], 'Curarrehue':[-39.3590,-71.5890] };
+// Puntos de servicio de ejemplo alrededor (solo para la simulación)
+const VECINOS = [['cajeros',.0012,.0031],['farmacia',-.0016,.0036],['baños',.0011,-.0037],['parking',-.0019,-.0024]];
+
 function vistaPrevia() {
   const nombre = (params.get('n') || '').slice(0, 80);
   const tipoK  = TIPOS[params.get('t')] ? params.get('t') : 'turismo';
-  const [tipoNombre, emoji, color] = TIPOS[tipoK];
+  const [tipoNombre, , color] = TIPOS[tipoK];
   const zona   = ZONAS.includes(params.get('z')) ? params.get('z') : 'Villarrica';
   const dir    = (params.get('d') || zona).slice(0, 120);
   const foto   = fotoSegura(params.get('f'));
-  const fotoHtml = foto ? `<img src="${esc(foto)}" alt="Foto de ${esc(nombre)}" referrerpolicy="no-referrer" onerror="this.remove()">` : emoji;
+  const colPin = PIN_COLOR[tipoK] || color;
+  const fondoFoto = `background:linear-gradient(135deg,${colPin}55,${colPin})`;
+  const fotoHtml = foto ? `<img src="${esc(foto)}" alt="Foto de ${esc(nombre)}" referrerpolicy="no-referrer" onerror="this.parentNode.innerHTML=baldosa('${tipoK}',58)">` : baldosa(tipoK, 58);
+  const seccion = { gastronomia:'Gastronomía destacada', hospedaje:'Hospedajes destacados', vulcanizacion:`Servicios destacados en ${zona}` }[tipoK] || 'Actividades destacadas';
+  const accion = tipoK === 'hospedaje' ? 'Reservar por WhatsApp' : 'Consultar por WhatsApp';
 
-  const mapa = (plan) => {
-    const dorado = plan.k !== 'basico';
-    const vecinos = [[82,30,'🏨','#c0392b'],[70,18,'🍽️','#BA7517'],[78,62,'🚣','#D85A30'],[12,64,'🧭','#0F6E56'],[58,78,'🔧','#185FA5']]
-      .map(([x,y,e,c]) => `<div class="pin gris" style="left:${x}%;top:${y}%;background:${c}">${e}</div>`).join('');
-    const tuyo = `<div class="pin ${dorado ? 'dorado' : 'tuyo'}" style="left:10%;top:8%;background:${color};z-index:2">${emoji}${dorado ? '<div class="estrella">★</div>' : ''}</div>
-      <div class="etq" style="left:${dorado ? 30 : 27}%;top:${dorado ? 17 : 14}%;z-index:3">${esc(nombre)}</div>`;
-    return `<div class="mapa">
-      <div class="calle" style="left:0;right:0;top:48%;height:6px"></div>
-      <div class="calle" style="top:0;bottom:0;left:30%;width:6px"></div>
-      ${vecinos}${tuyo}</div>`;
+  const vitrina = (plan) => {
+    if (plan.k === 'basico') return '';
+    const tuya = `<div class="vit-card tuya"><div class="vit-img" style="${fondoFoto}">${foto ? `<img src="${esc(foto)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : baldosa(tipoK, 30)}</div><div class="vit-nom">${esc(nombre)}</div><div class="vit-nota">${plan.k === 'exclusiva' ? 'Primer lugar fijo' : 'Aparece por turnos'}</div></div>`;
+    const otra = `<div class="vit-card otra"><div class="vit-img" style="background:#e3e8e5"></div><div class="vit-nom">Otro socio</div><div class="vit-nota">&nbsp;</div></div>`;
+    return `<div class="vitrina"><div class="vitrina-tit">${esc(seccion)}</div><div class="vit-fila">${tuya}${otra}${plan.k === 'exclusiva' ? '' : otra}</div></div>`;
   };
 
   const tarjeta = (plan) => `
     <div class="plan ${plan.rec ? 'rec' : ''}">
-      <div class="plan-top"><span class="plan-nombre">${plan.nombre}</span><span class="plan-precio">${clp(plan.precio)}</span></div>
-      <div class="plan-nota">${plan.rec ? 'Recomendado · ' : ''}toda la temporada, hasta el 31 de marzo</div>
+      <div class="plan-top"><span class="plan-nombre">${plan.nombre}</span><span class="plan-precio">${clp(precioHoy(plan))}<small style="font-weight:600;font-size:12px"> /mes</small></span></div>
+      <div class="plan-nota">${plan.rec ? '<b>Recomendado</b> · ' : ''}${clp(plan.alta)}/mes de diciembre a marzo · ${clp(plan.baja)}/mes de abril a noviembre · IVA incluido · sin permanencia</div>
       <div class="tel">
-        ${mapa(plan)}
+        <div class="tel-barra"><span>9:41</span><span>Encuentra Aquí</span></div>
+        <div class="tel-buscar" style="background:white;margin:0;padding:0 10px 7px"><div style="background:#F1F4F2;border-radius:10px;padding:7px 10px">Buscar en ${esc(zona)}…</div></div>
+        <div class="mapa" id="mapa-${plan.k}" data-plan="${plan.k}"><div class="simul">Simulación · ubicación de ejemplo</div></div>
         <div class="ficha">
-          <div class="foto" style="background:linear-gradient(135deg,${color}88,${color})">${fotoHtml}</div>
+          <div class="ficha-asa"></div>
+          <div class="foto" style="${fondoFoto}">${fotoHtml}</div>
           <div class="ficha-nombre">${esc(nombre)}</div>
-          <div class="ficha-dir">📍 ${esc(dir)}</div>
-          <div class="badges"><span class="badge sello">⭐ ${plan.nombre}</span><span class="badge">${esc(tipoNombre)}</span></div>
-          <div class="wa">📲 Reservar por WhatsApp</div>
+          <div class="ficha-dir">${ICO_PIN} ${esc(dir)}</div>
+          <div class="badges"><span class="badge sello">${plan.nombre}</span><span class="badge">${esc(tipoNombre)}</span></div>
+          <div class="wa">${accion}</div>
         </div>
-        ${plan.k === 'basico' ? '' : `<div class="vitrina"><b>⭐ Destacados en ${esc(zona)}</b><br>${plan.k === 'exclusiva' ? '1.º fijo: ' : 'Rotando: '}${esc(nombre)}</div>`}
+        ${vitrina(plan)}
       </div>
       <ul class="incluye">${plan.incluye.map(i => `<li>${i}</li>`).join('')}</ul>
-      <a class="btn btn-oro" href="${linkWhatsapp(`Hola, vi la vista previa de ${nombre} en Encuentra Aquí y me interesa el plan ${plan.nombre} (${clp(plan.precio)}).`)}" target="_blank" rel="noopener">Quiero este plan</a>
+      <a class="btn btn-oro" href="${linkWhatsapp(`Hola, vi la vista previa de ${nombre} en Encuentra Aquí y me interesa el plan ${plan.nombre} (${clp(precioHoy(plan))} al mes).`)}" target="_blank" rel="noopener">Quiero este plan</a>
     </div>`;
 
   app.innerHTML = `
-    <div class="aviso">🔒 <b>Vista previa privada.</b> ${esc(nombre)} todavía <b>no está publicado</b> en la app. Solo aparecerá si usted lo decide.</div>
+    <div class="aviso">${ICO_CANDADO} <b>Vista previa privada.</b> ${esc(nombre)} todavía <b>no está publicado</b> en la app. Solo aparecerá si usted lo decide.</div>
     <h1>Así se vería ${esc(nombre)} en Encuentra Aquí</h1>
     <div class="sub">Encuentra Aquí es un mapa local y gratuito que ayuda a los turistas de Villarrica, Pucón, Licán Ray, Coñaripe y Caburgua a encontrar servicios y negocios de la zona.
-      Esta temporada abrimos solo 10 cupos de Socio Fundador, con precio congelado para la temporada siguiente.
+      Esta temporada abrimos solo 10 cupos de Socio Fundador. Se paga mes a mes, sin permanencia, y el precio de fundador queda congelado mientras mantenga su suscripción. De abril a noviembre, cuando hay menos turistas, el precio mensual baja casi a la mitad.
       ${CONFIG.responsable ? `Le atiende personalmente <b>${esc(CONFIG.responsable)}</b>, fundador de Encuentra Aquí.` : ''}</div>
     <div class="planes">${PLANES.map(tarjeta).join('')}</div>
     <div class="pie">
-      No paga nada hasta ver su ficha publicada · Boleta del SII · Reporte mensual con números reales${CONFIG.garantiaDias ? ` · Garantía de ${CONFIG.garantiaDias} días con devolución total` : ''}.<br>
+      Pago mensual sin permanencia · No paga nada hasta ver su ficha publicada · Boleta del SII · Reporte mensual con números reales${CONFIG.garantiaDias ? ` · Garantía de ${CONFIG.garantiaDias} días con devolución total` : ''}.<br>
       Le escribimos porque su negocio publica sus datos de contacto comercial. Si no desea recibir más mensajes,
       <a href="${linkWhatsapp(`Por favor no me envíen más mensajes sobre Encuentra Aquí (${nombre}).`)}" target="_blank" rel="noopener">avísenos aquí</a> y no le volveremos a escribir.
-    </div>`;
+    </div>`;  dibujarMapas(nombre, tipoK, zona);
+}
+
+// Mapa real de la zona (OpenStreetMap, como en la app) con el pin del negocio
+// en una ubicación de ejemplo. No se puede mover: es solo una imagen de muestra.
+function dibujarMapas(nombre, tipoK, zona) {
+  const centro = CENTRO_ZONA[zona] || CENTRO_ZONA['Villarrica'];
+  document.querySelectorAll('.mapa[data-plan]').forEach(el => {
+    const destacado = el.dataset.plan !== 'basico';
+    const W = destacado ? 50 : 40, H = Math.round(W * 1.3);
+    const html = pinSvg(tipoK, destacado) + `<div class="etq ${destacado ? 'oro' : ''}" style="top:${H + 2}px">${esc(nombre)}</div>`;
+    if (!window.L) {   // sin internet a unpkg: pines sobre fondo liso
+      el.insertAdjacentHTML('beforeend', `<div style="position:absolute;left:50%;top:22%;transform:translateX(-50%)" class="pin-wrap">${html}</div>`);
+      return;
+    }
+    const m = L.map(el, { center: centro, zoom: 15, zoomControl: false, dragging: false, scrollWheelZoom: false,
+      doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false, tap: false, attributionControl: true });
+    m.attributionControl.setPrefix(false);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
+    VECINOS.forEach(([t, dLat, dLng]) => L.marker([centro[0] + dLat, centro[1] + dLng], { interactive: false,
+      icon: L.divIcon({ className: 'pin-wrap pin-vecino', html: pinSvg(t, false), iconSize: [40, 52], iconAnchor: [20, 51] }) }).addTo(m));
+    L.marker([centro[0] + .0004, centro[1]], { interactive: false, zIndexOffset: 1000,
+      icon: L.divIcon({ className: 'pin-wrap', html, iconSize: [W, H], iconAnchor: [W / 2, H - 1] }) }).addTo(m);
+  });
 }
 
 function linkWhatsapp(texto) {
@@ -199,7 +283,7 @@ function generar() {
     `La vista previa no publica nada: su negocio solo aparecerá en la aplicación si usted lo decide.\n\n` +
     `Condiciones para los primeros 10 socios:\n- El pago se realiza solo después de ver su ficha publicada.\n- Boleta del SII por cada pago.\n- Reporte mensual con las visitas reales a su ficha y los contactos por WhatsApp.\n` +
     (CONFIG.garantiaDias ? `- Garantía de ${CONFIG.garantiaDias} días: si no queda conforme, le devolvemos el 100%.\n` : '') +
-    `- Precio de fundador congelado para la temporada siguiente.\n\n¿Le acomodaría una reunión de 10 minutos esta semana para presentarle la propuesta?\n\nAtentamente,\n${firma}\n\n` +
+    `- Pago mes a mes, sin permanencia. De abril a noviembre el precio mensual baja casi a la mitad.\n- Precio de fundador congelado mientras mantenga su suscripción.\n\n¿Le acomodaría una reunión de 10 minutos esta semana para presentarle la propuesta?\n\nAtentamente,\n${firma}\n\n` +
     `Le escribimos porque ${nombre} publica sus datos de contacto comercial. Si no desea recibir más correos, responda "no, gracias" y no le volveremos a escribir.`;
   document.getElementById('o-link').value = link;
   document.getElementById('o-ver').href = link;

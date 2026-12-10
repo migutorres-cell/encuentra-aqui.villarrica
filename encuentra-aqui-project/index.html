@@ -5714,7 +5714,17 @@ function iniciarMapa() {
 // ── SOCIOS FUNDADORES / ZONAS DESTACADAS ───────────────────
 // Campos en servicios/<id>: socio ('basico' | 'destacada' | 'exclusiva') y socio_hasta ('AAAA-MM-DD').
 // Métricas mensuales en metricas_socios/<id>/<AAAA-MM>/{vistas, whatsapp}.
-const FIN_TEMPORADA = '2027-03-31';
+// Suscripción MENSUAL (decisión de Mitchel, 10 dic 2026): cada pago cubre un mes.
+// Al aprobar o editar un socio, el vencimiento por defecto es un mes desde hoy.
+function proximoVencimiento(desde) {
+  const d = desde ? new Date(desde + 'T12:00:00') : new Date();
+  const dia = d.getDate();
+  d.setDate(1); d.setMonth(d.getMonth() + 1);
+  const ultimo = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  d.setDate(Math.min(dia, ultimo));   // 31 ene -> 28 feb (no 3 mar)
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
 const PLANES_SOCIO = {
   basico:    { nombre: 'Socio Fundador',           destacado: false },
   destacada: { nombre: 'Zona Destacada',           destacado: true  },
@@ -5973,14 +5983,18 @@ const CONFIG_VENTAS = {
 const CONFIG_CONFIANZA = {
   responsable: 'Miguel Torres', // Nombre de quien atiende a los socios (si queda vacío no se muestra)
   garantiaDias: 14,           // Días para pedir devolución total. 0 = sin garantía de satisfacción
-  devolucionSiFalla: true,    // Devolución proporcional si la app deja de funcionar antes del fin de temporada
+  devolucionSiFalla: true,    // Devolución de los días pagados que falten si la app deja de funcionar
   horasPublicacion: 24,       // Plazo para publicar la ficha tras confirmar el pago
 };
+// Precios MENSUALES, IVA incluido. Temporada alta = diciembre a marzo; el resto del año baja el precio.
+const MESES_TEMPORADA_ALTA = [12, 1, 2, 3];
 const PRECIOS_SOCIO = {
-  basico:    { precio: 29990, desc: 'Ficha con foto, horario, WhatsApp, sello y QR para tu vitrina' },
-  destacada: { precio: 59990, desc: 'Todo lo anterior + pin dorado, primer lugar en tu zona y reporte mensual' },
-  exclusiva: { precio: 99990, desc: 'Todo lo anterior y eres el único destacado de tu rubro en tu zona' },
+  basico:    { alta: 14990, baja: 7990,  desc: 'Ficha con foto, horario, WhatsApp, sello y QR para tu vitrina' },
+  destacada: { alta: 29990, baja: 14990, desc: 'Todo lo anterior + pin dorado, primer lugar en tu zona y reporte mensual' },
+  exclusiva: { alta: 49990, baja: 24990, desc: 'Todo lo anterior y eres el único destacado de tu rubro en tu zona' },
 };
+function esTemporadaAlta(fecha) { return MESES_TEMPORADA_ALTA.includes((fecha || new Date()).getMonth() + 1); }
+function precioMesSocio(k, fecha) { const p = PRECIOS_SOCIO[k]; return p ? (esTemporadaAlta(fecha) ? p.alta : p.baja) : 0; }
 const TIPOS_NEGOCIO = {
   turismo:     { nombre: 'Agencia de turismo',      emoji: '🧭', color: '#0F6E56' },
   hospedaje:   { nombre: 'Hospedaje o cabañas',     emoji: '🏨', color: '#c0392b' },
@@ -5998,8 +6012,8 @@ let _dsPlan = 'destacada', _dsFoto = null, _dsCoords = null, _dsUltima = null;
 function abrirDestacaNegocio() {
   document.getElementById('ds-planes').innerHTML = Object.keys(PRECIOS_SOCIO).map(k => `
     <div class="ds-plan ${k === _dsPlan ? 'sel' : ''}" onclick="dsElegirPlan(${jsq(k)})">
-      <div class="ds-plan-top"><span>${PLANES_SOCIO[k].nombre}${k === 'destacada' ? ' · recomendado' : ''}</span><span>${_fmtCLP(PRECIOS_SOCIO[k].precio)}</span></div>
-      <div class="ds-plan-desc">${PRECIOS_SOCIO[k].desc}. Temporada hasta el 31 de marzo.</div>
+      <div class="ds-plan-top"><span>${PLANES_SOCIO[k].nombre}${k === 'destacada' ? ' · recomendado' : ''}</span><span>${_fmtCLP(precioMesSocio(k))}<small style="font-weight:600"> /mes</small></span></div>
+      <div class="ds-plan-desc">${PRECIOS_SOCIO[k].desc}.<br>${_fmtCLP(PRECIOS_SOCIO[k].alta)}/mes de diciembre a marzo · ${_fmtCLP(PRECIOS_SOCIO[k].baja)}/mes de abril a noviembre. Sin permanencia.</div>
     </div>`).join('');
   document.getElementById('ds-tipo').innerHTML = Object.keys(TIPOS_NEGOCIO).map(k => `<option value="${k}">${TIPOS_NEGOCIO[k].emoji} ${TIPOS_NEGOCIO[k].nombre}</option>`).join('');
   document.getElementById('ds-zona').innerHTML = Object.keys(ZONAS_SOCIO).map(z => `<option value="${z}">${z}</option>`).join('');
@@ -6013,7 +6027,7 @@ function dsTextoConfianza() {
   const c = CONFIG_CONFIANZA;
   const garantia = [];
   if (c.garantiaDias > 0) garantia.push(`si en los primeros <b>${c.garantiaDias} días</b> desde que se publica tu ficha no te convence, te devolvemos el <b>100%</b>`);
-  if (c.devolucionSiFalla) garantia.push('si la app deja de funcionar antes del 31 de marzo, te devolvemos la parte de la temporada que falte');
+  if (c.devolucionSiFalla) garantia.push('si la app deja de funcionar, te devolvemos los días pagados que falten');
   return `
     <div><b>🤝 Así trabajamos con los Socios Fundadores</b></div>
     ${c.responsable ? `<div style="margin-top:4px">Te atiende personalmente <b>${esc(c.responsable)}</b>, fundador de Encuentra Aquí.</div>` : ''}
@@ -6022,13 +6036,13 @@ function dsTextoConfianza() {
       <li>Pagas solo por transferencia o link de pago, nunca en efectivo a terceros, y recibes <b>boleta del SII</b>.</li>
       <li>Publicamos tu ficha dentro de <b>${c.horasPublicacion} horas</b> después de confirmar el pago y te enviamos una captura.</li>
       <li>Cada mes te enviamos un <b>reporte con los números reales</b>: vistas de tu ficha y toques en tu WhatsApp. Sin cifras infladas.</li>
-      <li>Tu precio de fundador queda <b>congelado</b> si renuevas para la próxima temporada.</li>
+      <li>Pagas <b>mes a mes, sin permanencia</b>: puedes dejar de pagar cuando quieras. Tu precio de fundador queda <b>congelado</b> mientras mantengas tu suscripción.</li>
       ${garantia.length ? `<li><b>Garantía:</b> ${garantia.join('; y ')}.</li>` : ''}
     </ol>
     <details>
       <summary>Ver condiciones completas</summary>
       <ol>
-        <li>La temporada va desde la publicación de tu ficha hasta el 31 de marzo de 2027.</li>
+        <li>Cada pago cubre un mes desde la publicación o renovación de tu ficha. De diciembre a marzo rige el precio de temporada alta; de abril a noviembre, el precio de temporada baja.</li>
         <li>Los cupos de fundador son limitados y por orden de pago. La Zona Destacada Exclusiva es una sola por rubro y zona.</li>
         <li>Puedes pedir cambios de foto, horario o descripción por WhatsApp cuando quieras, sin costo.</li>
         <li>No prometemos un número mínimo de clientes: prometemos visibilidad y datos reales para que tú decidas.</li>
@@ -6083,7 +6097,7 @@ function enviarSolicitudSocio() {
   if (datos.whatsapp.length === 9) datos.whatsapp = '56' + datos.whatsapp;
 
   const solicitud = { ...datos, foto: _dsFoto, estado: 'pendiente_pago', ts: Date.now(),
-    precio: PRECIOS_SOCIO[_dsPlan].precio };
+    precio: precioMesSocio(_dsPlan) };
   if (_dsCoords) { solicitud.lat = _dsCoords[0]; solicitud.lng = _dsCoords[1]; }
 
   const btn = document.getElementById('ds-enviar');
@@ -6130,7 +6144,7 @@ function aprobarSolicitudSocio(key) {
     whatsapp: String(sol.whatsapp || '').replace(/\D/g, '') || null,
     lat: typeof sol.lat === 'number' ? sol.lat : centro[0], lng: typeof sol.lng === 'number' ? sol.lng : centro[1],
     ciudad: sol.zona, precio: 'Con costo', estado: 'Abierto',
-    socio: PLANES_SOCIO[sol.plan] ? sol.plan : 'basico', socio_hasta: FIN_TEMPORADA,
+    socio: PLANES_SOCIO[sol.plan] ? sol.plan : 'basico', socio_hasta: proximoVencimiento(),
   };
   dbRef.child(id).set(pin).then(() => {
     firebase.database().ref('solicitudes_socios/' + key).update({ estado: 'aprobada', servicio_id: id });
@@ -6186,7 +6200,7 @@ function _ultimosMeses(n) {
 function _snapshotPanel(s, met) {
   const m = (met || {})[_idSeguro(s.id)] || {}, meses = {};
   _ultimosMeses(6).forEach(k => { if (m[k]) meses[k] = { vistas: m[k].vistas || 0, whatsapp: m[k].whatsapp || 0 }; });
-  return { id: s.id, nombre: s.nombre || '', socio: s.socio || '', hasta: s.socio_hasta || FIN_TEMPORADA, actualizado: Date.now(), meses };
+  return { id: s.id, nombre: s.nombre || '', socio: s.socio || '', hasta: s.socio_hasta || '', actualizado: Date.now(), meses };
 }
 async function sincronizarPanelesSocios(met) {
   if (!adminActivo || typeof firebase === 'undefined' || !firebase.apps.length) return;
@@ -6513,7 +6527,7 @@ function abrirReporteSocios() {
     document.getElementById('rs-lista').innerHTML = window._reporteSocios.map((r, i) => `
       <div class="rs-item">
         <div class="rs-item-nombre">${esc(r.s.emoji)} ${esc(r.s.nombre)}</div>
-        <div class="rs-item-datos">${socioActivo(r.s).nombre} · hasta ${esc(r.s.socio_hasta || FIN_TEMPORADA)}<br>👀 ${r.vistas} vistas de la ficha · 📲 ${r.whatsapp} toques en WhatsApp</div>
+        <div class="rs-item-datos">${socioActivo(r.s).nombre} · hasta ${esc(r.s.socio_hasta || '—')}<br>👀 ${r.vistas} vistas de la ficha · 📲 ${r.whatsapp} toques en WhatsApp</div>
         ${r.s.whatsapp ? `<button class="rs-btn" onclick="enviarReporteSocio(${i})">Enviar reporte por WhatsApp</button>` : '<div class="rs-item-datos">Sin WhatsApp registrado</div>'}
         <button class="rs-btn" style="background:#163A5C" onclick="enviarLinkPanel(${i})">Enviar link de su panel "Mi negocio"</button>
         <button class="rs-btn" style="background:#fff;color:#A32D2D;border:1px solid #F3C4C4" onclick="regenerarLinkPanel(${i})">Cambiar link (si se filtró)</button>
@@ -6693,7 +6707,7 @@ function abrirEditarPin(s, marker) {
   document.getElementById('edit-monto-input').value = s.monto || '';
   document.getElementById('edit-whatsapp-input').value = s.whatsapp || '';
   document.getElementById('edit-socio-plan').value = PLANES_SOCIO[s.socio] ? s.socio : '';
-  document.getElementById('edit-socio-hasta').value = s.socio_hasta || FIN_TEMPORADA;
+  document.getElementById('edit-socio-hasta').value = s.socio_hasta || proximoVencimiento();
   cargarGaleriaEdit(s.id);
 
   // Foto
@@ -6789,7 +6803,7 @@ function guardarEditPin() {
   });
   const planSocio = document.getElementById('edit-socio-plan').value;
   pinEditando.s.socio = PLANES_SOCIO[planSocio] ? planSocio : null;
-  pinEditando.s.socio_hasta = pinEditando.s.socio ? (document.getElementById('edit-socio-hasta').value || FIN_TEMPORADA) : null;
+  pinEditando.s.socio_hasta = pinEditando.s.socio ? (document.getElementById('edit-socio-hasta').value || proximoVencimiento()) : null;
 
   // Actualizar el pin en el mapa
   if (pinEditando.marker) {
