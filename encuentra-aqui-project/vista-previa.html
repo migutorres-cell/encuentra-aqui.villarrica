@@ -20,7 +20,7 @@
   .plan.rec { border-color: var(--dorado); box-shadow: 0 0 0 3px rgba(245,179,1,0.18); }
   .plan-top { display:flex; justify-content:space-between; align-items:baseline; }
   .plan-nombre { font-weight:800; font-size:16px; }
-  .plan-precio { font-weight:800; color: var(--verde); }
+  .plan-precio { font-weight:800; color: var(--verde); white-space:nowrap; }
   .plan-nota { font-size:12px; color: var(--gris); margin:2px 0 10px; }
   .tel { border:8px solid #1d1d1f; border-radius:28px; overflow:hidden; background:#F7F8F6; position:relative; }
   .tel-barra { display:flex; justify-content:space-between; font-size:10px; font-weight:700; color:#1c2b25; padding:5px 14px 3px; background:white; }
@@ -82,11 +82,11 @@ const CONFIG = {
   garantiaDias: 14,
 };
 const PLANES = [
-  { k: 'basico',    nombre: 'Socio Fundador',           precio: 29990,
+  { k: 'basico',    nombre: 'Socio Fundador',           alta: 14990, baja: 7990,
     incluye: ['Ficha con foto, horario y botón directo a su WhatsApp', 'Sello "Socio Fundador"', 'Código QR para su vitrina'] },
-  { k: 'destacada', nombre: 'Zona Destacada',           precio: 59990, rec: true,
+  { k: 'destacada', nombre: 'Zona Destacada',           alta: 29990, baja: 14990, rec: true,
     incluye: ['Todo lo del Socio Fundador', 'Pin dorado más grande, siempre encima en el mapa', 'Primer lugar en búsquedas y "Cerca de ti" en su zona', 'Presencia rotativa en la vitrina de destacados', 'Reporte mensual de vistas y toques en WhatsApp'] },
-  { k: 'exclusiva', nombre: 'Zona Destacada Exclusiva', precio: 99990,
+  { k: 'exclusiva', nombre: 'Zona Destacada Exclusiva', alta: 49990, baja: 24990,
     incluye: ['Todo lo de Zona Destacada', 'Puesto fijo arriba en la vitrina de destacados', 'Único destacado de su rubro en su zona'] },
 ];
 const TIPOS = {
@@ -94,6 +94,9 @@ const TIPOS = {
   gastronomia: ['Restaurante o cafetería', '🍽️', '#BA7517'], aventura: ['Aventura o arriendo', '🚣', '#D85A30'],
   vulcanizacion: ['Vulcanización', '🔧', '#185FA5'],
 };
+// Precios mensuales, IVA incluido: temporada alta (diciembre a marzo) y baja (abril a noviembre).
+const esAlta = () => [12, 1, 2, 3].includes(new Date().getMonth() + 1);
+const precioHoy = plan => esAlta() ? plan.alta : plan.baja;
 const ZONAS = ['Villarrica', 'Pucón', 'Licán Ray', 'Coñaripe', 'Caburgua', 'Curarrehue'];
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -169,8 +172,8 @@ function vistaPrevia() {
 
   const tarjeta = (plan) => `
     <div class="plan ${plan.rec ? 'rec' : ''}">
-      <div class="plan-top"><span class="plan-nombre">${plan.nombre}</span><span class="plan-precio">${clp(plan.precio)}</span></div>
-      <div class="plan-nota">${plan.rec ? 'Recomendado · ' : ''}toda la temporada, hasta el 31 de marzo</div>
+      <div class="plan-top"><span class="plan-nombre">${plan.nombre}</span><span class="plan-precio">${clp(precioHoy(plan))}<small style="font-weight:600;font-size:12px"> /mes</small></span></div>
+      <div class="plan-nota">${plan.rec ? '<b>Recomendado</b> · ' : ''}${clp(plan.alta)}/mes de diciembre a marzo · ${clp(plan.baja)}/mes de abril a noviembre · IVA incluido · sin permanencia</div>
       <div class="tel">
         <div class="tel-barra"><span>9:41</span><span>Encuentra Aquí</span></div>
         <div class="tel-buscar" style="background:white;margin:0;padding:0 10px 7px"><div style="background:#F1F4F2;border-radius:10px;padding:7px 10px">Buscar en ${esc(zona)}…</div></div>
@@ -186,18 +189,18 @@ function vistaPrevia() {
         ${vitrina(plan)}
       </div>
       <ul class="incluye">${plan.incluye.map(i => `<li>${i}</li>`).join('')}</ul>
-      <a class="btn btn-oro" href="${linkWhatsapp(`Hola, vi la vista previa de ${nombre} en Encuentra Aquí y me interesa el plan ${plan.nombre} (${clp(plan.precio)}).`)}" target="_blank" rel="noopener">Quiero este plan</a>
+      <a class="btn btn-oro" href="${linkWhatsapp(`Hola, vi la vista previa de ${nombre} en Encuentra Aquí y me interesa el plan ${plan.nombre} (${clp(precioHoy(plan))} al mes).`)}" target="_blank" rel="noopener">Quiero este plan</a>
     </div>`;
 
   app.innerHTML = `
     <div class="aviso">${ICO_CANDADO} <b>Vista previa privada.</b> ${esc(nombre)} todavía <b>no está publicado</b> en la app. Solo aparecerá si usted lo decide.</div>
     <h1>Así se vería ${esc(nombre)} en Encuentra Aquí</h1>
     <div class="sub">Encuentra Aquí es un mapa local y gratuito que ayuda a los turistas de Villarrica, Pucón, Licán Ray, Coñaripe y Caburgua a encontrar servicios y negocios de la zona.
-      Esta temporada abrimos solo 10 cupos de Socio Fundador, con precio congelado para la temporada siguiente.
+      Esta temporada abrimos solo 10 cupos de Socio Fundador. Se paga mes a mes, sin permanencia, y el precio de fundador queda congelado mientras mantenga su suscripción. De abril a noviembre, cuando hay menos turistas, el precio mensual baja casi a la mitad.
       ${CONFIG.responsable ? `Le atiende personalmente <b>${esc(CONFIG.responsable)}</b>, fundador de Encuentra Aquí.` : ''}</div>
     <div class="planes">${PLANES.map(tarjeta).join('')}</div>
     <div class="pie">
-      No paga nada hasta ver su ficha publicada · Boleta del SII · Reporte mensual con números reales${CONFIG.garantiaDias ? ` · Garantía de ${CONFIG.garantiaDias} días con devolución total` : ''}.<br>
+      Pago mensual sin permanencia · No paga nada hasta ver su ficha publicada · Boleta del SII · Reporte mensual con números reales${CONFIG.garantiaDias ? ` · Garantía de ${CONFIG.garantiaDias} días con devolución total` : ''}.<br>
       Le escribimos porque su negocio publica sus datos de contacto comercial. Si no desea recibir más mensajes,
       <a href="${linkWhatsapp(`Por favor no me envíen más mensajes sobre Encuentra Aquí (${nombre}).`)}" target="_blank" rel="noopener">avísenos aquí</a> y no le volveremos a escribir.
     </div>`;  dibujarMapas(nombre, tipoK, zona);
@@ -280,7 +283,7 @@ function generar() {
     `La vista previa no publica nada: su negocio solo aparecerá en la aplicación si usted lo decide.\n\n` +
     `Condiciones para los primeros 10 socios:\n- El pago se realiza solo después de ver su ficha publicada.\n- Boleta del SII por cada pago.\n- Reporte mensual con las visitas reales a su ficha y los contactos por WhatsApp.\n` +
     (CONFIG.garantiaDias ? `- Garantía de ${CONFIG.garantiaDias} días: si no queda conforme, le devolvemos el 100%.\n` : '') +
-    `- Precio de fundador congelado para la temporada siguiente.\n\n¿Le acomodaría una reunión de 10 minutos esta semana para presentarle la propuesta?\n\nAtentamente,\n${firma}\n\n` +
+    `- Pago mes a mes, sin permanencia. De abril a noviembre el precio mensual baja casi a la mitad.\n- Precio de fundador congelado mientras mantenga su suscripción.\n\n¿Le acomodaría una reunión de 10 minutos esta semana para presentarle la propuesta?\n\nAtentamente,\n${firma}\n\n` +
     `Le escribimos porque ${nombre} publica sus datos de contacto comercial. Si no desea recibir más correos, responda "no, gracias" y no le volveremos a escribir.`;
   document.getElementById('o-link').value = link;
   document.getElementById('o-ver').href = link;
