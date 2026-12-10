@@ -2648,7 +2648,11 @@
       <input type="text" class="form-input" id="ds-dir" maxlength="120" placeholder="Ej: Av. Pedro de Valdivia 123" />
 
       <div class="ds-lbl">Ubicación en el mapa</div>
-      <button type="button" class="form-input" id="ds-gps-btn" style="text-align:left;cursor:pointer" onclick="dsUsarGPS()">📡 Estoy en mi negocio: usar mi ubicación</button>
+      <button type="button" class="gps-btn" id="ds-gps-btn" onclick="dsUsarGPS()">Estoy en mi negocio: usar mi GPS</button>
+      <button type="button" class="gps-btn" id="ds-mapa-btn" onclick="dsMarcarEnMapa()" style="margin-top:8px;background:white;color:var(--texto);border:1.5px solid var(--gris-borde)">No estoy ahí: marcar en el mapa</button>
+      <div id="ds-gps-precision" style="display:none;font-size:12px;margin-top:6px;line-height:1.4"></div>
+      <div id="ds-mapa" style="display:none;height:200px;border-radius:12px;overflow:hidden;margin-top:8px;border:1.5px solid var(--gris-borde)"></div>
+      <div id="ds-mapa-ayuda" style="display:none;font-size:12px;color:var(--gris-texto);margin-top:4px">Toca el mapa o arrastra el pin hasta la puerta de tu negocio. Acerca con los dedos para más detalle.</div>
 
       <div class="ds-lbl">Qué ofreces</div>
       <textarea class="form-input" id="ds-desc" rows="3" maxlength="400" style="resize:none" placeholder="Ej: Tours al volcán, rafting y transfer desde Villarrica. Guías certificados."></textarea>
@@ -6072,17 +6076,68 @@ function dsCargarFoto(e) {
   });
 }
 
+// Ubicación del negocio: GPS preciso (escucha hasta 12 s y se queda con la mejor lectura)
+// o marcar a mano en un mapa chico con pin arrastrable. Igual que "Agregar punto".
+let _dsMapa = null, _dsMarcador = null;
+function _dsAviso(txt, color) {
+  const p = document.getElementById('ds-gps-precision');
+  p.style.display = 'block'; p.style.color = color; p.textContent = txt;
+}
+function _dsMostrarMapa(lat, lng) {
+  const cont = document.getElementById('ds-mapa');
+  if (!cont || typeof L === 'undefined') return;
+  cont.style.display = 'block';
+  document.getElementById('ds-mapa-ayuda').style.display = 'block';
+  if (!_dsMapa) {
+    _dsMapa = crearMapaBase('ds-mapa', 18);
+    if (!_dsMapa) return;
+    const tipo = document.getElementById('ds-tipo').value || 'turismo';
+    const icono = L.divIcon({ className: 'pin3d-wrap', html: pinSvgHtml({ tipo }, true), iconSize: [50, 65], iconAnchor: [25, 63] });
+    _dsMarcador = L.marker([lat, lng], { draggable: true, icon: icono }).addTo(_dsMapa);
+    const fijar = p => { _dsMarcador.setLatLng(p); _dsCoords = [p.lat, p.lng]; _dsAviso('Ubicación marcada a mano', 'var(--verde)'); };
+    _dsMarcador.on('dragend', () => fijar(_dsMarcador.getLatLng()));
+    _dsMapa.on('click', e => fijar(e.latlng));
+  } else {
+    _dsMarcador.setLatLng([lat, lng]);
+  }
+  _dsMapa.setView([lat, lng], 18);
+  setTimeout(() => _dsMapa.invalidateSize(), 150);
+}
+function dsMarcarEnMapa() {
+  const zona = document.getElementById('ds-zona').value;
+  const c = _dsCoords || ZONAS_SOCIO[zona] || ZONA_MAPA.centro;
+  _dsCoords = [c[0], c[1]];
+  _dsMostrarMapa(c[0], c[1]);
+  _dsAviso('Mueve el pin hasta tu negocio antes de enviar', '#854F0B');
+  document.getElementById('ds-mapa').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
 function dsUsarGPS() {
   const btn = document.getElementById('ds-gps-btn');
   if (!navigator.geolocation) { mostrarToast('Tu celular no permite usar la ubicación'); return; }
-  btn.textContent = '📡 Buscando tu ubicación…';
-  navigator.geolocation.getCurrentPosition(pos => {
-    _dsCoords = [pos.coords.latitude, pos.coords.longitude];
-    btn.textContent = '✅ Ubicación guardada';
-  }, () => {
-    btn.textContent = '📡 Estoy en mi negocio: usar mi ubicación';
-    mostrarToast('No se pudo obtener la ubicación. La ajustamos nosotros.');
-  }, { enableHighAccuracy: true, timeout: 10000 });
+  btn.textContent = 'Buscando tu ubicación…';
+  let mejor = null, terminado = false, watchId = null;
+  const terminar = () => {
+    if (terminado) return; terminado = true;
+    navigator.geolocation.clearWatch(watchId); clearTimeout(tope);
+    if (!mejor) { btn.textContent = 'Estoy en mi negocio: usar mi GPS'; mostrarToast('No se pudo obtener la ubicación. Usa "Marcar en el mapa".'); return; }
+    _dsCoords = [mejor.latitude, mejor.longitude];
+    const m = Math.round(mejor.accuracy || 0);
+    btn.textContent = 'Ubicación obtenida · volver a medir';
+    btn.style.background = 'var(--verde)'; btn.style.color = 'white';
+    if (m > 50) _dsAviso('Precisión baja (±' + m + ' m). Revisa el pin y arrástralo si hace falta.', '#A32D2D');
+    else _dsAviso('Precisión ±' + m + ' m. Revisa que el pin esté en tu negocio.', 'var(--verde)');
+    _dsMostrarMapa(_dsCoords[0], _dsCoords[1]);
+  };
+  watchId = navigator.geolocation.watchPosition(pos => {
+    if (!mejor || pos.coords.accuracy < mejor.accuracy) mejor = pos.coords;
+    if (mejor.accuracy <= 15) terminar();
+  }, err => {
+    if (mejor) return terminar();
+    terminado = true; navigator.geolocation.clearWatch(watchId); clearTimeout(tope);
+    btn.textContent = 'Estoy en mi negocio: usar mi GPS';
+    mostrarToast(err.code === 1 ? 'Ubicación bloqueada: actívala en los permisos del navegador, o usa "Marcar en el mapa".' : 'No se pudo obtener la ubicación. Usa "Marcar en el mapa".');
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  const tope = setTimeout(terminar, 12000);
 }
 
 function enviarSolicitudSocio() {
