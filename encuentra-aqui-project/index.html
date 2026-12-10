@@ -444,6 +444,14 @@
   .inst-caja h3 { margin: 0 0 6px; font-size: 17px; }
   .inst-caja ol { margin: 10px 0 16px; padding-left: 20px; font-size: 14px; line-height: 1.6; }
   body.dark .inst-caja { background: #1e1e1e; color: #eee; }
+  .aviso-instalar { position: fixed; left: 12px; right: 12px; bottom: 78px; z-index: 2500; background: #0F6E56; color: white; border-radius: 14px; padding: 12px 14px; box-shadow: 0 6px 24px rgba(0,0,0,0.25); display: none; align-items: center; gap: 10px; font-size: 13px; line-height: 1.35; }
+  .aviso-instalar.show { display: flex; }
+  .aviso-instalar img { width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0; }
+  .aviso-instalar .ai-txt { flex: 1; }
+  .aviso-instalar .ai-txt b { display: block; font-size: 14px; }
+  .aviso-instalar button { border: none; border-radius: 16px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .aviso-instalar .ai-si { background: white; color: #0F6E56; }
+  .aviso-instalar .ai-no { background: transparent; color: rgba(255,255,255,0.85); padding: 7px 6px; }
   /* PLANIFICA TU VIAJE: destinos y aviso para quien está lejos de la zona */
   .fab-destinos { position: absolute; top: 12px; left: 12px; z-index: 999; background: white; color: #1a1a1a; border: none; border-radius: 20px; padding: 9px 14px; font-size: 13px; font-weight: 700; box-shadow: var(--shadow-md); cursor: pointer; }
   .aviso-planifica { position: absolute; top: 58px; left: 12px; right: 58px; z-index: 999; background: white; border-radius: 14px; padding: 12px 36px 12px 14px; box-shadow: var(--shadow-md); display: none; font-size: 13px; line-height: 1.4; color: #333; }
@@ -3098,6 +3106,12 @@
   </div>
 </div>
 
+<div class="aviso-instalar" id="aviso-instalar" role="dialog">
+  <img src="iconos/icono-192.png" alt="" />
+  <div class="ai-txt"><b data-i18n="inst_aviso_tit">Instala Encuentra Aquí</b><span data-i18n="inst_aviso_desc">Tenlo a mano en tu celular durante el viaje</span></div>
+  <button class="ai-no" onclick="cerrarAvisoInstalar()" data-i18n="inst_ahora_no">Ahora no</button>
+  <button class="ai-si" onclick="cerrarAvisoInstalar(true);instalarApp()" data-i18n="inst_instalar">Instalar</button>
+</div>
 <div class="inst-overlay" id="inst-overlay" onclick="if(event.target===this)this.classList.remove('show')">
   <div class="inst-caja">
     <h3>📲 <span data-i18n="inst_ios_tit">Instala Encuentra Aquí</span></h3>
@@ -5280,6 +5294,28 @@ window.addEventListener('appinstalled', () => {
 document.addEventListener('DOMContentLoaded', () => {
   if (_esIOS && !_yaInstalada()) _mostrarMenuInstalar(true);
 });
+// Aviso discreto: a los 20 s de uso, si se puede instalar y no se rechazó en los últimos 3 días.
+const AVISO_INSTALAR_MS = 20000, AVISO_INSTALAR_PAUSA_DIAS = 3;
+function _puedeAvisarInstalar() {
+  if (_yaInstalada()) return false;
+  if (localStorage.getItem('onbCompletado') !== 'true') return false;   // no durante la bienvenida
+  const hasta = parseInt(localStorage.getItem('avisoInstalarHasta') || '0', 10);
+  if (Date.now() < hasta) return false;
+  return !!_promptInstalar || _esIOS;
+}
+function _programarAvisoInstalar() {
+  setTimeout(function intentar() {
+    if (document.querySelector('.inst-overlay.show, .pin-modal-overlay.show')) { setTimeout(intentar, 10000); return; }
+    if (_puedeAvisarInstalar()) document.getElementById('aviso-instalar')?.classList.add('show');
+  }, AVISO_INSTALAR_MS);
+}
+function cerrarAvisoInstalar(aceptado) {
+  document.getElementById('aviso-instalar')?.classList.remove('show');
+  if (!aceptado) localStorage.setItem('avisoInstalarHasta', Date.now() + AVISO_INSTALAR_PAUSA_DIAS * 86400000);
+}
+window.addEventListener('load', _programarAvisoInstalar);
+window.addEventListener('appinstalled', () => cerrarAvisoInstalar(true));
+
 function instalarApp() {
   if (_promptInstalar) {
     _promptInstalar.prompt();
@@ -6793,6 +6829,7 @@ function cerrarEditarPin() {
 // ── SISTEMA DE IDIOMAS ─────────────────────────────────────
 const TRADUCCIONES = {
   es: {
+    inst_aviso_tit:'Instala Encuentra Aquí', inst_aviso_desc:'Tenlo a mano en tu celular durante el viaje', inst_ahora_no:'Ahora no', inst_instalar:'Instalar',
     inst_menu:'Instalar la app', inst_menu_desc:'Tenla en tu pantalla de inicio durante el viaje', inst_ios_tit:'Instala Encuentra Aquí', inst_ios_desc:'En iPhone se instala desde Safari, en tres toques:', inst_ios_1:'Toca el botón Compartir (el cuadrado con flecha hacia arriba).', inst_ios_2:'Elige «Agregar a inicio».', inst_ios_3:'Toca «Agregar». El ícono queda en tu pantalla.', inst_ok:'Entendido', inst_lista:'App instalada', sin_senal:'Sin señal: mostrando los últimos datos guardados',
     destinos:'Destinos', destinos_tit:'Destinos con mapa completo', destinos_pronto:'Próximamente: más destinos de La Araucanía', plan_tit:'Estás a {km} km de Villarrica', plan_desc:'Te mostramos la zona para que planifiques tu viaje antes de llegar.', plan_destinos:'Ver destinos', plan_donde:'Ver dónde estoy',
     nav_inicio:'Inicio', nav_mapa:'Mapa', nav_agregar:'Agregar', nav_ranking:'Ranking', nav_perfil:'Perfil',
@@ -6822,6 +6859,7 @@ const TRADUCCIONES = {
     foto_sin_personas:"Fotografía solo el lugar: sin rostros ni personas. Si la foto muestra personas, el punto se eliminará al ser revisado.",
   },
   en: {
+    inst_aviso_tit:'Install Encuentra Aquí', inst_aviso_desc:'Keep it handy on your phone during your trip', inst_ahora_no:'Not now', inst_instalar:'Install',
     inst_menu:'Install the app', inst_menu_desc:'Keep it on your home screen during your trip', inst_ios_tit:'Install Encuentra Aquí', inst_ios_desc:'On iPhone, install it from Safari in three taps:', inst_ios_1:'Tap the Share button (the square with an up arrow).', inst_ios_2:'Choose «Add to Home Screen».', inst_ios_3:'Tap «Add». The icon stays on your screen.', inst_ok:'Got it', inst_lista:'App installed', sin_senal:'No signal: showing the last saved data',
     destinos:'Destinations', destinos_tit:'Destinations with full map', destinos_pronto:'Coming soon: more destinations in La Araucanía', plan_tit:'You are {km} km from Villarrica', plan_desc:'Here is the area so you can plan your trip before you arrive.', plan_destinos:'See destinations', plan_donde:'Show where I am',
     nav_inicio:'Home', nav_mapa:'Map', nav_agregar:'Add', nav_ranking:'Ranking', nav_perfil:'Profile',
@@ -6851,6 +6889,7 @@ const TRADUCCIONES = {
     foto_sin_personas:"Photograph only the place: no faces or people. If the photo shows people, the spot will be removed when reviewed.",
   },
   pt: {
+    inst_aviso_tit:'Instale o Encuentra Aquí', inst_aviso_desc:'Tenha à mão no celular durante a viagem', inst_ahora_no:'Agora não', inst_instalar:'Instalar',
     inst_menu:'Instalar o app', inst_menu_desc:'Tenha na tela inicial durante a viagem', inst_ios_tit:'Instale o Encuentra Aquí', inst_ios_desc:'No iPhone, instale pelo Safari em três toques:', inst_ios_1:'Toque no botão Compartilhar (o quadrado com seta para cima).', inst_ios_2:'Escolha «Adicionar à Tela de Início».', inst_ios_3:'Toque em «Adicionar». O ícone fica na sua tela.', inst_ok:'Entendi', inst_lista:'App instalado', sin_senal:'Sem sinal: mostrando os últimos dados salvos',
     destinos:'Destinos', destinos_tit:'Destinos com mapa completo', destinos_pronto:'Em breve: mais destinos em La Araucanía', plan_tit:'Você está a {km} km de Villarrica', plan_desc:'Mostramos a região para você planejar sua viagem antes de chegar.', plan_destinos:'Ver destinos', plan_donde:'Ver onde estou',
     nav_inicio:'Início', nav_mapa:'Mapa', nav_agregar:'Adicionar', nav_ranking:'Ranking', nav_perfil:'Perfil',
@@ -6880,6 +6919,7 @@ const TRADUCCIONES = {
     foto_sin_personas:"Fotografe só o lugar: sem rostos nem pessoas. Se a foto mostrar pessoas, o ponto será removido na revisão.",
   },
   de: {
+    inst_aviso_tit:'Encuentra Aquí installieren', inst_aviso_desc:'Immer griffbereit auf deinem Handy während der Reise', inst_ahora_no:'Nicht jetzt', inst_instalar:'Installieren',
     inst_menu:'App installieren', inst_menu_desc:'Behalte sie während der Reise auf dem Startbildschirm', inst_ios_tit:'Encuentra Aquí installieren', inst_ios_desc:'Auf dem iPhone installierst du sie in Safari mit drei Tipps:', inst_ios_1:'Tippe auf Teilen (das Quadrat mit Pfeil nach oben).', inst_ios_2:'Wähle «Zum Home-Bildschirm».', inst_ios_3:'Tippe auf «Hinzufügen». Das Symbol bleibt auf deinem Bildschirm.', inst_ok:'Verstanden', inst_lista:'App installiert', sin_senal:'Kein Empfang: zuletzt gespeicherte Daten',
     destinos:'Reiseziele', destinos_tit:'Reiseziele mit vollständiger Karte', destinos_pronto:'Demnächst: weitere Ziele in La Araucanía', plan_tit:'Du bist {km} km von Villarrica entfernt', plan_desc:'Hier ist die Region, damit du deine Reise vor der Ankunft planen kannst.', plan_destinos:'Reiseziele ansehen', plan_donde:'Meinen Standort zeigen',
     nav_inicio:'Start', nav_mapa:'Karte', nav_agregar:'Hinzufügen', nav_ranking:'Rangliste', nav_perfil:'Profil',
@@ -6909,6 +6949,7 @@ const TRADUCCIONES = {
     foto_sin_personas:"Fotografiere nur den Ort: keine Gesichter oder Personen. Zeigt das Foto Personen, wird der Punkt bei der Prüfung gelöscht.",
   },
   fr: {
+    inst_aviso_tit:'Installer Encuentra Aquí', inst_aviso_desc:'Gardez-la sous la main pendant votre voyage', inst_ahora_no:'Plus tard', inst_instalar:'Installer',
     inst_menu:'Installer l\'app', inst_menu_desc:'Gardez-la sur votre écran d\'accueil pendant le voyage', inst_ios_tit:'Installer Encuentra Aquí', inst_ios_desc:'Sur iPhone, installez-la depuis Safari en trois gestes :', inst_ios_1:'Touchez le bouton Partager (le carré avec une flèche vers le haut).', inst_ios_2:'Choisissez « Sur l\'écran d\'accueil ».', inst_ios_3:'Touchez « Ajouter ». L\'icône reste sur votre écran.', inst_ok:'Compris', inst_lista:'App installée', sin_senal:'Pas de réseau : dernières données enregistrées',
     destinos:'Destinations', destinos_tit:'Destinations avec carte complète', destinos_pronto:'Bientôt : plus de destinations en Araucanie', plan_tit:'Vous êtes à {km} km de Villarrica', plan_desc:'Voici la zone pour préparer votre voyage avant d\'arriver.', plan_destinos:'Voir les destinations', plan_donde:'Voir où je suis',
     nav_inicio:'Accueil', nav_mapa:'Carte', nav_agregar:'Ajouter', nav_ranking:'Classement', nav_perfil:'Profil',
