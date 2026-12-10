@@ -52,6 +52,10 @@
   .vit-img img { width:100%; height:100%; object-fit:cover; }
   .vit-nom { font-size:10px; font-weight:800; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .vit-nota { font-size:9px; color:#7A5300; font-weight:700; }
+  .probar-foto { display:flex; align-items:center; gap:14px; justify-content:space-between; background:white; border:1px solid var(--borde); border-radius:14px; padding:12px 14px; margin-bottom:14px; font-size:13px; }
+  .probar-foto span { color:var(--gris); }
+  .probar-foto .btn { width:auto; white-space:nowrap; flex:none; padding:11px 16px; }
+  @media (max-width:520px) { .probar-foto { flex-direction:column; align-items:stretch; } .probar-foto .btn { width:100%; } }
   .incluye { font-size:13px; line-height:1.5; margin:10px 0 12px; padding-left:18px; }
   .btn { display:block; width:100%; border:none; border-radius:12px; padding:12px; font-weight:800; font-size:14px; cursor:pointer; text-align:center; text-decoration:none; }
   .btn-oro { background:var(--dorado); color:#3d2a00; margin-top:auto; }
@@ -169,7 +173,7 @@ function vistaPrevia() {
 
   const vitrina = (plan) => {
     if (plan.k === 'basico') return '';
-    const tuya = `<div class="vit-card tuya"><div class="vit-img" style="${fondoFoto}">${foto ? `<img src="${esc(foto)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : baldosa(tipoK, 30)}</div><div class="vit-nom">${esc(nombre)}</div><div class="vit-nota">${plan.k === 'exclusiva' ? 'Primer lugar fijo' : 'Aparece por turnos'}</div></div>`;
+    const tuya = `<div class="vit-card tuya"><div class="vit-img vit-img-tuya" style="${fondoFoto}">${foto ? `<img src="${esc(foto)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : baldosa(tipoK, 30)}</div><div class="vit-nom">${esc(nombre)}</div><div class="vit-nota">${plan.k === 'exclusiva' ? 'Primer lugar fijo' : 'Aparece por turnos'}</div></div>`;
     const otra = `<div class="vit-card otra"><div class="vit-img" style="background:#e3e8e5"></div><div class="vit-nom">Otro socio</div><div class="vit-nota">&nbsp;</div></div>`;
     return `<div class="vitrina"><div class="vitrina-tit">${esc(seccion)}</div><div class="vit-fila">${tuya}${otra}${plan.k === 'exclusiva' ? '' : otra}</div></div>`;
   };
@@ -202,12 +206,39 @@ function vistaPrevia() {
     <div class="sub">Encuentra Aquí es un mapa local y gratuito que ayuda a los turistas de Villarrica, Pucón, Licán Ray, Coñaripe y Caburgua a encontrar servicios y negocios de la zona.
       Esta temporada abrimos solo 10 cupos de Socio Fundador. Se paga mes a mes, sin permanencia, y el precio de fundador queda congelado mientras mantenga su suscripción. De abril a noviembre, cuando hay menos turistas, el precio mensual baja casi a la mitad.
       ${CONFIG.responsable ? `Le atiende personalmente <b>${esc(CONFIG.responsable)}</b>, fundador de Encuentra Aquí.` : ''}</div>
+    <div class="probar-foto">
+      <div><b>¿Quiere verlo con su propia foto?</b><br><span>Elija una foto de su negocio desde su celular. Solo se muestra en su pantalla: no se sube ni se guarda en ninguna parte.</span></div>
+      <label class="btn btn-verde">Probar con su foto<input type="file" accept="image/*" onchange="probarFoto(event)" hidden></label>
+    </div>
     <div class="planes">${PLANES.map(tarjeta).join('')}</div>
     <div class="pie">
       Pago mensual sin permanencia · No paga nada hasta ver su ficha publicada · Boleta del SII · Reporte mensual con números reales${CONFIG.garantiaDias ? ` · Garantía de ${CONFIG.garantiaDias} días con devolución total` : ''}.<br>
       Le escribimos porque su negocio publica sus datos de contacto comercial. Si no desea recibir más mensajes,
       <a href="${linkWhatsapp(`Por favor no me envíen más mensajes sobre Encuentra Aquí (${nombre}).`)}" target="_blank" rel="noopener">avísenos aquí</a> y no le volveremos a escribir.
     </div>`;  dibujarMapas(nombre, tipoK, zona);
+}
+
+// El negocio prueba con su propia foto: se lee en el navegador, se achica y se muestra.
+// No se sube a ningún servidor ni se guarda (al recargar la página desaparece).
+function probarFoto(e) {
+  const f = e.target.files && e.target.files[0];
+  if (!f || !/^image\//.test(f.type)) return;
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = () => {
+    const max = 900, k = Math.min(1, max / Math.max(img.width, img.height));
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(url);
+    const data = cv.toDataURL('image/jpeg', 0.85);
+    document.querySelectorAll('.foto, .vit-img-tuya').forEach(el => {
+      el.innerHTML = ''; const im = document.createElement('img'); im.src = data; im.alt = 'Su foto'; el.appendChild(im);
+    });
+    document.querySelector('.probar-foto span').textContent = 'Listo: así se vería con su foto. Puede elegir otra cuando quiera. No se guardó en ninguna parte.';
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); alert('No se pudo abrir esa imagen. Pruebe con otra foto.'); };
+  img.src = url;
 }
 
 // Mapa real de la zona (OpenStreetMap, como en la app) con el pin del negocio
