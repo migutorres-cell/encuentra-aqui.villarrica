@@ -5785,6 +5785,29 @@ function _mesActual() {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
 }
 
+// ── ESTADÍSTICAS GENERALES DE USO (sin datos personales) ──────────────
+// estadisticas/<AAAA-MM-DD>/{visitas, visitantes_nuevos, apertura_app, instalaciones, qr}
+// Son contadores aproximados: no identifican personas. El teléfono del admin no suma.
+function _diaChile() {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Santiago' });
+}
+function registrarEstadistica(campo) {
+  if (localStorage.getItem('ea_no_contar') === '1') return;
+  if (typeof firebase === 'undefined' || !firebase.apps.length) return;
+  try { firebase.database().ref(`estadisticas/${_diaChile()}/${campo}`).transaction(v => (v || 0) + 1); } catch (e) {}
+}
+function registrarVisitaInicial() {
+  if (sessionStorage.getItem('ea_visita_contada')) return;
+  sessionStorage.setItem('ea_visita_contada', '1');
+  registrarEstadistica('visitas');
+  if (!localStorage.getItem('ea_visto')) { localStorage.setItem('ea_visto', '1'); registrarEstadistica('visitantes_nuevos'); }
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (standalone) registrarEstadistica('apertura_app');
+  if (new URLSearchParams(location.search).get('origen') === 'qr') registrarEstadistica('qr');
+}
+window.addEventListener('load', () => setTimeout(registrarVisitaInicial, 1500));
+window.addEventListener('appinstalled', () => registrarEstadistica('instalaciones'));
+
 function registrarMetricaSocio(pinId, campo) {
   if (pinId && localStorage.getItem('socioPropio') === pinId) return; // el propio socio no suma a sus métricas
   if (!pinId || typeof firebase === 'undefined' || !firebase.apps.length) return;
@@ -6436,6 +6459,23 @@ async function moderarOpinion(i, aprobar) {
   } catch (e) { mostrarToast('No se pudo guardar. Revisa las reglas de Firebase.'); }
 }
 
+function _cargarUsoApp() {
+  const caja = document.getElementById('rs-uso');
+  if (!caja) return;
+  firebase.database().ref('estadisticas').orderByKey().limitToLast(31).once('value').then(snap => {
+    const dias = snap.val() || {};
+    const hoy = _diaChile();
+    const hace7 = new Date(Date.now() - 6 * 86400000).toLocaleDateString('en-CA', { timeZone: 'America/Santiago' });
+    const mes = hoy.slice(0, 7);
+    const campos = [['visitas', 'Visitas'], ['visitantes_nuevos', 'Visitantes nuevos'], ['apertura_app', 'Abiertas desde el ícono'], ['instalaciones', 'Instalaciones (Android)'], ['qr', 'Entradas por QR']];
+    const suma = (f, c) => Object.entries(dias).filter(([d]) => f(d)).reduce((t, [, v]) => t + ((v && v[c]) || 0), 0);
+    const filas = campos.map(([c, nom]) => `<tr><td>${nom}</td><td>${suma(d => d === hoy, c)}</td><td>${suma(d => d >= hace7, c)}</td><td>${suma(d => d.startsWith(mes), c)}</td></tr>`).join('');
+    caja.innerHTML = `<table style="width:100%;font-size:13px;border-collapse:collapse;text-align:right">
+      <tr style="color:#777;font-size:11px"><td style="text-align:left"></td><td>Hoy</td><td>7 días</td><td>Mes</td></tr>${filas.replace(/<tr><td>/g, '<tr><td style="text-align:left;padding:4px 0">')}</table>
+      <div style="font-size:11px;color:#888;margin-top:6px">Cuenta aperturas, no personas. No incluye tu teléfono de admin.</div>`;
+  }).catch(() => { caja.textContent = 'No se pudieron leer las estadísticas. Publica las reglas nuevas de Firebase (estadisticas).'; });
+}
+
 function abrirReporteSocios() {
   const socios = serviciosPins.filter(s => socioActivo(s));
   const mes = _mesActual();
@@ -6449,6 +6489,8 @@ function abrirReporteSocios() {
       <div style="font-weight:800;font-size:16px">📊 Reporte de socios · ${mes}</div>
       <button onclick="cerrarReporteSocios()" style="background:var(--gris-bg);border:none;border-radius:50%;width:32px;height:32px;cursor:pointer">✕</button>
     </div>
+    <div class="rs-sub">📈 Uso de la app (aproximado)</div>
+    <div id="rs-uso">Cargando…</div>
     <div class="rs-sub">Opiniones por aprobar</div>
     <div id="rs-opiniones">Cargando…</div>
     <div class="rs-sub">📝 Solicitudes por pagar</div>
@@ -6459,6 +6501,7 @@ function abrirReporteSocios() {
   document.body.appendChild(overlay);
   _cargarOpinionesPendientes();
   _cargarSolicitudesSocios();
+  _cargarUsoApp();
   if (!socios.length) return;
 
   firebase.database().ref('metricas_socios').once('value').then(snap => {
@@ -6609,6 +6652,7 @@ async function verificarPinAdmin() {
   } catch(e) { console.warn('Login admin falló:', e && e.code); }
   if (ok) {
     adminActivo = true;
+    localStorage.setItem('ea_no_contar', '1');   // el teléfono del admin no suma a las estadísticas
     // Aventura y Gastronomía: solo el admin agrega puntos (las reglas de Firebase lo exigen)
     document.querySelectorAll('.solo-admin').forEach(b => b.style.display = '');
     setTimeout(sincronizarPanelesSocios, 4000);
