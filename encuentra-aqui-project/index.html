@@ -2588,6 +2588,13 @@
     <div style="font-size:12px;font-weight:600;color:var(--gris-texto);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">WhatsApp para reservas <span style="font-weight:400;text-transform:none">(opcional)</span></div>
     <input type="tel" class="form-input" id="edit-whatsapp-input" placeholder="Ej: 56912345678 (sin + ni espacios)" style="margin-bottom:16px" />
 
+    <!-- REDES SOCIALES (opcional, se muestran como botones en la ficha) -->
+    <div style="font-size:12px;font-weight:600;color:var(--gris-texto);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Redes sociales y web <span style="font-weight:400;text-transform:none">(opcional)</span></div>
+    <input type="text" class="form-input" id="edit-instagram" maxlength="120" placeholder="Instagram: @usuario o link" style="margin-bottom:8px" />
+    <input type="text" class="form-input" id="edit-facebook" maxlength="160" placeholder="Facebook: link de la página" style="margin-bottom:8px" />
+    <input type="text" class="form-input" id="edit-tiktok" maxlength="120" placeholder="TikTok: @usuario o link" style="margin-bottom:8px" />
+    <input type="url" class="form-input" id="edit-web" maxlength="200" placeholder="Sitio web: https://…" style="margin-bottom:16px" />
+
     <!-- UBICACIÓN (corregir puntos mal ubicados, por ejemplo dentro del lago) -->
     <div style="font-size:12px;font-weight:600;color:var(--gris-texto);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Ubicación en el mapa</div>
     <div id="edit-aviso-lago" style="display:none;background:#E0F2FE;border:1px solid #7DD3FC;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px;color:#075985">🌊 Este punto está dentro del <b id="edit-aviso-lago-nombre"></b>. Muévelo a su lugar real.</div>
@@ -6813,6 +6820,11 @@ function abrirEditarPin(s, marker) {
   document.getElementById('edit-desc-input').value = s.desc || '';
   document.getElementById('edit-monto-input').value = s.monto || '';
   document.getElementById('edit-whatsapp-input').value = s.whatsapp || '';
+  const _r = s.redes || {};
+  document.getElementById('edit-instagram').value = _r.instagram ? '@' + _r.instagram : '';
+  document.getElementById('edit-facebook').value = _r.facebook ? 'https://www.facebook.com/' + _r.facebook : '';
+  document.getElementById('edit-tiktok').value = _r.tiktok ? '@' + _r.tiktok : '';
+  document.getElementById('edit-web').value = _r.web || '';
   document.getElementById('edit-socio-plan').value = PLANES_SOCIO[s.socio] ? s.socio : '';
   document.getElementById('edit-socio-hasta').value = s.socio_hasta || proximoVencimiento();
   cargarGaleriaEdit(s.id);
@@ -6911,6 +6923,9 @@ function guardarEditPin() {
   const planSocio = document.getElementById('edit-socio-plan').value;
   pinEditando.s.socio = PLANES_SOCIO[planSocio] ? planSocio : null;
   pinEditando.s.socio_hasta = pinEditando.s.socio ? (document.getElementById('edit-socio-hasta').value || proximoVencimiento()) : null;
+  const _v = id => document.getElementById(id).value;
+  const redesEdit = normalizarRedes({ instagram: _v('edit-instagram'), facebook: _v('edit-facebook'), tiktok: _v('edit-tiktok'), web: _v('edit-web') });
+  pinEditando.s.redes = Object.keys(redesEdit).length ? redesEdit : null;
 
   // Actualizar el pin en el mapa
   if (pinEditando.marker) {
