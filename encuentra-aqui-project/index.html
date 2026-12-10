@@ -10,12 +10,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Encuentra Aquí" />
+<meta name="theme-color" content="#0F6E56" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="32x32" href="iconos/favicon-32.png" />
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png" />
 <title>Encuentra Aquí — Villarrica</title>
-<meta name="description" content="Mapa gratuito de servicios para turistas en Villarrica, Pucón, Licán Ray y alrededores: cajeros, farmacias, agua, miradores, comida y aventura. Sin descargar nada." />
+<meta name="description" content="Mapa gratuito de servicios para turistas en Villarrica, Pucón, Licán Ray y alrededores: cajeros, farmacias, agua, miradores, comida y aventura, directo desde el link." />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Encuentra Aquí" />
 <meta property="og:title" content="Encuentra Aquí — Mapa para turistas en Villarrica y alrededores" />
-<meta property="og:description" content="Cajeros, farmacias, agua, miradores, comida y aventura en un mapa gratis. Planifica tu viaje al sur sin descargar nada." />
+<meta property="og:description" content="Cajeros, farmacias, agua, miradores, comida y aventura en un mapa gratis. Planifica tu viaje al sur directo desde el link." />
 <meta property="og:url" content="https://migutorres-cell.github.io/encuentra-aqui.villarrica/encuentra-aqui-project/" />
 <meta property="og:image" content="https://migutorres-cell.github.io/encuentra-aqui.villarrica/encuentra-aqui-project/og-imagen.jpg" />
 <meta property="og:image:width" content="1200" />
@@ -433,6 +437,13 @@
   .mapa-container { flex: 1; position: relative; overflow: hidden; }
   #mapa-real { width: 100%; height: calc(100vh - 145px); }
   .leaflet-container { background: #e8eef0; }
+  /* INSTALAR APP (PWA) */
+  .inst-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 3000; display: none; align-items: flex-end; justify-content: center; }
+  .inst-overlay.show { display: flex; }
+  .inst-caja { background: white; width: 100%; max-width: 480px; border-radius: 18px 18px 0 0; padding: 20px 20px 28px; color: #1a1a1a; }
+  .inst-caja h3 { margin: 0 0 6px; font-size: 17px; }
+  .inst-caja ol { margin: 10px 0 16px; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+  body.dark .inst-caja { background: #1e1e1e; color: #eee; }
   /* PLANIFICA TU VIAJE: destinos y aviso para quien está lejos de la zona */
   .fab-destinos { position: absolute; top: 12px; left: 12px; z-index: 999; background: white; color: #1a1a1a; border: none; border-radius: 20px; padding: 9px 14px; font-size: 13px; font-weight: 700; box-shadow: var(--shadow-md); cursor: pointer; }
   .aviso-planifica { position: absolute; top: 58px; left: 12px; right: 58px; z-index: 999; background: white; border-radius: 14px; padding: 12px 36px 12px 14px; box-shadow: var(--shadow-md); display: none; font-size: 13px; line-height: 1.4; color: #333; }
@@ -2353,6 +2364,7 @@
     <button class="fab-destinos" onclick="toggleDestinos()">🧭 <span data-i18n="destinos">Destinos</span></button>
     <div class="panel-destinos" id="panel-destinos"></div>
     <div class="aviso-planifica" id="aviso-planifica"></div>
+
     <button class="fab-admin-mapa" id="btn-admin-mapa" onclick="pedirPinAdmin()">🔒 Admin</button>
     <button class="fab-sembrar fab-reporte-socios" id="btn-reporte-socios" onclick="abrirReporteSocios()">📊 Reporte socios</button>
     <button class="fab-sembrar fab-revisar-lago" id="btn-revisar-lago" onclick="revisarPinsEnLago()">🌊 Puntos en el lago</button>
@@ -2808,6 +2820,13 @@
       </div>
       <div class="menu-arrow">›</div>
     </div>
+    <div class="menu-item" id="menu-instalar" onclick="instalarApp()" style="display:none">
+      <div class="menu-item-left">
+        <div class="menu-ico verde">📲</div>
+        <div><div class="menu-nombre" data-i18n="inst_menu">Instalar la app</div><div class="menu-desc" data-i18n="inst_menu_desc">Tenla en tu pantalla de inicio durante el viaje</div></div>
+      </div>
+      <div class="menu-arrow">›</div>
+    </div>
     <div class="menu-item">
       <div class="menu-item-left">
         <div class="menu-ico amarillo">⭐</div>
@@ -3079,6 +3098,18 @@
   </div>
 </div>
 
+<div class="inst-overlay" id="inst-overlay" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="inst-caja">
+    <h3>📲 <span data-i18n="inst_ios_tit">Instala Encuentra Aquí</span></h3>
+    <div style="font-size:13px;color:#666" data-i18n="inst_ios_desc">En iPhone se instala desde Safari, en tres toques:</div>
+    <ol>
+      <li data-i18n="inst_ios_1">Toca el botón Compartir (el cuadrado con flecha hacia arriba).</li>
+      <li data-i18n="inst_ios_2">Elige «Agregar a inicio».</li>
+      <li data-i18n="inst_ios_3">Toca «Agregar». El ícono queda en tu pantalla.</li>
+    </ol>
+    <button class="btn-primario" onclick="document.getElementById('inst-overlay').classList.remove('show')" data-i18n="inst_ok">Entendido</button>
+  </div>
+</div>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
@@ -5225,16 +5256,66 @@ function irAPinEnLago(id) {
 // ── FIN PUNTOS EN EL LAGO ──────────────────────────────────
 
 
-function iniciarFirebase() {
-  if (!dbRef) {
-    serviciosPins = [];
-    return;
+// ── APP INSTALABLE (PWA) ───────────────────────────────────
+let _promptInstalar = null;
+const _esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const _yaInstalada = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function _mostrarMenuInstalar(ver) {
+  const m = document.getElementById('menu-instalar');
+  if (m) m.style.display = ver ? '' : 'none';
+}
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  _promptInstalar = e;
+  _mostrarMenuInstalar(true);
+});
+window.addEventListener('appinstalled', () => {
+  _promptInstalar = null;
+  _mostrarMenuInstalar(false);
+  mostrarToast('✅ ' + tr('inst_lista'));
+});
+document.addEventListener('DOMContentLoaded', () => {
+  if (_esIOS && !_yaInstalada()) _mostrarMenuInstalar(true);
+});
+function instalarApp() {
+  if (_promptInstalar) {
+    _promptInstalar.prompt();
+    _promptInstalar.userChoice.finally(() => { _promptInstalar = null; });
+  } else if (_esIOS) {
+    document.getElementById('inst-overlay')?.classList.add('show');
   }
+}
+
+// Copia liviana de los puntos (sin fotos) para abrir la app sin señal.
+// Las fotos en base64 superan el espacio de localStorage, por eso se quitan.
+function _cacheLigero(lista) {
+  return lista.map(s => {
+    const o = {};
+    for (const k in s) if (!(typeof s[k] === 'string' && s[k].length > 2000)) o[k] = s[k];
+    return o;
+  });
+}
+
+function iniciarFirebase() {
+  // Mostrar de inmediato los últimos puntos guardados; Firebase los reemplaza al llegar
+  try {
+    const previos = JSON.parse(localStorage.getItem('ea_cache_servicios') || 'null');
+    if (previos && previos.length && !serviciosPins.length) {
+      serviciosPins = previos;
+      renderServiciosCercanos();
+      actualizarStats();
+      if (!navigator.onLine) mostrarToast('📴 ' + tr('sin_senal'));
+    }
+  } catch (e) {}
+  if (!dbRef) return;
   try {
     dbRef.on('value', snap => {
       const data = snap.val() || {};
       serviciosPins = Object.values(data);
-      try { localStorage.setItem('ea_cache_servicios', JSON.stringify(serviciosPins)); } catch(e) {}
+      try { localStorage.setItem('ea_cache_servicios', JSON.stringify(_cacheLigero(serviciosPins))); } catch(e) {}
       if (mapaLeaflet && !pinMoviendo) { // no redibujar mientras el admin arrastra un punto
         mapaLeaflet.eachLayer(l => { if (l instanceof L.Marker) mapaLeaflet.removeLayer(l); });
         serviciosPins.forEach(s => agregarPinMapa(s));
@@ -6712,6 +6793,7 @@ function cerrarEditarPin() {
 // ── SISTEMA DE IDIOMAS ─────────────────────────────────────
 const TRADUCCIONES = {
   es: {
+    inst_menu:'Instalar la app', inst_menu_desc:'Tenla en tu pantalla de inicio durante el viaje', inst_ios_tit:'Instala Encuentra Aquí', inst_ios_desc:'En iPhone se instala desde Safari, en tres toques:', inst_ios_1:'Toca el botón Compartir (el cuadrado con flecha hacia arriba).', inst_ios_2:'Elige «Agregar a inicio».', inst_ios_3:'Toca «Agregar». El ícono queda en tu pantalla.', inst_ok:'Entendido', inst_lista:'App instalada', sin_senal:'Sin señal: mostrando los últimos datos guardados',
     destinos:'Destinos', destinos_tit:'Destinos con mapa completo', destinos_pronto:'Próximamente: más destinos de La Araucanía', plan_tit:'Estás a {km} km de Villarrica', plan_desc:'Te mostramos la zona para que planifiques tu viaje antes de llegar.', plan_destinos:'Ver destinos', plan_donde:'Ver dónde estoy',
     nav_inicio:'Inicio', nav_mapa:'Mapa', nav_agregar:'Agregar', nav_ranking:'Ranking', nav_perfil:'Perfil',
     cajeros:'Cajeros', estacionamiento:'Estacionamiento', baños:'Baños', miradores:'Miradores',
@@ -6740,6 +6822,7 @@ const TRADUCCIONES = {
     foto_sin_personas:"Fotografía solo el lugar: sin rostros ni personas. Si la foto muestra personas, el punto se eliminará al ser revisado.",
   },
   en: {
+    inst_menu:'Install the app', inst_menu_desc:'Keep it on your home screen during your trip', inst_ios_tit:'Install Encuentra Aquí', inst_ios_desc:'On iPhone, install it from Safari in three taps:', inst_ios_1:'Tap the Share button (the square with an up arrow).', inst_ios_2:'Choose «Add to Home Screen».', inst_ios_3:'Tap «Add». The icon stays on your screen.', inst_ok:'Got it', inst_lista:'App installed', sin_senal:'No signal: showing the last saved data',
     destinos:'Destinations', destinos_tit:'Destinations with full map', destinos_pronto:'Coming soon: more destinations in La Araucanía', plan_tit:'You are {km} km from Villarrica', plan_desc:'Here is the area so you can plan your trip before you arrive.', plan_destinos:'See destinations', plan_donde:'Show where I am',
     nav_inicio:'Home', nav_mapa:'Map', nav_agregar:'Add', nav_ranking:'Ranking', nav_perfil:'Profile',
     cajeros:'ATMs', estacionamiento:'Parking', baños:'Restrooms', miradores:'Viewpoints',
@@ -6768,6 +6851,7 @@ const TRADUCCIONES = {
     foto_sin_personas:"Photograph only the place: no faces or people. If the photo shows people, the spot will be removed when reviewed.",
   },
   pt: {
+    inst_menu:'Instalar o app', inst_menu_desc:'Tenha na tela inicial durante a viagem', inst_ios_tit:'Instale o Encuentra Aquí', inst_ios_desc:'No iPhone, instale pelo Safari em três toques:', inst_ios_1:'Toque no botão Compartilhar (o quadrado com seta para cima).', inst_ios_2:'Escolha «Adicionar à Tela de Início».', inst_ios_3:'Toque em «Adicionar». O ícone fica na sua tela.', inst_ok:'Entendi', inst_lista:'App instalado', sin_senal:'Sem sinal: mostrando os últimos dados salvos',
     destinos:'Destinos', destinos_tit:'Destinos com mapa completo', destinos_pronto:'Em breve: mais destinos em La Araucanía', plan_tit:'Você está a {km} km de Villarrica', plan_desc:'Mostramos a região para você planejar sua viagem antes de chegar.', plan_destinos:'Ver destinos', plan_donde:'Ver onde estou',
     nav_inicio:'Início', nav_mapa:'Mapa', nav_agregar:'Adicionar', nav_ranking:'Ranking', nav_perfil:'Perfil',
     cajeros:'Caixas eletrônicos', estacionamiento:'Estacionamento', baños:'Banheiros', miradores:'Mirantes',
@@ -6796,6 +6880,7 @@ const TRADUCCIONES = {
     foto_sin_personas:"Fotografe só o lugar: sem rostos nem pessoas. Se a foto mostrar pessoas, o ponto será removido na revisão.",
   },
   de: {
+    inst_menu:'App installieren', inst_menu_desc:'Behalte sie während der Reise auf dem Startbildschirm', inst_ios_tit:'Encuentra Aquí installieren', inst_ios_desc:'Auf dem iPhone installierst du sie in Safari mit drei Tipps:', inst_ios_1:'Tippe auf Teilen (das Quadrat mit Pfeil nach oben).', inst_ios_2:'Wähle «Zum Home-Bildschirm».', inst_ios_3:'Tippe auf «Hinzufügen». Das Symbol bleibt auf deinem Bildschirm.', inst_ok:'Verstanden', inst_lista:'App installiert', sin_senal:'Kein Empfang: zuletzt gespeicherte Daten',
     destinos:'Reiseziele', destinos_tit:'Reiseziele mit vollständiger Karte', destinos_pronto:'Demnächst: weitere Ziele in La Araucanía', plan_tit:'Du bist {km} km von Villarrica entfernt', plan_desc:'Hier ist die Region, damit du deine Reise vor der Ankunft planen kannst.', plan_destinos:'Reiseziele ansehen', plan_donde:'Meinen Standort zeigen',
     nav_inicio:'Start', nav_mapa:'Karte', nav_agregar:'Hinzufügen', nav_ranking:'Rangliste', nav_perfil:'Profil',
     cajeros:'Geldautomaten', estacionamiento:'Parkplätze', baños:'Toiletten', miradores:'Aussichtspunkte',
@@ -6824,6 +6909,7 @@ const TRADUCCIONES = {
     foto_sin_personas:"Fotografiere nur den Ort: keine Gesichter oder Personen. Zeigt das Foto Personen, wird der Punkt bei der Prüfung gelöscht.",
   },
   fr: {
+    inst_menu:'Installer l\'app', inst_menu_desc:'Gardez-la sur votre écran d\'accueil pendant le voyage', inst_ios_tit:'Installer Encuentra Aquí', inst_ios_desc:'Sur iPhone, installez-la depuis Safari en trois gestes :', inst_ios_1:'Touchez le bouton Partager (le carré avec une flèche vers le haut).', inst_ios_2:'Choisissez « Sur l\'écran d\'accueil ».', inst_ios_3:'Touchez « Ajouter ». L\'icône reste sur votre écran.', inst_ok:'Compris', inst_lista:'App installée', sin_senal:'Pas de réseau : dernières données enregistrées',
     destinos:'Destinations', destinos_tit:'Destinations avec carte complète', destinos_pronto:'Bientôt : plus de destinations en Araucanie', plan_tit:'Vous êtes à {km} km de Villarrica', plan_desc:'Voici la zone pour préparer votre voyage avant d\'arriver.', plan_destinos:'Voir les destinations', plan_donde:'Voir où je suis',
     nav_inicio:'Accueil', nav_mapa:'Carte', nav_agregar:'Ajouter', nav_ranking:'Classement', nav_perfil:'Profil',
     cajeros:'Distributeurs', estacionamiento:'Parkings', baños:'Toilettes', miradores:'Points de vue',
