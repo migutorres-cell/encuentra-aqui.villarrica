@@ -207,6 +207,7 @@
   .portada-volcan.amarillo i { background: #7A5B00; }
   .portada-volcan.naranja { background: #F07C1A; color: #fff; } .portada-volcan.naranja i { background: #fff; }
   .portada-volcan.rojo { background: #C62828; color: #fff; } .portada-volcan.rojo i { background: #fff; }
+  .portada-volcan.sin-dato { background: #fff; color: #1B1F23; } .portada-volcan.sin-dato i { background: #8A939C; }
   .portada-acciones { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
   .portada-marca { margin-top: auto; color: #fff; font-size: 44px; font-weight: 900; line-height: .95; letter-spacing: -1.2px; text-shadow: 0 2px 10px rgba(0,0,0,.25); }
   .portada-lema { color: #DCE7F1; font-size: 15px; margin: 8px 0 14px; }
@@ -1681,6 +1682,9 @@
   .volcan-sema.amarillo { background: #FFF8E1; }
   .volcan-sema.naranja { background: #FFF3E0; }
   .volcan-sema.rojo { background: #FFEBEE; }
+  .volcan-sema.sin-dato { background: #EEF1F4; }
+  .volcan-widget-nivel.sin-dato { color: #1B1F23; }
+  .volcan-widget-fuente { font-size: 11px !important; color: #777 !important; }
   .volcan-widget-info { flex: 1; }
   .volcan-widget-nombre { font-size: 13px; font-weight: 700; color: #333; }
   .volcan-widget-nivel { font-size: 12px; font-weight: 700; margin: 2px 0; }
@@ -1955,7 +1959,7 @@
   <div class="header portada">
     <div class="portada-top">
       <div class="header-ciudad portada-ciudad"><span><i class="pin"></i></span> <span class="ciudad-nombre">Villarrica</span></div>
-      <button class="portada-volcan verde" id="volcan-chip" onclick="document.getElementById('volcan-widget').scrollIntoView({behavior:'smooth',block:'center'})"><i></i><span id="volcan-chip-txt">Volcán: alerta verde</span></button>
+      <button class="portada-volcan sin-dato" id="volcan-chip" onclick="document.getElementById('volcan-widget').scrollIntoView({behavior:'smooth',block:'center'})"><i></i><span id="volcan-chip-txt">Volcán: estado oficial</span></button>
     </div>
     <div class="portada-acciones">
       <button class="emerg-btn" onclick="abrirEmergencias()" title="Emergencias">🚨</button>
@@ -1982,7 +1986,7 @@
     <div class="filtro-chip" data-cat="agua" onclick="toggleFiltro(this,'agua')">💧 Agua</div>
     <div class="filtro-chip" data-cat="barberia" onclick="toggleFiltro(this,'barberia')">💈 Barbería</div>
     <div class="filtro-chip" data-cat="veterinario" onclick="toggleFiltro(this,'veterinario')">🐾 Veterinario</div>
-    <div class="filtro-chip" data-cat="fotografia" onclick="toggleFiltro(this,'fotografia')">📷 Fotografía</div>
+    <div class="filtro-chip" data-cat="caja_vecina" onclick="toggleFiltro(this,'caja_vecina')">Caja Vecina</div>
     <div class="filtro-chip" data-cat="reciclaje" onclick="toggleFiltro(this,'reciclaje')">♻️ Reciclaje</div>
     <div class="filtro-chip" data-cat="hospedaje" onclick="toggleFiltro(this,'hospedaje')">🏨 Hospedaje</div>
     <div class="filtro-chip" data-cat="farmacia" onclick="toggleFiltro(this,'farmacia')">💊 Farmacia</div>
@@ -2027,9 +2031,9 @@
     <div class="volcan-sema verde" id="volcan-sema">🌋</div>
     <div class="volcan-widget-info">
       <div class="volcan-widget-nombre">Volcán Villarrica</div>
-      <div class="volcan-widget-nivel verde" id="volcan-nivel-txt">● Alerta Verde</div>
-      <div class="volcan-widget-desc" id="volcan-desc-txt">Actividad normal, sin anomalías</div>
-      <div class="volcan-widget-fuente" id="volcan-actualizado">SERNAGEOMIN</div>
+      <div class="volcan-widget-nivel sin-dato" id="volcan-nivel-txt">Consulta el estado oficial</div>
+      <div class="volcan-widget-desc" id="volcan-desc-txt">Revisa el último reporte de Sernageomin antes de subir al volcán.</div>
+      <div class="volcan-widget-fuente" id="volcan-actualizado"><a href="https://rnvv.sernageomin.cl/" target="_blank" rel="noopener" style="color:var(--verde);font-weight:700">Ver fuente oficial (Sernageomin)</a></div>
     </div>
     <button class="volcan-btn-edit" id="volcan-btn-edit" onclick="editarEstadoVolcan()">✏️ Editar</button>
   </div>
@@ -2054,7 +2058,7 @@
     <div class="cat-card" onclick="irCategoria('miradores')"><span class="cat-emoji" data-tile="miradores"></span><span class="cat-nombre" data-i18n="miradores">Miradores</span><span class="cat-count" data-cat-count="miradores"></span></div>
     <div class="cat-card" onclick="irCategoria('hospedaje')"><span class="cat-emoji" data-tile="hospedaje"></span><span class="cat-nombre">Hospedaje</span><span class="cat-count" data-cat-count="hospedaje"></span></div>
     <div class="cat-card" onclick="irCategoria('barberia')"><span class="cat-emoji" data-tile="barberia"></span><span class="cat-nombre" data-i18n="barberia">Barbería</span><span class="cat-count" data-cat-count="barberia"></span></div>
-    <div class="cat-card" onclick="irCategoria('fotografia')"><span class="cat-emoji" data-tile="fotografia"></span><span class="cat-nombre" data-i18n="fotografia">Fotografía</span><span class="cat-count" data-cat-count="fotografia"></span></div>
+    <div class="cat-card" onclick="irCategoria('caja_vecina')"><span class="cat-emoji" data-tile="caja_vecina"></span><span class="cat-nombre">Caja Vecina</span><span class="cat-count" data-cat-count="caja_vecina"></span></div>
     <div class="cat-card" onclick="irCategoria('veterinario')"><span class="cat-emoji" data-tile="veterinario"></span><span class="cat-nombre" data-i18n="veterinario">Veterinarios</span><span class="cat-count" data-cat-count="veterinario"></span></div>
     <div class="cat-ver-todo" id="cat-ver-todo" onclick="irCategoria('todo')">🗺️ Ver todos los puntos</div>
   </div>
@@ -2281,7 +2285,6 @@
     </div>
   </div>
 
-  <div class="avt-proximamente">— más actividades pronto —</div>
   <div class="ds-entrada" onclick="abrirDestacaAventura()">
     <div style="font-weight:800;font-size:14px;color:#7A5300">⭐ ¿Tiene un negocio de turismo o aventura?</div>
     <div style="font-size:12px;color:#7A5300;margin-top:3px">Aparezca en Actividades destacadas. Inscríbalo en 3 minutos.</div>
@@ -2346,7 +2349,6 @@
     </div>
   </div>
 
-  <div style="text-align:center;padding:24px 16px 4px;font-size:11px;color:#A07060;letter-spacing:1px">— más espacios gastronómicos próximamente —</div>
   <div class="ds-entrada" onclick="abrirDestacaGastro()">
     <div style="font-weight:800;font-size:14px;color:#7A5300">⭐ ¿Tiene una cafetería o restaurante?</div>
     <div style="font-size:12px;color:#7A5300;margin-top:3px">Destáquelo aquí junto a la gastronomía local. Inscríbalo en 3 minutos.</div>
@@ -2372,7 +2374,7 @@
     <div class="filtro-chip" data-cat="agua" onclick="toggleFiltro(this,'agua')">💧 Agua</div>
     <div class="filtro-chip" data-cat="barberia" onclick="toggleFiltro(this,'barberia')">💈 Barbería</div>
     <div class="filtro-chip" data-cat="veterinario" onclick="toggleFiltro(this,'veterinario')">🐾 Veterinario</div>
-    <div class="filtro-chip" data-cat="fotografia" onclick="toggleFiltro(this,'fotografia')">📷 Fotografía</div>
+    <div class="filtro-chip" data-cat="caja_vecina" onclick="toggleFiltro(this,'caja_vecina')">Caja Vecina</div>
     <div class="filtro-chip" data-cat="reciclaje" onclick="toggleFiltro(this,'reciclaje')">♻️ Reciclaje</div>
     <div class="filtro-chip" data-cat="hospedaje" onclick="toggleFiltro(this,'hospedaje')">🏨 Hospedaje</div>
     <div class="filtro-chip" data-cat="farmacia" onclick="toggleFiltro(this,'farmacia')">💊 Farmacia</div>
@@ -2623,7 +2625,7 @@
 
     <!-- AVISO BLOQUEO (solo si está bloqueado) -->
     <div id="edit-bloqueo-aviso" style="display:none;background:#FEECEC;border:1px solid #FFBDBD;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#A32D2D">
-      🚫 <strong>Punto bloqueado</strong> por 3 o más reportes. No es visible para usuarios.<br>
+      🚫 <strong>Punto bloqueado</strong>. No es visible para usuarios.<br>
       <button onclick="desbloquearPin()" style="margin-top:8px;padding:8px 16px;background:#A32D2D;color:white;border:none;border-radius:8px;font-weight:700;cursor:pointer">🔓 Desbloquear y restaurar</button>
     </div>
 
@@ -3124,12 +3126,18 @@
   <div class="tv-modal-box">
     <div class="tv-modal-titulo">🌋 Estado del volcán</div>
     <select class="tv-modal-select" id="volcan-nivel-input">
-      <option value="verde">🟢 Verde — Sin anomalías</option>
-      <option value="amarillo">🟡 Amarillo — Inestabilidad</option>
-      <option value="naranja">🟠 Naranja — Actividad mayor probable</option>
-      <option value="rojo">🔴 Rojo — Erupción en curso</option>
+      <option value="eav0">EAV 0 · Estado base</option>
+      <option value="eav1">EAV 1 · Inestabilidad menor</option>
+      <option value="eav2">EAV 2 · Inestabilidad mayor</option>
+      <option value="eav3">EAV 3 · Erupción menor</option>
+      <option value="eav4">EAV 4 · Erupción moderada</option>
+      <option value="eav5">EAV 5 · Erupción mayor</option>
     </select>
-    <textarea class="tv-modal-campo" id="volcan-desc-input" rows="2" placeholder="Descripción (ej: Columna de gases a 800m)" style="resize:none"></textarea>
+    <div style="font-size:12px;color:#666;margin:6px 0 4px">Copia el nivel tal como aparece en el último reporte oficial. Si pasan 7 días sin actualizar, la app deja de mostrar el nivel.</div>
+    <label style="font-size:12px;font-weight:700">Fecha del reporte oficial</label>
+    <input type="date" class="tv-modal-campo" id="volcan-fecha-input" />
+    <input type="url" class="tv-modal-campo" id="volcan-link-input" placeholder="Link del reporte (sernageomin.cl o senapred.cl)" />
+    <textarea class="tv-modal-campo" id="volcan-desc-input" rows="2" placeholder="Opcional: frase textual del reporte" style="resize:none"></textarea>
     <button class="btn-primario" onclick="guardarEstadoVolcan()" style="margin-bottom:10px">✅ Guardar</button>
     <button class="btn-secundario" onclick="cerrarModalVolcan()">Cancelar</button>
   </div>
@@ -3245,6 +3253,27 @@ let miPerfil = JSON.parse(localStorage.getItem('miPerfil') || 'null') || {
 function guardarDatos() {
   localStorage.setItem('miPerfil', JSON.stringify(miPerfil));
   if (typeof publicarMiRanking === 'function') clearTimeout(guardarDatos._t), guardarDatos._t = setTimeout(publicarMiRanking, 1500);
+}
+
+const TIPOS_PUEDEN_REPETIRSE = ['cajeros', 'baños', 'caja_vecina'];
+function distanciaM(lat1, lng1, lat2, lng2) {
+  const R = 6371000, r = Math.PI / 180;
+  const dLat = (lat2 - lat1) * r, dLng = (lng2 - lng1) * r;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+// Revisa los puntos que agregaste: si el admin ya los aprobó, suma tus puntos; si se eliminaron, se descartan.
+function revisarPuntosPendientes() {
+  const pend = miPerfil.pendientes || [];
+  if (!pend.length || !serviciosPins.length) return;
+  const quedan = [];
+  pend.forEach(id => {
+    const s = serviciosPins.find(x => x.id === id);
+    if (s && s.revisado === true) sumarPuntos('agregar');
+    else if (s || (Date.now() - parseInt(String(id).replace('pin-', ''), 10)) < 2 * 864e5) quedan.push(id);
+  });
+  miPerfil.pendientes = quedan;
+  guardarDatos();
 }
 
 function sumarPuntos(tipo) {
@@ -3426,11 +3455,10 @@ function reportarEstado(estado) {
   const safeId = currentDetalleId.replace(/[.#$/\[\]]/g, '_');
   const pin = serviciosPins.find(s => s.id === currentDetalleId);
   if (estado === 'Cerrado') {
-    dbRef.child(safeId).child('estado').set('Cerrado');
-    _escribirNotifAdmin({ tipo: 'reporte', pinId: currentDetalleId, pinNombre: pin?.nombre, razon: 'Marcado como cerrado por usuario' });
-    mostrarToast('🔴 Marcado como cerrado — gracias por avisar');
-    document.getElementById('det-chip-estado').textContent = '🔴 Cerrado';
-    document.getElementById('det-chip-estado').style.color = '#A32D2D';
+    // El aviso llega al admin, que confirma y cierra el punto. Un visitante no puede cerrarlo directamente.
+    _escribirNotifAdmin({ tipo: 'reporte', pinId: currentDetalleId, pinNombre: pin?.nombre, razon: 'Un visitante avisa que está cerrado' });
+    if (dbRef) dbRef.child(safeId).child('reportes_count').transaction(v => (v || 0) + 1);
+    mostrarToast('Gracias por avisar: lo revisaremos');
   } else {
     confirmarReporte('Lugar no existe');
     mostrarToast('❌ Reporte enviado — lo revisaremos pronto');
@@ -3478,34 +3506,59 @@ function cerrarModalTip() {
 }
 
 // ── ESTADO VOLCÁN ──────────────────────────────────────────
+// Escala oficial de Sernageomin desde octubre de 2026 (reemplazó a las alertas verde/amarilla/naranja/roja).
+// La app solo muestra un nivel si el admin lo copió del reporte oficial, con su fecha y su link.
+// Si el dato tiene más de VOLCAN_DIAS_VIGENCIA días, no se muestra ningún nivel: se invita a revisar la fuente oficial.
 const VOLCAN_NIVELES = {
-  verde:    { emoji: '🌋', texto: 'Alerta Verde',    desc: 'Actividad normal, sin anomalías' },
-  amarillo: { emoji: '⚠️', texto: 'Alerta Amarilla', desc: 'Inestabilidad detectada' },
-  naranja:  { emoji: '🔥', texto: 'Alerta Naranja',  desc: 'Actividad mayor probable' },
-  rojo:     { emoji: '🚨', texto: 'Alerta Roja',     desc: 'Erupción en curso' }
+  eav0: { n: 0, texto: 'Estado base' },
+  eav1: { n: 1, texto: 'Inestabilidad menor' },
+  eav2: { n: 2, texto: 'Inestabilidad mayor' },
+  eav3: { n: 3, texto: 'Erupción menor' },
+  eav4: { n: 4, texto: 'Erupción moderada' },
+  eav5: { n: 5, texto: 'Erupción mayor' }
 };
+const VOLCAN_DIAS_VIGENCIA = 7;
+const VOLCAN_FUENTE_OFICIAL = 'https://rnvv.sernageomin.cl/';
+
+function _volcanVigente(d) {
+  if (!d || !VOLCAN_NIVELES[d.nivel] || !/^\d{4}-\d{2}-\d{2}$/.test(d.fecha_reporte || '')) return null;
+  const dias = (Date.now() - Date.parse(d.fecha_reporte + 'T12:00:00')) / 864e5;
+  if (isNaN(dias) || dias > VOLCAN_DIAS_VIGENCIA) return null;
+  return VOLCAN_NIVELES[d.nivel];
+}
+function _fechaLarga(iso) {
+  const M = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const [a, m, dd] = String(iso).split('-').map(Number);
+  return `${dd} de ${M[m - 1]} de ${a}`;
+}
+function abrirFuenteVolcan() {
+  const link = _linkSeguro(window._volcanLink || '') || VOLCAN_FUENTE_OFICIAL;
+  window.open(link, '_blank', 'noopener');
+}
 
 function cargarEstadoVolcan() {
   if (!dbVolcanRef) return;
   dbVolcanRef.on('value', snap => {
     const d = snap.val();
-    const nivel = d?.nivel || 'verde';
-    const info = VOLCAN_NIVELES[nivel] || VOLCAN_NIVELES.verde;
-    const desc = (d?.descripcion && d.descripcion.trim()) ? d.descripcion : info.desc;
-    const actualizado = d?.actualizado ? `Actualizado: ${d.actualizado} · SERNAGEOMIN` : 'SERNAGEOMIN';
+    const info = _volcanVigente(d);
+    window._volcanLink = info ? d.link : '';
+    const clase = !info ? 'sin-dato' : info.n >= 3 ? 'rojo' : info.n === 2 ? 'amarillo' : 'sin-dato';
     const sema = document.getElementById('volcan-sema');
-    sema.className = `volcan-sema ${nivel}`;
-    sema.textContent = info.emoji;
+    sema.className = `volcan-sema ${clase}`;
+    sema.innerHTML = info ? `<b style="font-size:20px;color:#1B1F23">${info.n}</b>` : '🌋';
     const nivelEl = document.getElementById('volcan-nivel-txt');
-    nivelEl.className = `volcan-widget-nivel ${nivel}`;
-    nivelEl.textContent = `● ${info.texto}`;
+    nivelEl.className = `volcan-widget-nivel ${clase}`;
+    nivelEl.textContent = info ? `EAV ${info.n} · ${info.texto}` : 'Consulta el estado oficial';
+    const desc = info ? ((d.descripcion && String(d.descripcion).trim()) || 'Nivel informado por Sernageomin.')
+                      : 'Revisa el último reporte de Sernageomin antes de subir al volcán.';
+    document.getElementById('volcan-desc-txt').textContent = desc;
+    document.getElementById('volcan-actualizado').innerHTML = (info ? `Reporte oficial del ${esc(_fechaLarga(d.fecha_reporte))} · ` : '')
+      + `<a href="#" onclick="abrirFuenteVolcan();return false" style="color:var(--verde);font-weight:700">Ver fuente oficial (Sernageomin)</a>`;
     const chip = document.getElementById('volcan-chip');
     if (chip) {
-      chip.className = `portada-volcan ${nivel}`;
-      document.getElementById('volcan-chip-txt').textContent = 'Volcán: ' + String(info.texto || '').toLowerCase();
+      chip.className = `portada-volcan ${clase}`;
+      document.getElementById('volcan-chip-txt').textContent = info ? `Volcán: EAV ${info.n}` : 'Volcán: estado oficial';
     }
-    document.getElementById('volcan-desc-txt').textContent = desc;
-    document.getElementById('volcan-actualizado').textContent = actualizado;
     if (adminActivo) document.getElementById('volcan-btn-edit').style.display = 'block';
   });
 }
@@ -3515,7 +3568,9 @@ function editarEstadoVolcan() {
   if (!dbVolcanRef) { mostrarToast('Sin conexión'); return; }
   dbVolcanRef.once('value', snap => {
     const d = snap.val() || {};
-    document.getElementById('volcan-nivel-input').value = d.nivel || 'verde';
+    document.getElementById('volcan-nivel-input').value = VOLCAN_NIVELES[d.nivel] ? d.nivel : 'eav1';
+    document.getElementById('volcan-fecha-input').value = d.fecha_reporte || '';
+    document.getElementById('volcan-link-input').value = d.link || '';
     document.getElementById('volcan-desc-input').value = d.descripcion || '';
     document.getElementById('modal-volcan').classList.add('show');
   });
@@ -3523,8 +3578,12 @@ function editarEstadoVolcan() {
 
 function guardarEstadoVolcan() {
   const nivel = document.getElementById('volcan-nivel-input').value;
-  const descripcion = document.getElementById('volcan-desc-input').value.trim();
-  dbVolcanRef.set({ nivel, descripcion, actualizado: new Date().toLocaleDateString('es-CL') }).then(() => {
+  const descripcion = document.getElementById('volcan-desc-input').value.trim().slice(0, 160);
+  const fecha_reporte = document.getElementById('volcan-fecha-input').value;
+  const link = document.getElementById('volcan-link-input').value.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha_reporte)) { mostrarToast('Escribe la fecha del reporte oficial'); return; }
+  if (!/^https:\/\/([a-z0-9-]+\.)*(sernageomin\.cl|senapred\.cl)\//i.test(link)) { mostrarToast('Pega el link del reporte de Sernageomin o Senapred'); return; }
+  dbVolcanRef.set({ nivel, descripcion, fecha_reporte, link, actualizado: _hoyISO() }).then(() => {
     mostrarToast('✅ Estado del volcán actualizado');
     cerrarModalVolcan();
   });
@@ -3706,21 +3765,10 @@ function confirmarReporte(razon) {
   // Notificar al admin
   _escribirNotifAdmin({ tipo: 'reporte', pinId: currentDetalleId, pinNombre: pin.nombre, razon });
 
-  // Incrementar contador y auto-bloquear al llegar a 3
+  // Solo se cuenta el reporte: el admin decide si el punto se oculta (evita sabotajes entre competidores)
   if (dbRef && currentDetalleId) {
     const safeId = currentDetalleId.replace(/[.#$/\[\]]/g, '_');
-    dbRef.child(safeId).child('reportes_count').transaction(
-      val => (val || 0) + 1,
-      (err, committed, snap) => {
-        if (!err && committed && snap.val() >= 3 && !pin.bloqueado) {
-          dbRef.child(safeId).child('bloqueado').set(true);
-          _escribirNotifAdmin({ tipo: 'bloqueado', pinNombre: pin.nombre, pinId: currentDetalleId });
-          agregarNotif('admin', '🚫', `Punto bloqueado automáticamente: <b>${esc(pin.nombre)}</b> — acumuló 3 reportes. Revísalo.`);
-          mostrarToast('🚫 Este punto fue bloqueado por múltiples reportes');
-          irPantalla(pantallaAnterior || 'inicio');
-        }
-      }
-    );
+    dbRef.child(safeId).child('reportes_count').transaction(val => (val || 0) + 1);
   }
 
   mostrarToast('⚠️ Reporte enviado — lo revisaremos');
@@ -4119,6 +4167,12 @@ function publicarServicio() {
   const tipoEl = document.querySelector('.tipo-btn.sel');
   const tipoRaw = tipoEl?.dataset?.tipo || 'baños';
   const tipo  = tipoRaw === 'caja_vecina' ? 'cajeros' : tipoRaw;
+  // Sin duplicados: no se puede agregar un punto del mismo tipo a menos de 15 m de otro.
+  // Excepto cajeros, Caja Vecina y baños, que a veces están uno al lado del otro.
+  if (!adminActivo && !TIPOS_PUEDEN_REPETIRSE.includes(tipo)) {
+    const cerca = serviciosPins.find(s => s.tipo === tipo && !s.bloqueado && distanciaM(lat, lng, s.lat, s.lng) < 15);
+    if (cerca) { mostrarToast(`Ya existe "${cerca.nombre}" a ${Math.round(distanciaM(lat, lng, cerca.lat, cerca.lng))} m. Si está mal ubicado, repórtalo desde su ficha.`); return; }
+  }
   const emoji = tipoEl?.dataset?.emoji || '🚻';
   const color = tipoEl?.dataset?.color || '#1D9E75';
   const fotoImg = document.getElementById('agr-foto-img');
@@ -4154,10 +4208,12 @@ function publicarServicio() {
     if (!miPerfil.tiposAgregados) miPerfil.tiposAgregados = {};
     const tipoReal = tipo === 'caja_vecina' ? 'cajeros' : tipo;
     miPerfil.tiposAgregados[tipoReal] = (miPerfil.tiposAgregados[tipoReal] || 0) + 1;
-    sumarPuntos('agregar');
+    // Los puntos del ranking se suman cuando el admin aprueba el lugar (premia lugares verdaderos, no cantidad)
+    if (adminActivo) sumarPuntos('agregar');
+    else { miPerfil.pendientes = (miPerfil.pendientes || []).concat(nuevo.id); guardarDatos(); }
     agregarNotif('nuevo_pin', emoji, `Nuevo punto agregado: <b>${esc(nombre)}</b>`);
     if (!adminActivo) _escribirNotifAdmin({ tipo: 'nuevo_pin', nombre, emoji, tipo_pin: tipo, pinId: nuevo.id });
-    mostrarToast('✅ ¡Punto publicado en el mapa para todos!');
+    mostrarToast(adminActivo ? '✅ Punto publicado' : '✅ Punto enviado. Sumarás puntos cuando lo aprobemos.');
     document.getElementById('agr-nombre').value = '';
     document.getElementById('agr-dir').value = '';
     document.getElementById('agr-desc').value = '';
@@ -4266,8 +4322,18 @@ let filtrosAvanzadosActivos = 0;
 // aunque se abra después o Firebase vuelva a dibujar los pins.
 let filtroMapaActual = 'todo';
 
+// Caja Vecina se guarda como tipo 'cajeros' con subtipo "Caja vecina" (o tipo propio en puntos antiguos)
+function esCajaVecina(s) {
+  if (!s) return false;
+  if (s.tipo === 'caja_vecina') return true;
+  if (s.tipo !== 'cajeros') return false;
+  return (Array.isArray(s.subtipos) && s.subtipos.some(t => /caja\s*vecina/i.test(t))) || /caja\s*vecina/i.test(s.nombre || '');
+}
+function pinEnCategoria(s, cat) {
+  return cat === 'caja_vecina' ? esCajaVecina(s) : s.tipo === cat;
+}
 function pinPasaFiltro(s) {
-  return filtroMapaActual === 'todo' || s.tipo === filtroMapaActual;
+  return filtroMapaActual === 'todo' || pinEnCategoria(s, filtroMapaActual);
 }
 
 function toggleFiltro(el, cat) {
@@ -4291,7 +4357,7 @@ function aplicarFiltroMapa(cat) {
 
 function avisarFiltro(cat) {
   if (cat === 'todo') { mostrarToast('Mostrando todos los servicios'); return; }
-  const n = serviciosPins.filter(s => s.tipo === cat && !s.bloqueado).length;
+  const n = serviciosPins.filter(s => pinEnCategoria(s, cat) && !s.bloqueado).length;
   const chip = document.querySelector(`.filtros-bar .filtro-chip[data-cat="${cat}"]`);
   const nombre = chip ? chip.textContent.trim() : cat;
   mostrarToast(n ? `Mostrando ${n}: ${nombre}` : `Aún no hay puntos de ${nombre}`);
@@ -5426,6 +5492,7 @@ function iniciarFirebase() {
     dbRef.on('value', snap => {
       const data = snap.val() || {};
       serviciosPins = Object.values(data);
+      try { revisarPuntosPendientes(); } catch(e) {}
       try { localStorage.setItem('ea_cache_servicios', JSON.stringify(_cacheLigero(serviciosPins))); } catch(e) {}
       if (mapaLeaflet && !pinMoviendo) { // no redibujar mientras el admin arrastra un punto
         mapaLeaflet.eachLayer(l => { if (l instanceof L.Marker) mapaLeaflet.removeLayer(l); });
@@ -5573,7 +5640,7 @@ function actualizarStats() {
   document.querySelectorAll('[data-cat-count]').forEach(el => {
     let cat = el.dataset.catCount;
     if (cat === 'estacionamiento') cat = 'parking';
-    const n = activos.filter(s => s.tipo === cat).length;
+    const n = activos.filter(s => pinEnCategoria(s, cat)).length;
     el.textContent = n + (n === 1 ? ' punto' : ' puntos');
   });
 }
@@ -5660,8 +5727,7 @@ function toggleDestinos() {
   document.getElementById('aviso-planifica')?.classList.remove('show');
   p.innerHTML = `<div class="pd-tit">${esc(tr('destinos_tit'))}</div>
     <div class="pd-lista">${DESTINOS_CUBIERTOS.map((d, i) =>
-      `<button onclick="irADestino(${i})">${esc(d.nombre)}</button>`).join('')}</div>
-    <div class="pd-pronto">🔜 ${esc(tr('destinos_pronto'))}</div>`;
+      `<button onclick="irADestino(${i})">${esc(d.nombre)}</button>`).join('')}</div>`;
   p.classList.add('show');
 }
 
@@ -5919,7 +5985,7 @@ const PIN_COLOR_TIPO = {
   'baños': PIN_AZUL, cajeros: PIN_AZUL, parking: PIN_AZUL, farmacia: PIN_AZUL, combustible: PIN_AZUL,
   barberia: PIN_AZUL, vulcanizacion: PIN_AZUL, agua: '#2B7BD3',
   miradores: PIN_VERDE, reciclaje: PIN_VERDE, aventura: PIN_VERDE, turismo: PIN_VERDE, veterinario: PIN_VERDE,
-  hospedaje: PIN_LILA, gastronomia: PIN_COPIHUE, fotografia: PIN_CAFE,
+  hospedaje: PIN_LILA, gastronomia: PIN_COPIHUE, fotografia: PIN_CAFE, caja_vecina: '#C4561D',
   mercado: PIN_COPIHUE, feria: PIN_COPIHUE, olla: PIN_COPIHUE
 };
 function _glifoPin(tipo, c) {
@@ -5927,6 +5993,8 @@ function _glifoPin(tipo, c) {
   switch (tipo) {
     case 'baños': return txt('WC', 12.5, 24.5);
     case 'cajeros': return txt('$', 17, 26);
+    case 'caja_vecina': // almacén de barrio con toldo
+      return `<path d="M11 14h18l1.5 4.5h-21z" fill="${c}"/><path d="M9.5 18.5h21v1.2a2.6 2.6 0 0 1-5.2 0 2.6 2.6 0 0 1-5.3 0 2.6 2.6 0 0 1-5.3 0 2.6 2.6 0 0 1-5.2 0z" fill="${c}"/><rect x="12" y="21.5" width="16" height="8" fill="${c}"/><rect x="17.6" y="24" width="4.8" height="5.5" fill="#fff"/>`;
     case 'parking': return txt('P', 17, 26);
     case 'agua': return `<path d="M20 12c4 5 6 8 6 10.5a6 6 0 0 1-12 0c0-2.5 2-5.5 6-10.5z" fill="${c}"/>`;
     case 'turismo': // agencia de turismo: maleta de viaje
@@ -7061,7 +7129,7 @@ const TRADUCCIONES = {
   es: {
     inst_aviso_tit:'Instala Encuentra Aquí', inst_aviso_desc:'Tenlo a mano en tu celular durante el viaje', inst_ahora_no:'Ahora no', inst_instalar:'Instalar',
     inst_menu:'Instalar la app', inst_menu_desc:'Tenla en tu pantalla de inicio durante el viaje', inst_ios_tit:'Instala Encuentra Aquí', inst_ios_desc:'En iPhone se instala desde Safari, en tres toques:', inst_ios_1:'Toca el botón Compartir (el cuadrado con flecha hacia arriba).', inst_ios_2:'Elige «Agregar a inicio».', inst_ios_3:'Toca «Agregar». El ícono queda en tu pantalla.', inst_ok:'Entendido', inst_lista:'App instalada', sin_senal:'Sin señal: mostrando los últimos datos guardados',
-    destinos:'Destinos', destinos_tit:'Destinos con mapa completo', destinos_pronto:'Próximamente: más destinos de La Araucanía', plan_tit:'Estás a {km} km de Villarrica', plan_desc:'Te mostramos la zona para que planifiques tu viaje antes de llegar.', plan_destinos:'Ver destinos', plan_donde:'Ver dónde estoy',
+    destinos:'Destinos', destinos_tit:'Ir a una localidad', destinos_pronto:'Próximamente: más destinos de La Araucanía', plan_tit:'Estás a {km} km de Villarrica', plan_desc:'Te mostramos la zona para que planifiques tu viaje antes de llegar.', plan_destinos:'Ver destinos', plan_donde:'Ver dónde estoy',
     nav_inicio:'Inicio', nav_mapa:'Mapa', nav_agregar:'Agregar', nav_ranking:'Ranking', nav_perfil:'Perfil',
     cajeros:'Cajeros', estacionamiento:'Estacionamiento', baños:'Baños', miradores:'Miradores',
     barberia:'Barbería', agua:'Agua gratis', veterinario:'Veterinarios', fotografia:'Fotografía', reciclaje:'Reciclaje',
@@ -7091,7 +7159,7 @@ const TRADUCCIONES = {
   en: {
     inst_aviso_tit:'Install Encuentra Aquí', inst_aviso_desc:'Keep it handy on your phone during your trip', inst_ahora_no:'Not now', inst_instalar:'Install',
     inst_menu:'Install the app', inst_menu_desc:'Keep it on your home screen during your trip', inst_ios_tit:'Install Encuentra Aquí', inst_ios_desc:'On iPhone, install it from Safari in three taps:', inst_ios_1:'Tap the Share button (the square with an up arrow).', inst_ios_2:'Choose «Add to Home Screen».', inst_ios_3:'Tap «Add». The icon stays on your screen.', inst_ok:'Got it', inst_lista:'App installed', sin_senal:'No signal: showing the last saved data',
-    destinos:'Destinations', destinos_tit:'Destinations with full map', destinos_pronto:'Coming soon: more destinations in La Araucanía', plan_tit:'You are {km} km from Villarrica', plan_desc:'Here is the area so you can plan your trip before you arrive.', plan_destinos:'See destinations', plan_donde:'Show where I am',
+    destinos:'Destinations', destinos_tit:'Go to a town', destinos_pronto:'Coming soon: more destinations in La Araucanía', plan_tit:'You are {km} km from Villarrica', plan_desc:'Here is the area so you can plan your trip before you arrive.', plan_destinos:'See destinations', plan_donde:'Show where I am',
     nav_inicio:'Home', nav_mapa:'Map', nav_agregar:'Add', nav_ranking:'Ranking', nav_perfil:'Profile',
     cajeros:'ATMs', estacionamiento:'Parking', baños:'Restrooms', miradores:'Viewpoints',
     barberia:'Barbershop', agua:'Free water', veterinario:'Veterinary', fotografia:'Photography', reciclaje:'Recycling',
@@ -7121,7 +7189,7 @@ const TRADUCCIONES = {
   pt: {
     inst_aviso_tit:'Instale o Encuentra Aquí', inst_aviso_desc:'Tenha à mão no celular durante a viagem', inst_ahora_no:'Agora não', inst_instalar:'Instalar',
     inst_menu:'Instalar o app', inst_menu_desc:'Tenha na tela inicial durante a viagem', inst_ios_tit:'Instale o Encuentra Aquí', inst_ios_desc:'No iPhone, instale pelo Safari em três toques:', inst_ios_1:'Toque no botão Compartilhar (o quadrado com seta para cima).', inst_ios_2:'Escolha «Adicionar à Tela de Início».', inst_ios_3:'Toque em «Adicionar». O ícone fica na sua tela.', inst_ok:'Entendi', inst_lista:'App instalado', sin_senal:'Sem sinal: mostrando os últimos dados salvos',
-    destinos:'Destinos', destinos_tit:'Destinos com mapa completo', destinos_pronto:'Em breve: mais destinos em La Araucanía', plan_tit:'Você está a {km} km de Villarrica', plan_desc:'Mostramos a região para você planejar sua viagem antes de chegar.', plan_destinos:'Ver destinos', plan_donde:'Ver onde estou',
+    destinos:'Destinos', destinos_tit:'Ir para uma localidade', destinos_pronto:'Em breve: mais destinos em La Araucanía', plan_tit:'Você está a {km} km de Villarrica', plan_desc:'Mostramos a região para você planejar sua viagem antes de chegar.', plan_destinos:'Ver destinos', plan_donde:'Ver onde estou',
     nav_inicio:'Início', nav_mapa:'Mapa', nav_agregar:'Adicionar', nav_ranking:'Ranking', nav_perfil:'Perfil',
     cajeros:'Caixas eletrônicos', estacionamiento:'Estacionamento', baños:'Banheiros', miradores:'Mirantes',
     barberia:'Barbearia', agua:'Água grátis', veterinario:'Veterinários', fotografia:'Fotografia', reciclaje:'Reciclagem',
@@ -7151,7 +7219,7 @@ const TRADUCCIONES = {
   de: {
     inst_aviso_tit:'Encuentra Aquí installieren', inst_aviso_desc:'Immer griffbereit auf deinem Handy während der Reise', inst_ahora_no:'Nicht jetzt', inst_instalar:'Installieren',
     inst_menu:'App installieren', inst_menu_desc:'Behalte sie während der Reise auf dem Startbildschirm', inst_ios_tit:'Encuentra Aquí installieren', inst_ios_desc:'Auf dem iPhone installierst du sie in Safari mit drei Tipps:', inst_ios_1:'Tippe auf Teilen (das Quadrat mit Pfeil nach oben).', inst_ios_2:'Wähle «Zum Home-Bildschirm».', inst_ios_3:'Tippe auf «Hinzufügen». Das Symbol bleibt auf deinem Bildschirm.', inst_ok:'Verstanden', inst_lista:'App installiert', sin_senal:'Kein Empfang: zuletzt gespeicherte Daten',
-    destinos:'Reiseziele', destinos_tit:'Reiseziele mit vollständiger Karte', destinos_pronto:'Demnächst: weitere Ziele in La Araucanía', plan_tit:'Du bist {km} km von Villarrica entfernt', plan_desc:'Hier ist die Region, damit du deine Reise vor der Ankunft planen kannst.', plan_destinos:'Reiseziele ansehen', plan_donde:'Meinen Standort zeigen',
+    destinos:'Reiseziele', destinos_tit:'Zu einem Ort', destinos_pronto:'Demnächst: weitere Ziele in La Araucanía', plan_tit:'Du bist {km} km von Villarrica entfernt', plan_desc:'Hier ist die Region, damit du deine Reise vor der Ankunft planen kannst.', plan_destinos:'Reiseziele ansehen', plan_donde:'Meinen Standort zeigen',
     nav_inicio:'Start', nav_mapa:'Karte', nav_agregar:'Hinzufügen', nav_ranking:'Rangliste', nav_perfil:'Profil',
     cajeros:'Geldautomaten', estacionamiento:'Parkplätze', baños:'Toiletten', miradores:'Aussichtspunkte',
     barberia:'Friseur', agua:'Gratis Wasser', veterinario:'Tierärzte', fotografia:'Fotografie', reciclaje:'Recycling',
@@ -7181,7 +7249,7 @@ const TRADUCCIONES = {
   fr: {
     inst_aviso_tit:'Installer Encuentra Aquí', inst_aviso_desc:'Gardez-la sous la main pendant votre voyage', inst_ahora_no:'Plus tard', inst_instalar:'Installer',
     inst_menu:'Installer l\'app', inst_menu_desc:'Gardez-la sur votre écran d\'accueil pendant le voyage', inst_ios_tit:'Installer Encuentra Aquí', inst_ios_desc:'Sur iPhone, installez-la depuis Safari en trois gestes :', inst_ios_1:'Touchez le bouton Partager (le carré avec une flèche vers le haut).', inst_ios_2:'Choisissez « Sur l\'écran d\'accueil ».', inst_ios_3:'Touchez « Ajouter ». L\'icône reste sur votre écran.', inst_ok:'Compris', inst_lista:'App installée', sin_senal:'Pas de réseau : dernières données enregistrées',
-    destinos:'Destinations', destinos_tit:'Destinations avec carte complète', destinos_pronto:'Bientôt : plus de destinations en Araucanie', plan_tit:'Vous êtes à {km} km de Villarrica', plan_desc:'Voici la zone pour préparer votre voyage avant d\'arriver.', plan_destinos:'Voir les destinations', plan_donde:'Voir où je suis',
+    destinos:'Destinations', destinos_tit:'Aller à une localité', destinos_pronto:'Bientôt : plus de destinations en Araucanie', plan_tit:'Vous êtes à {km} km de Villarrica', plan_desc:'Voici la zone pour préparer votre voyage avant d\'arriver.', plan_destinos:'Voir les destinations', plan_donde:'Voir où je suis',
     nav_inicio:'Accueil', nav_mapa:'Carte', nav_agregar:'Ajouter', nav_ranking:'Classement', nav_perfil:'Profil',
     cajeros:'Distributeurs', estacionamiento:'Parkings', baños:'Toilettes', miradores:'Points de vue',
     barberia:'Barbier', agua:'Eau gratuite', veterinario:'Vétérinaires', fotografia:'Photographie', reciclaje:'Recyclage',
@@ -7853,10 +7921,6 @@ function renderGridAventura() {
       <div class="avt-dest-txt"><div class="avt-card-nombre">${esc(p.nombre)}</div><div class="avt-card-desc">${esc(resumen)}</div></div></div>`;
     return `<div class="gastro-card gastro-fila" onclick="abrirTarjetaAventura(${i})">${filaGastroHtml(p, { tile: _glifoAventura(p) })}</div>`;
   }).join('');
-  grid.innerHTML += `<div class="gastro-card gastro-fila pronto">
-    <div class="gf-img gf-tile">${tile3dHtml('av-diana', 46)}</div>
-    <div class="gf-txt"><div class="gf-nom">Tiro con arco</div><div class="gf-tipo">Muy pronto</div></div>
-  </div>`;
   // Aplicar imagen del volcán directo al elemento (evita problema de base64 en innerHTML)
   const bgEl = document.getElementById('avt-volcan-bg');
   if (bgEl) {
@@ -8221,10 +8285,6 @@ function renderGridGastro() {
   orden.forEach((p, i) => {
     if (cards[i]) cards[i].onclick = () => abrirDetalleGastro(p._firebase ? p : PUNTOS_GASTRO.indexOf(p));
   });
-  grid.insertAdjacentHTML('beforeend', `<div class="gastro-card gastro-fila pronto">
-    <div class="gf-img gf-tile">${tile3dHtml('gastronomia', 46)}</div>
-    <div class="gf-txt"><div class="gf-nom">Cervecerías artesanales</div><div class="gf-tipo">Muy pronto</div></div>
-  </div>`);
   renderSociosGastro();
 }
 
