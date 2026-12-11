@@ -386,6 +386,13 @@
   .badge-abierto { background: var(--verde-claro); color: var(--verde-oscuro); }
   .badge-cerrado { background: #FCEBEB; color: #A32D2D; }
   .badge-verif { background: #E6F1FB; color: #185FA5; }
+  .detalle-verif { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; padding: 10px 12px; border: 1px solid var(--gris-borde); border-radius: 12px; font-size: 12.5px; color: var(--gris-texto); line-height: 1.45; }
+  .detalle-verif:empty { display: none; }
+  .detalle-verif b { color: var(--texto); font-weight: 700; }
+  .dv-txt { flex: 1; min-width: 0; }
+  .dv-btn { flex: none; border: 1.5px solid var(--verde); background: #fff; color: var(--verde); font-weight: 700; font-size: 12.5px; padding: 7px 10px; border-radius: 9px; cursor: pointer; }
+  .dv-btn:disabled { border-color: var(--gris-borde); color: var(--gris-texto); cursor: default; }
+  body.dark .dv-btn { background: #1E1E1E; }
   .badge-dist { background: var(--gris-bg); color: var(--gris-texto); border: 0.5px solid var(--gris-borde); }
 
   /* BTN FLOTANTE */
@@ -1854,8 +1861,6 @@
         <button class="onb-lang" data-lang="es" onclick="cambiarIdioma('es')" aria-label="Español">🇨🇱</button>
         <button class="onb-lang" data-lang="en" onclick="cambiarIdioma('en')" aria-label="English">🇬🇧</button>
         <button class="onb-lang" data-lang="pt" onclick="cambiarIdioma('pt')" aria-label="Português">🇧🇷</button>
-        <button class="onb-lang" data-lang="de" onclick="cambiarIdioma('de')" aria-label="Deutsch">🇩🇪</button>
-        <button class="onb-lang" data-lang="fr" onclick="cambiarIdioma('fr')" aria-label="Français">🇫🇷</button>
       </div>
       <div class="onb-logo"><i class="pin xl"></i></div>
       <div class="onb-titulo">Encuentra Aquí</div>
@@ -2173,31 +2178,7 @@
       <!-- Sección dinámica según ubicación -->
       <div id="emerg-locales"></div>
 
-      <!-- SERVICIOS DESTACADOS (MONETIZACIÓN) -->
-      <div class="emerg-sponsor-titulo">
-        🛠️ Servicios locales de confianza
-        <span class="emerg-sponsor-badge">Destacado</span>
-      </div>
-
-      <div class="emerg-sponsor-card">
-        <div class="emerg-sponsor-ico">🔧</div>
-        <div class="emerg-sponsor-info">
-          <div class="emerg-sponsor-nombre">Vulcanización Villarrica</div>
-          <div class="emerg-sponsor-detalle">Av. Pedro de Valdivia 234 · Atención 24 hrs · Pinchazos y aros</div>
-        </div>
-        <button class="emerg-sponsor-btn" onclick="window.open('https://wa.me/56945000010?text=Hola,%20necesito%20asistencia%20en%20vulcanización')">📲 Llamar</button>
-      </div>
-
-      <div class="emerg-sponsor-card">
-        <div class="emerg-sponsor-ico">🏨</div>
-        <div class="emerg-sponsor-info">
-          <div class="emerg-sponsor-nombre">Motel El Volcán</div>
-          <div class="emerg-sponsor-detalle">Km 3 Ruta Villarrica · Habitaciones disponibles · Discreción garantizada</div>
-        </div>
-        <button class="emerg-sponsor-btn" onclick="window.open('https://wa.me/56945000011?text=Hola,%20quisiera%20consultar%20disponibilidad')">📲 Reservar</button>
-      </div>
-
-      <div style="font-size:10px;color:var(--gris-texto);text-align:center;padding:4px 0 8px;opacity:0.6;cursor:pointer" onclick="abrirDestacaNegocio()">Publicidad · ¿Quieres aparecer aquí? <u>Inscribe tu negocio</u></div>
+      <div style="font-size:10px;color:var(--gris-texto);text-align:center;padding:4px 0 8px;opacity:0.6;cursor:pointer" onclick="abrirDestacaNegocio()">¿Tienes un servicio útil en emergencias, como vulcanización o grúa? <u>Destácalo aquí</u></div>
 
     </div>
   </div>
@@ -2625,6 +2606,7 @@
         <button onclick="eliminarPinAdmin()" style="flex:1;padding:9px;background:#A32D2D;color:white;border:none;border-radius:8px;font-weight:700;cursor:pointer">🗑️ Eliminar</button>
       </div>
     </div>
+    <button onclick="marcarVerificadoTerreno()" style="width:100%;padding:10px;margin-bottom:14px;background:#E6F1FB;color:#185FA5;border:1.5px solid #185FA5;border-radius:10px;font-weight:700;cursor:pointer">Estoy en el lugar: marcar verificado en terreno hoy</button>
 
     <!-- AVISO BLOQUEO (solo si está bloqueado) -->
     <div id="edit-bloqueo-aviso" style="display:none;background:#FEECEC;border:1px solid #FFBDBD;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#A32D2D">
@@ -2893,8 +2875,6 @@
     <button class="lang-btn activo" id="lang-es" data-lang="es" onclick="cambiarIdioma('es')">🇨🇱 Español</button>
     <button class="lang-btn" id="lang-en" data-lang="en" onclick="cambiarIdioma('en')">🇬🇧 English</button>
     <button class="lang-btn" id="lang-pt" data-lang="pt" onclick="cambiarIdioma('pt')">🇧🇷 Português</button>
-    <button class="lang-btn" id="lang-de" data-lang="de" onclick="cambiarIdioma('de')">🇩🇪 Deutsch</button>
-    <button class="lang-btn" id="lang-fr" data-lang="fr" onclick="cambiarIdioma('fr')">🇫🇷 Français</button>
   </div>
 
   <div class="insignias-seccion">
@@ -2967,6 +2947,7 @@
       <div class="info-chip"><div class="info-chip-label" id="det-chip-reserva-lbl">Reserva</div><div class="info-chip-val" id="det-chip-reserva">⏱️ 15 min</div></div>
       <div class="info-chip"><div class="info-chip-label">Distancia</div><div class="info-chip-val" id="det-chip-dist">—</div></div>
     </div>
+    <div id="detalle-verif" class="detalle-verif"></div>
     <div id="detalle-redes" class="detalle-redes" style="display:none"></div>
     <div class="desc-box"><p id="detalle-desc">Baños públicos disponibles durante el horario comercial. Limpios y con papel. Accesibles para personas con movilidad reducida.</p></div>
     <div id="det-calif-tit" style="font-size:13px;font-weight:600;margin-bottom:8px">Calificación de usuarios</div>
@@ -3942,11 +3923,12 @@ function verDetalle(id) {
         ? `<span class="detalle-badge badge-abierto">Abierto ahora</span>`
         : `<span class="detalle-badge" style="background:#FEECEC;color:#A32D2D">Cerrado</span>`;
     }
-    if (pinData?.verificado === true) b += `<span class="detalle-badge badge-verif">✓ Verificado</span>`; // solo si el admin lo revisó en terreno
+    if (pinData?.verificado === true) b += `<span class="detalle-badge badge-verif">✓ Verificado en terreno</span>`; // solo si el admin lo revisó en terreno
     const planSocio = socioActivo(pinData);
     if (planSocio) b = `<span class="detalle-badge sello-socio">⭐ ${planSocio.nombre}</span>` + b;
     badgesEl.innerHTML = b;
   }
+  pintarVerificacion(pinData);
   const redesEl = document.getElementById('detalle-redes');
   if (redesEl) {
     const h = redesHtml(pinData?.redes);
@@ -5901,12 +5883,60 @@ function pendienteRevision(s) {
   return !!m && (Number(m[1]) >= REVISION_DESDE || Number(m[1]) < 1776500000000);
 }
 function pinesPorRevisar() { return serviciosPins.filter(pendienteRevision); }
+// ── Fechas reales de verificación (más útiles que las estrellas) ──
+// verificado_fecha: el admin estuvo en el lugar · revisado_fecha: el admin revisó los datos
+// confirmado_ts: un visitante tocó "Sigue aquí" (hora del servidor)
+function _fechaCorta(iso) {
+  const M = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const [a, m, d] = String(iso).split('-').map(Number);
+  return (a && m && d) ? `${d} ${M[m - 1]} ${a}` : '';
+}
+function _haceDias(ts) {
+  const d = Math.floor((Date.now() - ts) / 864e5);
+  return d <= 0 ? tr('verif_hoy') : d === 1 ? tr('verif_ayer') : tr('verif_hace').replace('{n}', d);
+}
+function pintarVerificacion(s) {
+  const el = document.getElementById('detalle-verif');
+  if (!el) return;
+  if (!s || !s.id) { el.innerHTML = ''; return; }
+  const lineas = [];
+  if (s.verificado === true && s.verificado_fecha) lineas.push(`<b>${tr('verif_terreno')}</b> ${esc(_fechaCorta(s.verificado_fecha))}`);
+  else if (s.revisado_fecha) lineas.push(`<b>${tr('verif_revisado')}</b> ${esc(_fechaCorta(s.revisado_fecha))}`);
+  if (typeof s.confirmado_ts === 'number' && s.confirmado_ts > 0) lineas.push(`${tr('verif_visitante')} ${_haceDias(s.confirmado_ts)}`);
+  if (!lineas.length) lineas.push(tr('verif_nada'));
+  const yaConfirmo = localStorage.getItem('sigueAqui_' + s.id) === _hoyISO();
+  el.innerHTML = `<div class="dv-txt">${lineas.map(l => `<div>${l}</div>`).join('')}</div>
+    <button class="dv-btn" ${yaConfirmo ? 'disabled' : ''} onclick="confirmarSigueAqui()">${yaConfirmo ? tr('verif_gracias') : tr('verif_btn')}</button>`;
+}
+function confirmarSigueAqui() {
+  const s = serviciosPins.find(x => x.id === currentDetalleId);
+  if (!s || !dbRef) return;
+  const clave = 'sigueAqui_' + s.id;
+  if (localStorage.getItem(clave) === _hoyISO()) return;
+  localStorage.setItem(clave, _hoyISO());
+  dbRef.child(_idSeguro(s.id)).child('confirmado_ts').set(firebase.database.ServerValue.TIMESTAMP)
+    .catch(() => {});
+  s.confirmado_ts = Date.now();
+  pintarVerificacion(s);
+  mostrarToast(tr('verif_gracias'));
+}
+function marcarVerificadoTerreno() {
+  if (!pinEditando || !dbRef || !adminActivo) return;
+  const hoy = _hoyISO();
+  dbRef.child(_idSeguro(pinEditando.s.id)).update({ verificado: true, verificado_fecha: hoy, revisado: true, revisado_fecha: hoy })
+    .then(() => mostrarToast('Verificado en terreno hoy'))
+    .catch(() => mostrarToast('No se pudo guardar: revisa tu sesión de admin'));
+  Object.assign(pinEditando.s, { verificado: true, verificado_fecha: hoy, revisado: true, revisado_fecha: hoy });
+  cerrarEditarPin();
+}
+
 function aprobarPinRevision() {
   if (!pinEditando || !dbRef || !adminActivo) return;
-  dbRef.child(_idSeguro(pinEditando.s.id)).update({ revisado: true })
+  dbRef.child(_idSeguro(pinEditando.s.id)).update({ revisado: true, revisado_fecha: _hoyISO() })
     .then(() => mostrarToast('✅ Punto aprobado'))
     .catch(() => mostrarToast('No se pudo aprobar: revisa tu sesión de admin'));
   pinEditando.s.revisado = true;
+  pinEditando.s.revisado_fecha = _hoyISO();
   if (pinEditando.marker) pinEditando.marker.setIcon(iconoServicio(pinEditando.s));
   cerrarEditarPin();
 }
@@ -6601,7 +6631,7 @@ function renderOpinionesMirador(pin, data) {
     const d = new Date(o.ts || 0), fs = o.fotos ? Object.values(o.fotos).filter(f => _FOTO_OK.test(f)) : [];
     return `<div class="op-item"><div class="op-item-top"><span>${esc(o.nombre || 'Visitante')}</span>${_estrellas(_promOpinion(o), 13)}</div>
       <div class="op-item-f">${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}</div>
-      ${o.texto ? `<div class="op-item-t">${esc(o.texto)}</div>` : ''}
+      ${o.texto ? `<div class="op-item-t">${esc(o.texto)}</div>${idiomaActivo !== 'es' ? `<div class="op-item-f">${tr('op_original')}</div>` : ''}` : ''}
       ${fs.length ? `<div class="op-item-fotos">${fs.map(f => `<img src="${f}" alt="" loading="lazy" onclick="abrirFotoFullscreen(this.src)">`).join('')}</div>` : ''}</div>`;
   }).join('');
   box.innerHTML = `<div class="op-tit">Opiniones de visitantes</div>
@@ -7131,6 +7161,7 @@ function cerrarEditarPin() {
 // ── SISTEMA DE IDIOMAS ─────────────────────────────────────
 const TRADUCCIONES = {
   es: {
+    verif_terreno:'Verificado en terreno:', verif_revisado:'Datos revisados:', verif_visitante:'Un visitante confirmó que sigue aquí', verif_nada:'Aún sin verificar en terreno.', verif_btn:'Sigue aquí', verif_gracias:'Gracias por confirmar', verif_hoy:'hoy', verif_ayer:'ayer', verif_hace:'hace {n} días', op_original:'Opinión original, sin traducir',
     inst_aviso_tit:'Instala Encuentra Aquí', inst_aviso_desc:'Tenlo a mano en tu celular durante el viaje', inst_ahora_no:'Ahora no', inst_instalar:'Instalar',
     inst_menu:'Instalar la app', inst_menu_desc:'Tenla en tu pantalla de inicio durante el viaje', inst_ios_tit:'Instala Encuentra Aquí', inst_ios_desc:'En iPhone se instala desde Safari, en tres toques:', inst_ios_1:'Toca el botón Compartir (el cuadrado con flecha hacia arriba).', inst_ios_2:'Elige «Agregar a inicio».', inst_ios_3:'Toca «Agregar». El ícono queda en tu pantalla.', inst_ok:'Entendido', inst_lista:'App instalada', sin_senal:'Sin señal: mostrando los últimos datos guardados',
     destinos:'Destinos', destinos_tit:'Ir a una localidad', destinos_pronto:'Próximamente: más destinos de La Araucanía', plan_tit:'Estás a {km} km de Villarrica', plan_desc:'Te mostramos la zona para que planifiques tu viaje antes de llegar.', plan_destinos:'Ver destinos', plan_donde:'Ver dónde estoy',
@@ -7161,6 +7192,7 @@ const TRADUCCIONES = {
     foto_sin_personas:"Fotografía solo el lugar: sin rostros ni personas. Si la foto muestra personas, el punto se eliminará al ser revisado.",
   },
   en: {
+    verif_terreno:'Checked on site:', verif_revisado:'Details reviewed:', verif_visitante:'A visitor confirmed it is still here', verif_nada:'Not yet checked on site.', verif_btn:'Still here', verif_gracias:'Thanks for confirming', verif_hoy:'today', verif_ayer:'yesterday', verif_hace:'{n} days ago', op_original:'Original review, not translated',
     inst_aviso_tit:'Install Encuentra Aquí', inst_aviso_desc:'Keep it handy on your phone during your trip', inst_ahora_no:'Not now', inst_instalar:'Install',
     inst_menu:'Install the app', inst_menu_desc:'Keep it on your home screen during your trip', inst_ios_tit:'Install Encuentra Aquí', inst_ios_desc:'On iPhone, install it from Safari in three taps:', inst_ios_1:'Tap the Share button (the square with an up arrow).', inst_ios_2:'Choose «Add to Home Screen».', inst_ios_3:'Tap «Add». The icon stays on your screen.', inst_ok:'Got it', inst_lista:'App installed', sin_senal:'No signal: showing the last saved data',
     destinos:'Destinations', destinos_tit:'Go to a town', destinos_pronto:'Coming soon: more destinations in La Araucanía', plan_tit:'You are {km} km from Villarrica', plan_desc:'Here is the area so you can plan your trip before you arrive.', plan_destinos:'See destinations', plan_donde:'Show where I am',
@@ -7191,6 +7223,7 @@ const TRADUCCIONES = {
     foto_sin_personas:"Photograph only the place: no faces or people. If the photo shows people, the spot will be removed when reviewed.",
   },
   pt: {
+    verif_terreno:'Verificado no local:', verif_revisado:'Dados revisados:', verif_visitante:'Um visitante confirmou que continua aqui', verif_nada:'Ainda não verificado no local.', verif_btn:'Continua aqui', verif_gracias:'Obrigado por confirmar', verif_hoy:'hoje', verif_ayer:'ontem', verif_hace:'há {n} dias', op_original:'Opinião original, sem tradução',
     inst_aviso_tit:'Instale o Encuentra Aquí', inst_aviso_desc:'Tenha à mão no celular durante a viagem', inst_ahora_no:'Agora não', inst_instalar:'Instalar',
     inst_menu:'Instalar o app', inst_menu_desc:'Tenha na tela inicial durante a viagem', inst_ios_tit:'Instale o Encuentra Aquí', inst_ios_desc:'No iPhone, instale pelo Safari em três toques:', inst_ios_1:'Toque no botão Compartilhar (o quadrado com seta para cima).', inst_ios_2:'Escolha «Adicionar à Tela de Início».', inst_ios_3:'Toque em «Adicionar». O ícone fica na sua tela.', inst_ok:'Entendi', inst_lista:'App instalado', sin_senal:'Sem sinal: mostrando os últimos dados salvos',
     destinos:'Destinos', destinos_tit:'Ir para uma localidade', destinos_pronto:'Em breve: mais destinos em La Araucanía', plan_tit:'Você está a {km} km de Villarrica', plan_desc:'Mostramos a região para você planejar sua viagem antes de chegar.', plan_destinos:'Ver destinos', plan_donde:'Ver onde estou',
@@ -7289,13 +7322,17 @@ function tr(clave) {
 }
 
 // Primera visita: usar el idioma del teléfono si la app lo tiene
+// Solo ofrecemos los idiomas que están completos: español, inglés y portugués.
+const IDIOMAS_ACTIVOS = ['es', 'en', 'pt'];
 function detectarIdioma() {
   const guardado = localStorage.getItem('idioma');
-  if (guardado && TRADUCCIONES[guardado]) return guardado;
+  if (guardado && IDIOMAS_ACTIVOS.includes(guardado)) return guardado;
+  if (guardado) return 'en'; // quien eligió alemán o francés pasa a inglés
   const prefs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'es'];
   for (const l of prefs) {
     const c = String(l).slice(0, 2).toLowerCase();
-    if (TRADUCCIONES[c]) return c;
+    if (IDIOMAS_ACTIVOS.includes(c)) return c;
+    if (c !== 'es' && TRADUCCIONES[c]) return 'en';
   }
   return 'es';
 }
