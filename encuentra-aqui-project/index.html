@@ -2030,7 +2030,7 @@
 
   <!-- ESTADO VOLCÁN -->
   <div class="volcan-widget" id="volcan-widget">
-    <div class="volcan-sema verde" id="volcan-sema">🌋</div>
+    <div class="volcan-sema sin-dato" id="volcan-sema"></div>
     <div class="volcan-widget-info">
       <div class="volcan-widget-nombre">Volcán Villarrica</div>
       <div class="volcan-widget-nivel sin-dato" id="volcan-nivel-txt">Consulta el estado oficial</div>
@@ -3548,7 +3548,8 @@ function cargarEstadoVolcan() {
     const clase = !info ? 'sin-dato' : info.n >= 3 ? 'rojo' : info.n === 2 ? 'amarillo' : 'sin-dato';
     const sema = document.getElementById('volcan-sema');
     sema.className = `volcan-sema ${clase}`;
-    sema.innerHTML = info ? `<b style="font-size:20px;color:#1B1F23">${info.n}</b>` : '🌋';
+    // Ícono propio del volcán (sin número ni emoji): el nivel se lee en el texto de al lado
+    sema.innerHTML = `<svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><path d="M2 24 11 8h8l9 16z" fill="#5A6B7A"/><path d="M11 8h8l-2.2 4h-3.6z" fill="#fff" opacity=".9"/><path d="M14 6c-1-2 0-4 2-4.5M17 5.5c1-1.5 2.5-2 4-1.5" stroke="#8A939C" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
     const nivelEl = document.getElementById('volcan-nivel-txt');
     nivelEl.className = `volcan-widget-nivel ${clase}`;
     nivelEl.textContent = info ? `EAV ${info.n} · ${info.texto}` : 'Consulta el estado oficial';
