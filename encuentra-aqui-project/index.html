@@ -388,6 +388,16 @@
   .badge-verif { background: #E6F1FB; color: #185FA5; }
   .detalle-verif { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; padding: 10px 12px; border: 1px solid var(--gris-borde); border-radius: 12px; font-size: 12.5px; color: var(--gris-texto); line-height: 1.45; }
   .detalle-verif:empty { display: none; }
+  .if-ficha { margin: 4px 0 10px; padding: 10px 12px; background: var(--gris-bg); border-radius: 12px; font-size: 13px; line-height: 1.55; color: var(--texto); }
+  .if-ficha-tit { font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--gris-texto); margin-bottom: 3px; }
+  .if-abierto { color: #1D7A4E; } .if-cerrado { color: #A32D2D; }
+  .if-caja { border: 1px solid var(--gris-borde); border-radius: 12px; padding: 10px; }
+  .if-fila { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .if-fila .form-input { flex: 1; min-width: 0; margin: 0; padding: 8px; }
+  .if-sub { font-size: 12px; font-weight: 700; color: var(--gris-texto); margin: 10px 0 5px; }
+  .if-chks { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+  .if-chk { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .if-chk input { width: 18px; height: 18px; flex: none; }
   .detalle-verif b { color: var(--texto); font-weight: 700; }
   .dv-txt { flex: 1; min-width: 0; }
   .dv-btn { flex: none; border: 1.5px solid var(--verde); background: #fff; color: var(--verde); font-weight: 700; font-size: 12.5px; padding: 7px 10px; border-radius: 9px; cursor: pointer; }
@@ -2325,6 +2335,7 @@
         </div>
       </div>
       <div class="gastro-det-desc" id="gastro-det-desc"></div>
+      <div id="gastro-det-info"></div>
       <div class="gastro-det-precio" id="gastro-det-precio"></div>
       <div class="gastro-det-acciones" id="gastro-det-acciones">
         <button class="gastro-btn-llegar" onclick="comoLlegarGastro()">Cómo llegar</button>
@@ -2589,6 +2600,10 @@
     <input type="text" class="form-input" id="edit-tiktok" maxlength="120" placeholder="TikTok: @usuario o link" style="margin-bottom:8px" />
     <input type="url" class="form-input" id="edit-web" maxlength="200" placeholder="Sitio web: https://…" style="margin-bottom:16px" />
 
+    <!-- DATOS PARA DECIDIR (opcional) -->
+    <div style="font-size:12px;font-weight:600;color:var(--gris-texto);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Antes de ir <span style="font-weight:400;text-transform:none">(opcional: horario, pagos, mascotas…)</span></div>
+    <div id="edit-info" class="if-caja" style="margin-bottom:16px"></div>
+
     <!-- UBICACIÓN (corregir puntos mal ubicados, por ejemplo dentro del lago) -->
     <div style="font-size:12px;font-weight:600;color:var(--gris-texto);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Ubicación en el mapa</div>
     <div id="edit-aviso-lago" style="display:none;background:#E0F2FE;border:1px solid #7DD3FC;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px;color:#075985">🌊 Este punto está dentro del <b id="edit-aviso-lago-nombre"></b>. Muévelo a su lugar real.</div>
@@ -2664,6 +2679,9 @@
 
       <div class="ds-lbl">Horario de verano</div>
       <input type="text" class="form-input" id="ds-horario" maxlength="80" placeholder="Ej: Lunes a domingo, 9:00 a 20:00" />
+
+      <div class="ds-lbl">Antes de ir <span style="font-weight:400;text-transform:none">(opcional, ayuda a que te elijan)</span></div>
+      <div id="ds-info" class="if-caja"></div>
 
       <div class="ds-lbl">WhatsApp de contacto</div>
       <input type="tel" class="form-input" id="ds-whatsapp" maxlength="15" placeholder="Ej: 56912345678 (sin + ni espacios)" />
@@ -2947,6 +2965,7 @@
       <div class="info-chip"><div class="info-chip-label" id="det-chip-reserva-lbl">Reserva</div><div class="info-chip-val" id="det-chip-reserva">⏱️ 15 min</div></div>
       <div class="info-chip"><div class="info-chip-label">Distancia</div><div class="info-chip-val" id="det-chip-dist">—</div></div>
     </div>
+    <div id="detalle-info"></div>
     <div id="detalle-verif" class="detalle-verif"></div>
     <div id="detalle-redes" class="detalle-redes" style="display:none"></div>
     <div class="desc-box"><p id="detalle-desc">Baños públicos disponibles durante el horario comercial. Limpios y con papel. Accesibles para personas con movilidad reducida.</p></div>
@@ -3880,9 +3899,13 @@ function verDetalle(id) {
     else if (km < 3) distTxt = km.toFixed(1) + ' km · ' + mins + ' min a pie';
     else distTxt = km.toFixed(1) + ' km';
   }
-  const precio  = d.precio || 'Gratis';
+  // Honestidad: solo mostramos lo que sabemos. Sin precio cargado, "Gratis" solo donde lo es por naturaleza.
+  const TIPOS_GRATIS_NATURAL = ['agua', 'miradores', 'reciclaje'];
+  const precio  = pinData?.precio || (TIPOS_GRATIS_NATURAL.includes(pinData?.tipo) ? 'Gratis' : '');
   const esGratis   = precio === 'Gratis';
-  const esAbierto  = !pinData?.estado || pinData.estado !== 'Cerrado';
+  const abiertoHorario = abiertoAhora(pinData?.info);           // null si no hay horario cargado
+  const cerradoInformado = pinData?.estado === 'Cerrado';       // solo lo marca el admin
+  const esAbierto  = !cerradoInformado && abiertoHorario !== false;
   const es247      = TIPOS_247.includes(pinData?.tipo);
 
   const TIPOS_SIN_RESERVA = ['miradores', 'cajeros'];
@@ -3895,8 +3918,13 @@ function verDetalle(id) {
   const chipD = document.getElementById('det-chip-dist');
   const chipR = document.getElementById('det-chip-reserva');
   const chipRL = document.getElementById('det-chip-reserva-lbl');
-  if (chipP) { chipP.textContent = precio; chipP.style.color = esGratis ? 'var(--verde)' : 'var(--texto)'; }
-  if (chipE) { chipE.textContent = esAbierto ? '✅ Abierto' : '🔴 Cerrado'; chipE.style.color = esAbierto ? 'var(--verde)' : '#A32D2D'; }
+  if (chipP) { chipP.textContent = precio; chipP.style.color = esGratis ? 'var(--verde)' : 'var(--texto)'; chipP.closest('.info-chip').style.display = precio ? '' : 'none'; }
+  if (chipE) {
+    const conocido = cerradoInformado || abiertoHorario !== null;
+    chipE.textContent = esAbierto ? 'Abierto ahora' : 'Cerrado';
+    chipE.style.color = esAbierto ? 'var(--verde)' : '#A32D2D';
+    chipE.closest('.info-chip').style.display = (conocido && pinData?.tipo !== 'miradores') ? '' : 'none';
+  }
   if (chipD) { chipD.textContent = distTxt; }
   if (chipR && chipRL) {
     const chipContenedor = chipR.closest('.info-chip');
@@ -3906,8 +3934,10 @@ function verDetalle(id) {
     } else if (sinReserva) {
       if (chipContenedor) chipContenedor.style.display = 'none';
     } else {
-      chipRL.textContent = 'Reserva'; chipR.textContent = '⏱️ 15 min'; chipR.style.color = '';
-      if (chipContenedor) chipContenedor.style.display = '';
+      // Antes decía "15 min" para todos (dato inventado): ahora solo se muestra si el negocio lo informó
+      const reservar = !!normalizarInfo(pinData?.info).reserva;
+      chipRL.textContent = 'Reserva'; chipR.textContent = 'Conviene reservar'; chipR.style.color = '';
+      if (chipContenedor) chipContenedor.style.display = reservar ? '' : 'none';
     }
   }
 
@@ -3916,12 +3946,11 @@ function verDetalle(id) {
   if (badgesEl) {
     let b = '';
     if (pinData?.tipo !== 'miradores') { // En miradores no se muestra precio ni estado (decisión de Mitchel)
-      b = esGratis
+      b = !precio ? '' : esGratis
         ? `<span class="detalle-badge badge-gratis">Gratis</span>`
-        : `<span class="detalle-badge" style="background:#FAEEDA;color:#854F0B">${precio}</span>`;
-      b += esAbierto
-        ? `<span class="detalle-badge badge-abierto">Abierto ahora</span>`
-        : `<span class="detalle-badge" style="background:#FEECEC;color:#A32D2D">Cerrado</span>`;
+        : `<span class="detalle-badge" style="background:#FAEEDA;color:#854F0B">${esc(precio)}</span>`;
+      if (cerradoInformado || abiertoHorario === false) b += `<span class="detalle-badge" style="background:#FEECEC;color:#A32D2D">Cerrado</span>`;
+      else if (abiertoHorario === true) b += `<span class="detalle-badge badge-abierto">Abierto ahora</span>`;
     }
     if (pinData?.verificado === true) b += `<span class="detalle-badge badge-verif">✓ Verificado en terreno</span>`; // solo si el admin lo revisó en terreno
     const planSocio = socioActivo(pinData);
@@ -3929,6 +3958,8 @@ function verDetalle(id) {
     badgesEl.innerHTML = b;
   }
   pintarVerificacion(pinData);
+  const infoEl = document.getElementById('detalle-info');
+  if (infoEl) infoEl.innerHTML = infoFichaHtml(pinData?.info);
   const redesEl = document.getElementById('detalle-redes');
   if (redesEl) {
     const h = redesHtml(pinData?.redes);
@@ -4694,11 +4725,13 @@ function renderPantallaHospedaje() {
   const todos = serviciosPins.filter(s => s.tipo === 'hospedaje' && !s.bloqueado);
   const subt = [...new Set(todos.map(_subtipoHosp).filter(Boolean))].slice(0, 5);
   const guard = _hospGuardados();
-  const chips = [['todos', 'Todos'], ...subt.map(t => [t, t]), ['guardados', 'Guardados']];
+  const decision = filtrosDecisionActivos(todos) ? Object.keys(FILTROS_DECISION).map(k => ['d:' + k, FILTROS_DECISION[k][0]]) : [];
+  const chips = [['todos', 'Todos'], ...decision, ...subt.map(t => [t, t]), ['guardados', 'Guardados']];
   document.getElementById('hosp-chips').innerHTML = chips.map(([k, t]) =>
     `<button class="chip-ev ${k === _hospFiltro ? 'on' : ''}" onclick="_hospFiltro=this.dataset.k;renderPantallaHospedaje()" data-k="${esc(k)}">${esc(t)}</button>`).join('');
   let lista = todos;
   if (_hospFiltro === 'guardados') lista = todos.filter(s => guard.includes(s.id));
+  else if (String(_hospFiltro).startsWith('d:')) lista = todos.filter(s => pasaFiltroDecision(s, _hospFiltro.slice(2)));
   else if (_hospFiltro !== 'todos') lista = todos.filter(s => _subtipoHosp(s) === _hospFiltro);
   const lat = parseFloat(localStorage.getItem('userLat')), lng = parseFloat(localStorage.getItem('userLng'));
   const rango = s => ({ exclusiva: 0, destacada: 1 })[socioActivo(s) ? s.socio : ''] ?? 2;
@@ -6196,6 +6229,8 @@ function abrirDestacaNegocio() {
       <div class="ds-plan-top"><span>${PLANES_SOCIO[k].nombre}${k === 'destacada' ? ' · recomendado' : ''}</span><span>${_fmtCLP(precioMesSocio(k))}<small style="font-weight:600"> /mes</small></span></div>
       <div class="ds-plan-desc">${PRECIOS_SOCIO[k].desc}.<br>${_fmtCLP(PRECIOS_SOCIO[k].alta)}/mes de diciembre a marzo · ${_fmtCLP(PRECIOS_SOCIO[k].baja)}/mes de abril a noviembre. Sin permanencia.</div>
     </div>`).join('');
+  const _dsi = document.getElementById('ds-info');
+  if (_dsi && !_dsi.children.length) _dsi.innerHTML = infoFormHtml('ds');
   document.getElementById('ds-tipo').innerHTML = Object.keys(TIPOS_NEGOCIO).map(k => `<option value="${k}">${TIPOS_NEGOCIO[k].emoji} ${TIPOS_NEGOCIO[k].nombre}</option>`).join('');
   document.getElementById('ds-zona').innerHTML = Object.keys(ZONAS_SOCIO).map(z => `<option value="${z}">${z}</option>`).join('');
   document.getElementById('ds-paso-form').style.display = '';
@@ -6206,6 +6241,92 @@ function abrirDestacaNegocio() {
 
 // ── Redes sociales del negocio ──────────────────────────────
 // Se guardan normalizadas (usuario o link https) y se arman los enlaces solo con formatos seguros.
+// ── Datos para decidir rápido (gastronomía, hospedaje y otros negocios) ──
+// info = { abre, cierra ('HH:MM'), pagos [tarjeta|transferencia|efectivo], recargo, reserva,
+//          mascotas (no|adentro|terraza|limite|patio), calefaccion (no|lena|otra), terraza, estac, cocina, lluvia }
+const INFO_MASCOTAS = { no: 'No se aceptan mascotas', adentro: 'Mascotas bienvenidas adentro', terraza: 'Mascotas solo en terraza', limite: 'Mascotas adentro, con límite de tamaño', patio: 'Mascotas: hay patio o corral cerrado' };
+const INFO_CALEF = { lena: 'Calefacción a leña', otra: 'Calefacción' };
+const INFO_PAGOS = { tarjeta: 'Tarjeta', transferencia: 'Transferencia', efectivo: 'Efectivo' };
+function normalizarInfo(i) {
+  if (!i || typeof i !== 'object') return {};
+  const o = {}, hora = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(v || '') ? v : '';
+  if (hora(i.abre) && hora(i.cierra)) { o.abre = i.abre; o.cierra = i.cierra; }
+  const pagos = (Array.isArray(i.pagos) ? i.pagos : []).filter(x => INFO_PAGOS[x]);
+  if (pagos.length) o.pagos = [...new Set(pagos)];
+  if (INFO_MASCOTAS[i.mascotas]) o.mascotas = i.mascotas;
+  if (INFO_CALEF[i.calefaccion]) o.calefaccion = i.calefaccion;
+  ['recargo', 'reserva', 'terraza', 'estac', 'cocina', 'lluvia'].forEach(k => { if (i[k] === true) o[k] = true; });
+  return o;
+}
+function infoFormHtml(pre) {
+  const chk = (k, t) => `<label class="if-chk"><input type="checkbox" id="${pre}-${k}"> ${t}</label>`;
+  return `<div class="if-fila"><span>Abre</span><input type="time" class="form-input" id="${pre}-abre"><span>Cierra</span><input type="time" class="form-input" id="${pre}-cierra"></div>
+    <div class="if-sub">Medios de pago</div>
+    <div class="if-chks">${Object.keys(INFO_PAGOS).map(k => chk('pago-' + k, INFO_PAGOS[k])).join('')}${chk('recargo', 'Recargo por pagar con tarjeta')}</div>
+    <div class="if-sub">Mascotas</div>
+    <select class="form-input" id="${pre}-mascotas"><option value="">Sin informar</option>${Object.keys(INFO_MASCOTAS).map(k => `<option value="${k}">${INFO_MASCOTAS[k]}</option>`).join('')}</select>
+    <div class="if-sub">Comodidades</div>
+    <select class="form-input" id="${pre}-calefaccion" style="margin-bottom:8px"><option value="">Calefacción: sin informar</option><option value="no">Sin calefacción</option><option value="lena">Calefacción a leña</option><option value="otra">Otra calefacción</option></select>
+    <div class="if-chks">${chk('terraza', 'Terraza')}${chk('estac', 'Estacionamiento propio')}${chk('reserva', 'En temporada alta conviene reservar')}${chk('cocina', 'Cocina abierta fuera de horario punta')}${chk('lluvia', 'Buen plan con lluvia (trabajar o ir con niños sin apuro)')}</div>`;
+}
+function leerInfoForm(pre) {
+  const g = k => document.getElementById(`${pre}-${k}`);
+  return normalizarInfo({
+    abre: g('abre').value, cierra: g('cierra').value,
+    pagos: Object.keys(INFO_PAGOS).filter(k => g('pago-' + k).checked),
+    recargo: g('recargo').checked, reserva: g('reserva').checked, terraza: g('terraza').checked,
+    estac: g('estac').checked, cocina: g('cocina').checked, lluvia: g('lluvia').checked,
+    mascotas: g('mascotas').value, calefaccion: g('calefaccion').value,
+  });
+}
+function cargarInfoForm(pre, info) {
+  const i = normalizarInfo(info), g = k => document.getElementById(`${pre}-${k}`);
+  if (!g('abre')) return;
+  g('abre').value = i.abre || ''; g('cierra').value = i.cierra || '';
+  Object.keys(INFO_PAGOS).forEach(k => { g('pago-' + k).checked = (i.pagos || []).includes(k); });
+  ['recargo', 'reserva', 'terraza', 'estac', 'cocina', 'lluvia'].forEach(k => { g(k).checked = !!i[k]; });
+  g('mascotas').value = i.mascotas || ''; g('calefaccion').value = i.calefaccion || '';
+}
+// Abierto ahora, con la hora de Chile. Soporta horarios que pasan la medianoche (ej: 18:00 a 02:00).
+function abiertoAhora(info) {
+  const i = normalizarInfo(info);
+  if (!i.abre) return null;
+  const hm = new Date().toLocaleTimeString('en-GB', { timeZone: 'America/Santiago', hour: '2-digit', minute: '2-digit', hour12: false });
+  const ahora = hm.slice(0, 5);
+  return i.abre <= i.cierra ? (ahora >= i.abre && ahora < i.cierra) : (ahora >= i.abre || ahora < i.cierra);
+}
+function infoFichaHtml(info) {
+  const i = normalizarInfo(info);
+  if (!Object.keys(i).length) return '';
+  const filas = [];
+  if (i.abre) { const a = abiertoAhora(i); filas.push(`<b class="${a ? 'if-abierto' : 'if-cerrado'}">${a ? 'Abierto ahora' : 'Cerrado ahora'}</b> · ${i.abre} a ${i.cierra}`); }
+  if (i.pagos) filas.push('Pago: ' + i.pagos.map(k => INFO_PAGOS[k]).join(', ') + (i.recargo ? ' (recargo con tarjeta)' : ''));
+  if (i.reserva) filas.push('En temporada alta conviene reservar');
+  if (i.mascotas) filas.push(INFO_MASCOTAS[i.mascotas]);
+  if (i.calefaccion) filas.push(INFO_CALEF[i.calefaccion]);
+  if (i.terraza) filas.push('Terraza');
+  if (i.estac) filas.push('Estacionamiento propio');
+  if (i.cocina) filas.push('Cocina abierta fuera de horario punta');
+  if (i.lluvia) filas.push('Buen plan con lluvia');
+  return `<div class="if-ficha"><div class="if-ficha-tit">Antes de ir</div>${filas.map(f => `<div>${f}</div>`).join('')}</div>`;
+}
+// Filtros de decisión: se encienden solos cuando hay suficientes lugares con datos (un filtro vacío da peor impresión que no tenerlo)
+const FILTROS_DECISION_MIN = 10;
+const FILTROS_DECISION = {
+  abierto: ['Abierto ahora', i => abiertoAhora(i) === true],
+  tarjeta: ['Acepta tarjeta', i => (i.pagos || []).includes('tarjeta')],
+  mascotas: ['Mascotas', i => ['adentro', 'terraza', 'limite', 'patio'].includes(i.mascotas)],
+  calefaccion: ['Calefacción', i => !!INFO_CALEF[i.calefaccion]],
+  lluvia: ['Plan con lluvia', i => !!i.lluvia],
+};
+function filtrosDecisionActivos(lista) {
+  return lista.filter(s => Object.keys(normalizarInfo(s.info)).length).length >= FILTROS_DECISION_MIN;
+}
+function pasaFiltroDecision(s, k) {
+  const f = FILTROS_DECISION[k];
+  return !f || f[1](normalizarInfo(s.info));
+}
+
 function normalizarRedes(r) {
   const out = {}, t = v => String(v || '').trim();
   const usuario = (v, dominio) => {
@@ -6352,6 +6473,8 @@ function enviarSolicitudSocio() {
   };
   const redes = normalizarRedes({ instagram: val('ds-instagram'), facebook: val('ds-facebook'), tiktok: val('ds-tiktok'), web: val('ds-web') });
   if (Object.keys(redes).length) datos.redes = redes;
+  const info = document.getElementById('ds-abre') ? leerInfoForm('ds') : {};
+  if (Object.keys(info).length) datos.info = info;
   if (!_dsFoto) return mostrarToast('Sube una foto de tu negocio');
   if (!datos.nombre) return mostrarToast('Escribe el nombre del negocio');
   if (!datos.dir) return mostrarToast('Escribe la dirección');
@@ -6410,6 +6533,7 @@ function aprobarSolicitudSocio(key) {
     ciudad: sol.zona, precio: 'Con costo', estado: 'Abierto',
     socio: PLANES_SOCIO[sol.plan] ? sol.plan : 'basico', socio_hasta: proximoVencimiento(),
     ...(sol.redes && Object.keys(normalizarRedes(sol.redes)).length ? { redes: normalizarRedes(sol.redes) } : {}),
+    ...(sol.info && Object.keys(normalizarInfo(sol.info)).length ? { info: normalizarInfo(sol.info) } : {}),
   };
   dbRef.child(id).set(pin).then(() => {
     firebase.database().ref('solicitudes_socios/' + key).update({ estado: 'aprobada', servicio_id: id });
@@ -6977,6 +7101,9 @@ function abrirEditarPin(s, marker) {
   document.getElementById('edit-facebook').value = _r.facebook ? 'https://www.facebook.com/' + _r.facebook : '';
   document.getElementById('edit-tiktok').value = _r.tiktok ? '@' + _r.tiktok : '';
   document.getElementById('edit-web').value = _r.web || '';
+  const _ei = document.getElementById('edit-info');
+  if (_ei && !_ei.children.length) _ei.innerHTML = infoFormHtml('ei');
+  cargarInfoForm('ei', s.info);
   document.getElementById('edit-socio-plan').value = PLANES_SOCIO[s.socio] ? s.socio : '';
   document.getElementById('edit-socio-hasta').value = s.socio_hasta || proximoVencimiento();
   cargarGaleriaEdit(s.id);
@@ -7078,6 +7205,8 @@ function guardarEditPin() {
   const _v = id => document.getElementById(id).value;
   const redesEdit = normalizarRedes({ instagram: _v('edit-instagram'), facebook: _v('edit-facebook'), tiktok: _v('edit-tiktok'), web: _v('edit-web') });
   pinEditando.s.redes = Object.keys(redesEdit).length ? redesEdit : null;
+  const infoEdit = leerInfoForm('ei');
+  pinEditando.s.info = Object.keys(infoEdit).length ? infoEdit : null;
 
   // Actualizar el pin en el mapa
   if (pinEditando.marker) {
@@ -8384,7 +8513,7 @@ function abrirSocioGastro(i) {
     tag: '🍽️ Restaurante o cafetería' + (s.ciudad ? ' · ' + s.ciudad : ''),
     desc: [s.desc, s.dir].filter(Boolean).join(' · '),
     precio: (s.precio && s.precio !== 'Con costo') ? s.precio : '',
-    coords: [parseFloat(s.lat), parseFloat(s.lng)], _servicioId: s.id, whatsapp: s.whatsapp || null,
+    coords: [parseFloat(s.lat), parseFloat(s.lng)], _servicioId: s.id, whatsapp: s.whatsapp || null, info: s.info || null,
   });
 }
 
@@ -8416,6 +8545,8 @@ function abrirDetalleGastro(idx) {
   document.getElementById('gastro-det-nombre').textContent = p.nombre;
   document.getElementById('gastro-det-tag').textContent    = String(p.tag || '').replace(/^[^\p{L}]+/u, '');
   document.getElementById('gastro-det-desc').textContent   = p.desc;
+  const gInfo = document.getElementById('gastro-det-info');
+  if (gInfo) gInfo.innerHTML = infoFichaHtml(p.info);
 
   const precioEl = document.getElementById('gastro-det-precio');
   if (p.precio) {
@@ -8487,6 +8618,8 @@ function renderPinsGastroFirebase() {
         document.getElementById('gastro-det-nombre').textContent = p.nombre;
         document.getElementById('gastro-det-tag').textContent    = String(p.tag || '').replace(/^[^\p{L}]+/u, '');
         document.getElementById('gastro-det-desc').textContent   = p.desc;
+  const gInfo = document.getElementById('gastro-det-info');
+  if (gInfo) gInfo.innerHTML = infoFichaHtml(p.info);
         document.getElementById('gastro-det-overlay').classList.add('show');
       });
   });
