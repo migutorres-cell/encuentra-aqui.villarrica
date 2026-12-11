@@ -1683,6 +1683,8 @@
   .volcan-sema.naranja { background: #FFF3E0; }
   .volcan-sema.rojo { background: #FFEBEE; }
   .volcan-sema.sin-dato { background: #EEF1F4; }
+  .volcan-btn-oficial { margin-top: 8px; border: 1.5px solid #1F4E79; background: #fff; color: #1F4E79; font-weight: 700; font-size: 12.5px; padding: 7px 10px; border-radius: 9px; cursor: pointer; }
+  body.dark .volcan-btn-oficial { background: #1E1E1E; color: #9CC3EA; border-color: #9CC3EA; }
   .volcan-widget-nivel.sin-dato { color: #1B1F23; }
   .volcan-widget-fuente { font-size: 11px !important; color: #777 !important; }
   .volcan-widget-info { flex: 1; }
@@ -2028,12 +2030,13 @@
 
   <!-- ESTADO VOLCÁN -->
   <div class="volcan-widget" id="volcan-widget">
-    <div class="volcan-sema verde" id="volcan-sema">🌋</div>
+    <div class="volcan-sema sin-dato" id="volcan-sema"></div>
     <div class="volcan-widget-info">
       <div class="volcan-widget-nombre">Volcán Villarrica</div>
       <div class="volcan-widget-nivel sin-dato" id="volcan-nivel-txt">Consulta el estado oficial</div>
       <div class="volcan-widget-desc" id="volcan-desc-txt">Revisa el último reporte de Sernageomin antes de subir al volcán.</div>
-      <div class="volcan-widget-fuente" id="volcan-actualizado"><a href="https://rnvv.sernageomin.cl/" target="_blank" rel="noopener" style="color:var(--verde);font-weight:700">Ver fuente oficial (Sernageomin)</a></div>
+      <div class="volcan-widget-fuente" id="volcan-actualizado"></div>
+      <button class="volcan-btn-oficial" onclick="abrirFuenteVolcan(false)">Ver estado de alerta en Sernageomin ↗</button>
     </div>
     <button class="volcan-btn-edit" id="volcan-btn-edit" onclick="editarEstadoVolcan()">✏️ Editar</button>
   </div>
@@ -3531,8 +3534,8 @@ function _fechaLarga(iso) {
   const [a, m, dd] = String(iso).split('-').map(Number);
   return `${dd} de ${M[m - 1]} de ${a}`;
 }
-function abrirFuenteVolcan() {
-  const link = _linkSeguro(window._volcanLink || '') || VOLCAN_FUENTE_OFICIAL;
+function abrirFuenteVolcan(reporte) {
+  const link = (reporte && _linkSeguro(window._volcanLink || '')) || VOLCAN_FUENTE_OFICIAL;
   window.open(link, '_blank', 'noopener');
 }
 
@@ -3545,15 +3548,16 @@ function cargarEstadoVolcan() {
     const clase = !info ? 'sin-dato' : info.n >= 3 ? 'rojo' : info.n === 2 ? 'amarillo' : 'sin-dato';
     const sema = document.getElementById('volcan-sema');
     sema.className = `volcan-sema ${clase}`;
-    sema.innerHTML = info ? `<b style="font-size:20px;color:#1B1F23">${info.n}</b>` : '🌋';
+    // Ícono propio del volcán (sin número ni emoji): el nivel se lee en el texto de al lado
+    sema.innerHTML = `<svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><path d="M2 24 11 8h8l9 16z" fill="#5A6B7A"/><path d="M11 8h8l-2.2 4h-3.6z" fill="#fff" opacity=".9"/><path d="M14 6c-1-2 0-4 2-4.5M17 5.5c1-1.5 2.5-2 4-1.5" stroke="#8A939C" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
     const nivelEl = document.getElementById('volcan-nivel-txt');
     nivelEl.className = `volcan-widget-nivel ${clase}`;
     nivelEl.textContent = info ? `EAV ${info.n} · ${info.texto}` : 'Consulta el estado oficial';
     const desc = info ? ((d.descripcion && String(d.descripcion).trim()) || 'Nivel informado por Sernageomin.')
                       : 'Revisa el último reporte de Sernageomin antes de subir al volcán.';
     document.getElementById('volcan-desc-txt').textContent = desc;
-    document.getElementById('volcan-actualizado').innerHTML = (info ? `Reporte oficial del ${esc(_fechaLarga(d.fecha_reporte))} · ` : '')
-      + `<a href="#" onclick="abrirFuenteVolcan();return false" style="color:var(--verde);font-weight:700">Ver fuente oficial (Sernageomin)</a>`;
+    document.getElementById('volcan-actualizado').innerHTML = info
+      ? `<a href="#" onclick="event.stopPropagation();abrirFuenteVolcan(true);return false" style="color:inherit">Reporte oficial del ${esc(_fechaLarga(d.fecha_reporte))}</a>` : '';
     const chip = document.getElementById('volcan-chip');
     if (chip) {
       chip.className = `portada-volcan ${clase}`;
