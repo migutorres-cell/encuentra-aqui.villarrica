@@ -266,6 +266,14 @@
   .modo-txt { position: absolute; left: 12px; right: 10px; bottom: 11px; z-index: 1; color: #fff; display: block; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
   .modo-tit { display: block; font-size: 18px; font-weight: 800; line-height: 1.1; letter-spacing: -0.2px; }
   .modo-sub { display: block; font-size: 12px; opacity: .9; margin-top: 3px; }
+  .ev-rota { transition: opacity .25s; }
+  #ev-dest-caja { transition: opacity .25s; }
+  #ev-dest-caja.ev-fade { opacity: 0; }
+  .ev-puntos { display: flex; gap: 5px; margin-top: 10px; }
+  .ev-puntos span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.35); }
+  .ev-puntos span.on { background: #fff; }
+  .ev-toggle { display: block; margin: -4px 0 8px; background: none; border: none; font-size: 12.5px; color: var(--verde); font-weight: 700; cursor: pointer; padding: 4px 0; }
+  .ev-todos { margin-top: 2px; }
   .ev-ver-todos { width: 100%; border: 1.5px solid var(--gris-borde); background: white; color: var(--texto); font-weight: 700; font-size: 14px; padding: 11px; border-radius: 12px; cursor: pointer; margin-bottom: 4px; }
   body.dark .ev-ver-todos { background: #2A2A2A; }
   .evp { position: fixed; inset: 0; z-index: 1001; background: #fff; display: none; flex-direction: column; max-width: 430px; margin: 0 auto; }
@@ -4489,7 +4497,11 @@ function _linkSeguro(u) {
 
 function eventosVigentes() {
   const hoy = _hoyISO();
-  const lista = (eventosFirebase && eventosFirebase.length) ? eventosFirebase : EVENTOS_LOCALES;
+  // Los de Firebase se suman a los locales; un local se omite si ya está cargado en Firebase
+  const fb = eventosFirebase || [];
+  const clave = e => String(e.nombre || '').trim().toLowerCase();
+  const locales = EVENTOS_LOCALES.filter(l => !fb.some(f => f.id === l.id || clave(f) === clave(l)));
+  const lista = fb.concat(locales);
   return lista
     .filter(e => e && e.nombre && (!e.inicio || (e.fin || e.inicio) >= hoy))
     .sort((a,b) => (a.inicio || '9999').localeCompare(b.inicio || '9999'));
@@ -4499,6 +4511,57 @@ function _imgEvento(e) {
   const ok = v => (typeof v === 'string' && v.startsWith('data:image/')) ? v : '';
   return ok(e.foto) || ok(e.logo);
 }
+let _evRotIdx = 0;
+let _evRotTimer = null;
+let _evAbierto = false;
+function _evAccion(e) {
+  const link = _linkSeguro(e.link);
+  if (adminActivo && e._fb) return { clic: `onclick="abrirModalEvento(${jsq(e.id)})"`, txt: 'Editar' };
+  if (link) return { clic: `onclick="window.open(${jsq(link)},'_blank','noopener')"`, txt: 'Ver evento' };
+  return { clic: '', txt: '' };
+}
+function _evOrg(e) { return e.organiza ? `<div class="ev-org">Organiza: ${esc(e.organiza)}</div>` : ''; }
+function _evDestHtml(dest, n, total) {
+  const a = _evAccion(dest);
+  const img = _imgEvento(dest);
+  const col = /^#[0-9a-fA-F]{6}$/.test(dest.color || '') ? dest.color : EVENTO_COLORES[0];
+  const puntos = total > 1 ? `<div class="ev-puntos">${Array.from({ length: total }, (_, k) => `<span class="${k === n ? 'on' : ''}"></span>`).join('')}</div>` : '';
+  return `<div class="ev-dest ev-rota" ${a.clic}>
+      ${img ? `<img src="${img}" alt="" loading="lazy" class="${dest.foto ? '' : 'ev-logo'}">`
+            : `<div class="ev-dest-cal">${calendarioHtml(dest.inicio, col, 84)}</div>`}
+      <div class="ev-dest-txt"><div class="ev-dest-lbl">${total > 1 ? `Evento ${n + 1} de ${total}` : 'Evento destacado'}</div>
+        <div class="ev-dest-tit">${esc(dest.nombre)}</div>
+        <div class="ev-dest-f">${esc(dest.ciudad || '')} · ${esc(_fechaEventoTexto(dest))}</div>${_evOrg(dest)}
+        ${a.txt ? `<div class="ev-dest-btn">${a.txt}</div>` : ''}${puntos}</div></div>`;
+}
+function _evFilaHtml(e, i) {
+  const color = /^#[0-9a-fA-F]{6}$/.test(e.color || '') ? e.color : EVENTO_COLORES[i % EVENTO_COLORES.length];
+  const a = _evAccion(e);
+  const img = _imgEvento(e);
+  return `<div class="ev-fila" ${a.clic}>
+      ${calendarioHtml(e.inicio, color)}
+      <div class="ev-txt"><div class="ev-tit">${esc(e.nombre)}</div>
+        <div class="ev-f">${esc(e.ciudad || '')} · ${esc(_fechaEventoTexto(e))}</div>${_evOrg(e)}
+        ${a.txt ? `<div class="ev-mas">${a.txt === 'Editar' ? 'Tocar para editar' : 'Ver más →'}</div>` : ''}</div>
+      ${img ? `<img src="${img}" alt="" loading="lazy" class="ev-mini ${e.foto ? '' : 'ev-logo'}">` : ''}
+    </div>`;
+}
+// El destacado del Inicio va rotando cada 5 s entre todos los eventos vigentes
+function _evRotar() {
+  const lista = eventosVigentes();
+  const caja = document.getElementById('ev-dest-caja');
+  if (!caja || lista.length < 2 || document.hidden) return;
+  _evRotIdx = (_evRotIdx + 1) % lista.length;
+  caja.classList.add('ev-fade');
+  setTimeout(() => {
+    caja.innerHTML = _evDestHtml(lista[_evRotIdx], _evRotIdx, lista.length);
+    caja.classList.remove('ev-fade');
+  }, 250);
+}
+function toggleEventos() {
+  _evAbierto = !_evAbierto;
+  renderEventos();
+}
 function renderEventos() {
   const cont = document.getElementById('eventos-lista');
   if (!cont) return;
@@ -4507,47 +4570,23 @@ function renderEventos() {
   const btnAdd = document.getElementById('eventos-btn-agregar');
   if (btnAdd) btnAdd.style.display = adminActivo ? 'inline-block' : 'none';
   const lista = eventosVigentes();
+  clearInterval(_evRotTimer);
   if (!lista.length) {
-    cont.innerHTML = `<div style="font-size:12px;color:var(--gris-texto);padding:8px 0">Pronto publicaremos los eventos de la temporada 🌞</div>`;
+    cont.innerHTML = `<div style="font-size:12px;color:var(--gris-texto);padding:8px 0">Pronto publicaremos los eventos de la temporada.</div>`;
     return;
   }
-  const accion = e => {
-    const link = _linkSeguro(e.link);
-    if (adminActivo && e._fb) return { clic: `onclick="abrirModalEvento(${jsq(e.id)})"`, txt: 'Editar' };
-    if (link) return { clic: `onclick="window.open(${jsq(link)},'_blank','noopener')"`, txt: 'Ver evento' };
-    return { clic: '', txt: '' };
-  };
-  const organiza = e => e.organiza ? `<div class="ev-org">Organiza: ${esc(e.organiza)}</div>` : '';
-  let html = '';
-  let resto = lista;
-  const dest = lista[0];
-  const imgDest = _imgEvento(dest);
-  {
-    const a = accion(dest);
-    const colDest = /^#[0-9a-fA-F]{6}$/.test(dest.color || '') ? dest.color : EVENTO_COLORES[0];
-    html += `<div class="ev-dest" ${a.clic}>
-      ${imgDest ? `<img src="${imgDest}" alt="" loading="lazy" class="${dest.foto ? '' : 'ev-logo'}">`
-                : `<div class="ev-dest-cal">${calendarioHtml(dest.inicio, colDest, 84)}</div>`}
-      <div class="ev-dest-txt"><div class="ev-dest-lbl">Evento destacado</div>
-        <div class="ev-dest-tit">${esc(dest.nombre)}</div>
-        <div class="ev-dest-f">${esc(dest.ciudad || '')} · ${esc(_fechaEventoTexto(dest))}</div>${organiza(dest)}
-        ${a.txt ? `<div class="ev-dest-btn">${a.txt}</div>` : ''}</div></div>`;
-    resto = lista.slice(1);
-  }
-  html += resto.slice(0, 2).map((e, i) => {
-    const color = /^#[0-9a-fA-F]{6}$/.test(e.color || '') ? e.color : EVENTO_COLORES[i % EVENTO_COLORES.length];
-    const a = accion(e);
-    const img = _imgEvento(e);
-    return `<div class="ev-fila" ${a.clic}>
-      ${calendarioHtml(e.inicio, color)}
-      <div class="ev-txt"><div class="ev-tit">${esc(e.nombre)}</div>
-        <div class="ev-f">${esc(e.ciudad || '')} · ${esc(_fechaEventoTexto(e))}</div>${organiza(e)}
-        ${a.txt ? `<div class="ev-mas">${a.txt === 'Editar' ? '✏️ Tocar para editar' : 'Ver más →'}</div>` : ''}</div>
-      ${img ? `<img src="${img}" alt="" loading="lazy" class="ev-mini ${e.foto ? '' : 'ev-logo'}">` : ''}
-    </div>`;
-  }).join('');
+  if (_evRotIdx >= lista.length) _evRotIdx = 0;
   const total = lista.length;
-  cont.innerHTML = html + (total > 1 ? `<button class="ev-ver-todos" onclick="abrirPantallaEventos()">Ver todos los eventos (${total})</button>` : '');
+  let html = `<div id="ev-dest-caja">${_evDestHtml(lista[_evRotIdx], _evRotIdx, total)}</div>`;
+  if (total > 1) {
+    html += `<button class="ev-toggle" onclick="toggleEventos()">${_evAbierto ? 'Ocultar eventos ▴' : `Ver todos los eventos de la zona (${total}) ▾`}</button>`;
+    if (_evAbierto) {
+      html += `<div class="ev-todos">${lista.map(_evFilaHtml).join('')}
+        <button class="ev-ver-todos" onclick="abrirPantallaEventos()">Filtrar por fecha</button></div>`;
+    }
+    _evRotTimer = setInterval(_evRotar, 5000);
+  }
+  cont.innerHTML = html;
   if (document.getElementById('eventos-pantalla')?.classList.contains('show')) renderPantallaEventos();
 }
 
@@ -4763,6 +4802,15 @@ function renderPantallaEventos() {
   cuerpo.innerHTML = html;
 }
 
+// Con el modo admin activo, los eventos cuya fecha de término ya pasó se borran de Firebase.
+// (Para los visitantes ya se ocultaban solos al día siguiente de terminar.)
+function limpiarEventosVencidos() {
+  if (!adminActivo || !dbEventosRef || !eventosFirebase) return;
+  const hoy = _hoyISO();
+  eventosFirebase.filter(e => e.inicio && (e.fin || e.inicio) < hoy)
+    .forEach(e => dbEventosRef.child(e.id).remove().catch(() => {}));
+}
+
 function cargarEventos() {
   if (typeof firebase === 'undefined' || !firebase.apps.length) return;
   try {
@@ -4770,6 +4818,7 @@ function cargarEventos() {
     dbEventosRef.on('value', snap => {
       const data = snap.val() || {};
       eventosFirebase = Object.keys(data).map(k => ({ ...data[k], id: k, _fb: true }));
+      limpiarEventosVencidos();
       renderEventos();
     }, err => console.warn('Eventos no disponibles:', err && err.code));
   } catch(e) { console.warn('Eventos sin Firebase:', e); }
@@ -6792,6 +6841,7 @@ async function verificarPinAdmin() {
     setTimeout(avisarPinesPorRevisar, 1500);
     document.getElementById('tip-dia-btn-edit').style.display = 'block';
     document.getElementById('volcan-btn-edit').style.display = 'block';
+    limpiarEventosVencidos();
     renderEventos();
     // Re-renderizar mapa para mostrar pins bloqueados con borde rojo
     if (mapaLeaflet) {
