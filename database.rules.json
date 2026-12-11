@@ -19,8 +19,8 @@
         "vistas":         { ".write": true, ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
         "util_count":     { ".write": true, ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
         "reportes_count": { ".write": true, ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
-        "bloqueado":      { ".write": "newData.val() === true && data.parent().child('reportes_count').val() >= 3" },
-        "estado":         { ".write": "newData.val() === 'Cerrado'" },
+        "bloqueado":      { ".validate": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'" },
+        "estado":         { ".validate": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'" },
         "socio":       { ".validate": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'" },
         "socio_hasta": { ".validate": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'" },
         "ratings": {
