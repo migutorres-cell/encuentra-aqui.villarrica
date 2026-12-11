@@ -18,6 +18,7 @@
         "$otro": { ".validate": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1' || ($otro.matches(/^(id|nombre|tipo|lat|lng|precio|subtipos|ciudad)$/) && (newData.isNumber() || newData.isBoolean() || newData.hasChildren() || newData.isString() && newData.val().length <= 200))" },
         "vistas":         { ".write": true, ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
         "util_count":     { ".write": true, ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
+        "confirmado_ts":  { ".write": true, ".validate": "newData.isNumber() && newData.val() <= now && newData.val() >= now - 60000" },
         "reportes_count": { ".write": true, ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
         "bloqueado":      { ".validate": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'" },
         "estado":         { ".validate": "auth != null && auth.uid === 'nMyelD6mYESDc1Hzfgry4Xg1Xbx1'" },
